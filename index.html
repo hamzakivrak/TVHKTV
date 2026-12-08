@@ -353,9 +353,9 @@
                             <optgroup label="YouTube Listeleri" id="ytPlaylistsGroup"></optgroup>
                         </select>
                         <div id="status" style="font-size:0.82rem; text-align:center; margin-top:10px; color:#2ecc71;">Liste Bekleniyor...</div>
+                        <button id="removePresetBtn" class="btn" style="width:100%; margin-top:10px; background:rgba(231,76,60,0.2); color:var(--red); border-color:var(--red); display:none;" onclick="removeCurrentPreset()">Bu Listeyi Sil (Şifre: 1111)</button>
                         <button class="btn" id="listToolsToggleBtn" aria-expanded="false" style="width:100%; margin-top:10px; gap:8px; background:rgba(108,92,231,0.22); border-color:var(--primary);" onclick="toggleListTools()"><i class="material-icons-round" style="font-size:20px;">tune</i> <span>Liste Araçları</span> <i class="material-icons-round" id="listToolsArrow" style="font-size:24px;">expand_more</i></button>
                         <div id="listToolsGroup" style="display:none;">
-                        <button id="removePresetBtn" class="btn" style="width:100%; margin-top:12px; background:rgba(231,76,60,0.2); color:var(--red); border-color:var(--red); display:none;" onclick="removeCurrentPreset()">Bu Listeyi Sil (Şifre: 1111)</button>
                         <div class="btn-group" style="margin-top:10px;">
                             <button class="btn" id="scanBtn" style="background:rgba(241,196,15,0.2); color:var(--fav); border-color:var(--fav);" onclick="scanAllChannels()"><i class="material-icons-round" style="font-size:18px; margin-right:4px;">radar</i> Hepsini Test Et</button>
                             <button class="btn" style="background:rgba(0,206,201,0.18); color:var(--accent2); border-color:var(--accent2);" onclick="openBulkOrderFromSettings()"><i class="material-icons-round" style="font-size:18px; margin-right:4px;">format_list_numbered</i> Toplu Sırala</button>
