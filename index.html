@@ -228,7 +228,10 @@
             .search-box-wrap { min-width:110px; }
             #rightCountrySelect { min-width:120px !important; max-width:190px !important; font-size:0.86rem !important; padding:6px 8px !important; }
         }
-    </style>
+        .yts-filters { display: grid; grid-template-columns: 1fr 1fr; gap: 6px; margin-bottom: 10px; }
+    .yts-filters select { margin: 0; font-size: 0.8rem; padding: 8px 6px; }
+    .yts-meta { font-size: 0.72rem; color: #8b93a7; display: block; margin-top: 2px; }
+</style>
     <script>
         let remotePlayer, remoteController;
         var CUSTOM_RECEIVER_APP_ID = "";
@@ -353,7 +356,7 @@
                         <div id="status" style="font-size:0.82rem; text-align:center; margin-top:10px; color:#2ecc71;">Liste Bekleniyor...</div>
                         <button class="btn" id="listToolsToggleBtn" aria-expanded="false" style="width:100%; margin-top:10px; gap:8px; background:rgba(108,92,231,0.22); border-color:var(--primary);" onclick="toggleListTools()"><i class="material-icons-round" style="font-size:20px;">tune</i> <span>Liste Araçları</span> <i class="material-icons-round" id="listToolsArrow" style="font-size:24px;">expand_more</i></button>
                         <div id="listToolsGroup" style="display:none;">
-                        <button id="removePresetBtn" class="btn" style="width:100%; margin-top:12px; background:rgba(231,76,60,0.2); color:var(--red); border-color:var(--red); display:none;" onclick="removeCurrentPreset()">Bu Özel Listeyi Sil</button>
+                        <button id="removePresetBtn" class="btn" style="width:100%; margin-top:12px; background:rgba(231,76,60,0.2); color:var(--red); border-color:var(--red); display:none;" onclick="removeCurrentPreset()">Bu Listeyi Sil (Şifre: 1111)</button>
                         <div class="btn-group" style="margin-top:10px;">
                             <button class="btn" id="scanBtn" style="background:rgba(241,196,15,0.2); color:var(--fav); border-color:var(--fav);" onclick="scanAllChannels()"><i class="material-icons-round" style="font-size:18px; margin-right:4px;">radar</i> Hepsini Test Et</button>
                             <button class="btn" style="background:rgba(0,206,201,0.18); color:var(--accent2); border-color:var(--accent2);" onclick="openBulkOrderFromSettings()"><i class="material-icons-round" style="font-size:18px; margin-right:4px;">format_list_numbered</i> Toplu Sırala</button>
@@ -500,7 +503,35 @@
                         <input type="text" id="ytSearchQuery" readonly placeholder="YouTube'da Ara" style="margin:0;">
                         <button class="btn" style="flex:0.4; background:#e84118; border-color:#e84118; margin:0;" onclick="searchYouTube()"><i class="material-icons-round">search</i></button>
                     </div>
+                    <div class="yts-filters">
+                        <select id="ytsSort" onchange="ytsSave()" title="Sıralama">
+                            <option value="date">Sırala: Yayın tarihi (yeni→eski)</option>
+                            <option value="durationDesc">Sırala: Süre (uzun→kısa)</option>
+                            <option value="durationAsc">Sırala: Süre (kısa→uzun)</option>
+                            <option value="viewCount">Sırala: İzlenme</option>
+                            <option value="relevance">Sırala: Alaka</option>
+                            <option value="rating">Sırala: Beğeni</option>
+                        </select>
+                        <select id="ytsDur" onchange="ytsSave()" title="Süre filtresi">
+                            <option value="any">Süre: Hepsi</option>
+                            <option value="long">Uzun (20+ dk)</option>
+                            <option value="medium">Orta (4–20 dk)</option>
+                            <option value="short">Kısa (4 dk altı)</option>
+                        </select>
+                        <select id="ytsLang" onchange="ytsSave()" title="Dil / altyazı">
+                            <option value="any">Dil: Hepsi</option>
+                            <option value="dub">Türkçe dublaj</option>
+                            <option value="sub">Türkçe altyazılı</option>
+                            <option value="cc">Altyazısı (CC) olanlar</option>
+                        </select>
+                        <select id="ytsKind" onchange="ytsSave()" title="Tür">
+                            <option value="video">Tür: Video</option>
+                            <option value="live">Canlı yayın</option>
+                        </select>
+                    </div>
+                    <div id="ytsInfo" style="font-size:0.75rem; color:#aaa; text-align:center; margin-bottom:6px;"></div>
                     <div id="ytSearchResults" class="yt-search-results"></div>
+                    <button class="btn" id="ytsMoreBtn" style="width:100%; display:none; margin-bottom:10px;" onclick="searchYouTube(true)">Daha fazla sonuç</button>
                     <input type="text" id="singleName" readonly placeholder="Kanal Adı">
                     <input type="text" id="singleUrl" readonly placeholder="Yayın Linki">
                     <input type="text" id="singleLogo" readonly placeholder="Logo Linki (İsteğe bağlı)">
@@ -1663,10 +1694,13 @@
     }
 
 
-    async function removeCurrentPreset() {
-        const ok = await showTvConfirm("Özel Listeyi Sil", "Bu özel listeyi tamamen silmek istediğinize emin misiniz?");
-        if (!ok) return;
-        const val = document.getElementById('countrySelect').value;
+    function removeCurrentPreset() {
+        const sel = document.getElementById('countrySelect');
+        const val = sel.value;
+        const name = (sel.options[sel.selectedIndex] ? sel.options[sel.selectedIndex].textContent : 'Liste').replace(/^[^\wÇĞİÖŞÜçğıöşü]+/, '').trim();
+        listRequirePin('Listeyi Sil: ' + name, () => doRemovePreset(val));
+    }
+    function doRemovePreset(val) {
         if (val.startsWith('ytpl_')) { ytPlaylistsData = ytPlaylistsData.filter(p => 'ytpl_' + String(p.id).replace(/^ytpl_/, '') !== val); localStorage.setItem('tv_yt_playlists', JSON.stringify(ytPlaylistsData)); }
         else { if (val.startsWith('local_')) { try { localStorage.removeItem('tvl_' + val); } catch (e) {} } personalPresets = personalPresets.filter(p => p.url !== val); localStorage.setItem('tv_presets', JSON.stringify(personalPresets)); }
         currentListContext = 'tr'; updatePresetDropdown(); syncAndChangeCountry("tr");
@@ -1767,27 +1801,64 @@
     }
 
 
-    async function searchYouTube() {
+    let ytsState = { sig: '', token: '', items: [] };
+    const ytsVal = (id, d) => { const el = document.getElementById(id); return el ? el.value : d; };
+    function ytsSave() { try { ['ytsSort', 'ytsDur', 'ytsLang', 'ytsKind'].forEach(id => localStorage.setItem('tv_f_' + id, ytsVal(id, ''))); } catch (e) {} }
+    function ytsInit() {
+        try { ['ytsSort', 'ytsDur', 'ytsLang', 'ytsKind'].forEach(id => { const el = document.getElementById(id); const sv = localStorage.getItem('tv_f_' + id); if (el && sv && Array.from(el.options).some(o => o.value === sv)) el.value = sv; }); } catch (e) {}
+    }
+    window.addEventListener('DOMContentLoaded', ytsInit);
+    function ytsIsoSec(x) { const m = /^P(?:(\d+)D)?T?(?:(\d+)H)?(?:(\d+)M)?(?:(\d+)S)?$/.exec(x || ''); return m ? (+m[1] || 0) * 86400 + (+m[2] || 0) * 3600 + (+m[3] || 0) * 60 + (+m[4] || 0) : 0; }
+    function ytsDur(sec) { if (!sec) return ''; const h = Math.floor(sec / 3600), mi = Math.floor((sec % 3600) / 60), x = sec % 60, p = n => String(n).padStart(2, '0'); return h ? `${h}:${p(mi)}:${p(x)}` : `${mi}:${p(x)}`; }
+    function ytsDate(iso) { try { return new Date(iso).toLocaleDateString('tr-TR', { year: 'numeric', month: 'short', day: 'numeric' }); } catch (e) { return ''; } }
+    function ytsViews(n) { n = +n || 0; if (n >= 1e6) return (n / 1e6).toFixed(1).replace('.', ',') + ' Mn'; if (n >= 1e3) return Math.round(n / 1e3) + ' B'; return n ? String(n) : ''; }
+    async function searchYouTube(more) {
+        more = more === true;
         const query = document.getElementById('ytSearchQuery').value.trim();
         const resultsBox = document.getElementById('ytSearchResults');
         const key = getActiveApiKey();
-        if (!query) return;
+        if (!query && !more) return;
         if (!key) { showOSD("API Anahtarı Gerekli"); return; }
-        resultsBox.style.display = 'block'; resultsBox.innerHTML = '<div style="padding:10px; font-size:0.75rem; color:#aaa; text-align:center;">Aranıyor...</div>';
+        const sort = ytsVal('ytsSort', 'date'), dur = ytsVal('ytsDur', 'any'), lang = ytsVal('ytsLang', 'any'), kind = ytsVal('ytsKind', 'video');
+        const sig = [query, sort, dur, lang, kind].join('|');
+        if (!more || sig !== ytsState.sig) { ytsState = { sig, token: '', items: [] }; more = false; }
+        resultsBox.style.display = 'block';
+        if (!more) resultsBox.innerHTML = '<div style="padding:10px; font-size:0.75rem; color:#aaa; text-align:center;">Aranıyor...</div>';
         try {
-            const url = `https://www.googleapis.com/youtube/v3/search?part=snippet&q=${encodeURIComponent(query)}&type=video&maxResults=10&key=${encodeURIComponent(key)}`;
-            const res = await fetch(url); const data = await res.json();
+            let q = query;
+            if (lang === 'dub') q += ' türkçe dublaj'; else if (lang === 'sub') q += ' türkçe altyazılı';
+            const p = new URLSearchParams({ part: 'snippet', type: 'video', maxResults: '25', q, order: (sort === 'durationDesc' || sort === 'durationAsc') ? 'relevance' : sort, relevanceLanguage: 'tr', key });
+            if (kind === 'live') p.set('eventType', 'live'); else if (dur !== 'any') p.set('videoDuration', dur);
+            if (lang === 'cc') p.set('videoCaption', 'closedCaption');
+            if (more && ytsState.token) p.set('pageToken', ytsState.token);
+            const res = await fetch('https://www.googleapis.com/youtube/v3/search?' + p.toString()); const data = await res.json();
             if (data.error) throw new Error(data.error.message);
-            if (!data.items || data.items.length === 0) { resultsBox.innerHTML = '<div style="padding:10px; font-size:0.75rem; color:var(--red); text-align:center;">Bulunamadı.</div>'; return; }
+            ytsState.token = data.nextPageToken || '';
+            const found = (data.items || []).filter(it => it.id && it.id.videoId);
+            const details = {};
+            if (found.length) {
+                try { const r2 = await fetch('https://www.googleapis.com/youtube/v3/videos?' + new URLSearchParams({ part: 'contentDetails,statistics', id: found.map(x => x.id.videoId).join(','), key }).toString()); const d2 = await r2.json(); (d2.items || []).forEach(v => { details[v.id] = v; }); } catch (e) {}
+            }
+            found.forEach(item => {
+                const d = details[item.id.videoId];
+                ytsState.items.push({ id: item.id.videoId, title: item.snippet.title, channel: item.snippet.channelTitle || '', thumb: item.snippet.thumbnails?.medium?.url || item.snippet.thumbnails?.default?.url || '', published: item.snippet.publishedAt, sec: d ? ytsIsoSec(d.contentDetails.duration) : 0, views: d && d.statistics ? +d.statistics.viewCount || 0 : 0, live: item.snippet.liveBroadcastContent === 'live' });
+            });
+            if (sort === 'durationDesc') ytsState.items.sort((a, b) => b.sec - a.sec);
+            else if (sort === 'durationAsc') ytsState.items.sort((a, b) => (a.sec || 1e12) - (b.sec || 1e12));
             resultsBox.innerHTML = '';
-            data.items.forEach(item => {
-                if (!item.id || !item.id.videoId) return;
-                const title = item.snippet.title; const ytUrl = "https://www.youtube.com/watch?v=" + item.id.videoId; const thumb = item.snippet.thumbnails?.medium?.url || item.snippet.thumbnails?.default?.url || '';
-                const div = document.createElement('div'); div.className = 'yt-search-item'; div.tabIndex = 0; div.onclick = () => selectYtSearchResult(title, ytUrl, thumb);
-                div.innerHTML = `<img src="${thumb}" onerror="this.style.display='none'"> <span>${esc(title)}</span>`;
+            if (!ytsState.items.length) { resultsBox.innerHTML = '<div style="padding:10px; font-size:0.75rem; color:var(--red); text-align:center;">Bulunamadı.</div>'; }
+            ytsState.items.forEach(it => {
+                const ytUrl = 'https://www.youtube.com/watch?v=' + it.id;
+                const meta = [it.channel, it.live ? '🔴 CANLI' : ytsDur(it.sec), ytsDate(it.published), ytsViews(it.views) ? ytsViews(it.views) + ' izlenme' : ''].filter(Boolean).join(' · ');
+                const div = document.createElement('div'); div.className = 'yt-search-item'; div.tabIndex = 0; div.onclick = () => selectYtSearchResult(it.title, ytUrl, it.thumb);
+                div.innerHTML = `<img src="${esc(it.thumb)}" loading="lazy" onerror="this.style.display='none'"> <span>${esc(it.title)}<small class="yts-meta">${esc(meta)}</small></span>`;
                 resultsBox.appendChild(div);
             });
-        } catch(e) { resultsBox.innerHTML = `<div style="padding:10px; font-size:0.75rem; color:var(--red); text-align:center;">Hata: ${esc(e.message)}</div>`; }
+            document.getElementById('ytsMoreBtn').style.display = ytsState.token ? 'block' : 'none';
+            const sortName = { date: 'yayın tarihi', durationDesc: 'süre (uzun→kısa)', durationAsc: 'süre (kısa→uzun)', viewCount: 'izlenme', relevance: 'alaka', rating: 'beğeni' }[sort];
+            document.getElementById('ytsInfo').innerText = `${ytsState.items.length} sonuç · sıralama: ${sortName}`;
+            if (typeof invalidateLeftNav === 'function') invalidateLeftNav();
+        } catch (e) { resultsBox.innerHTML = `<div style="padding:10px; font-size:0.75rem; color:var(--red); text-align:center;">Hata: ${esc(e.message)}</div>`; }
     }
     function selectYtSearchResult(title, url, thumbnail) { document.getElementById('singleName').value = title; document.getElementById('singleUrl').value = url; document.getElementById('singleLogo').value = thumbnail; document.getElementById('ytSearchResults').style.display = 'none'; }
 
@@ -8113,6 +8184,18 @@ async function resetQuarantine() {
 
     /* ===== TOPLU İŞLEMLERDE 1111 ŞİFRESİ ===== */
     var multiPinPending = null;
+    function listRequirePin(title, fn) {
+        multiPinPending = fn; pinActionMode = 'multi'; camTargetChannelId = null;
+        modalOpenedAt = Date.now(); suppressClicksUntil = Date.now() + 750;
+        delPinBuffer = ''; document.getElementById('delPinInput').value = '';
+        document.getElementById('camTitle').innerText = title;
+        document.getElementById('camSub').innerText = 'Silmeyi onaylamak için 1111 şifresini girin:';
+        const p = document.getElementById('camPinPromptText'); if (p) p.innerHTML = 'Listeyi silmek için <b>1111</b> girin:';
+        document.getElementById('camButtons').style.display = 'none';
+        document.getElementById('camPinArea').style.display = 'block';
+        document.getElementById('channelActionModal').classList.add('show');
+        setTimeout(() => { const b1 = document.getElementById('delPinBtn1'); if (b1) b1.focus(); }, 60);
+    }
     function multiRequirePin(label, fn) {
         if (!multiSel.size) { showOSD('Önce kanal seçin'); return; }
         multiPinPending = fn; pinActionMode = 'multi'; camTargetChannelId = null;
