@@ -549,6 +549,9 @@
                 <optgroup label="Kişisel Listelerim" id="personalPresetsRight"></optgroup>
                 <optgroup label="YouTube Listeleri" id="ytPlaylistsGroupRight"></optgroup>
             </select>
+            <button class="btn-icon" id="removePresetBtnRight" onclick="removeCurrentPreset()" title="Bu listeyi sil (Şifre: 1111)" style="display:none; background:rgba(231,76,60,0.2); border-color:var(--red); color:var(--red); padding:0 12px;">
+                <i class="material-icons-round" style="font-size:22px;">delete</i>
+            </button>
             <button class="btn-icon" id="rightSettingsBtn" onclick="requestSettingsOpen()" title="Ayarlar" style="background:var(--primary); border-color:var(--primary); white-space:nowrap; padding:0 14px;">
                 <i class="material-icons-round" style="font-size:20px;">settings</i> <span class="hide-mobile-txt">Ayarlar</span>
             </button>
@@ -1630,10 +1633,15 @@
         checkSelectedPreset();
         try { fillYtplTargets(); } catch (e) {}
     }
+    function isPersonalListVal(val) { return !!val && (personalPresets.some(p => p.url === val) || String(val).startsWith('ytpl_')); }
+    function selectedPersonalList() {
+        const r = document.getElementById('rightCountrySelect'), l = document.getElementById('countrySelect');
+        return [r && r.value, l && l.value].find(isPersonalListVal) || '';
+    }
     function checkSelectedPreset() {
-        const val = document.getElementById('countrySelect').value;
-        const isPersonal = personalPresets.find(p => p.url === val) || val.startsWith('ytpl_');
-        document.getElementById('removePresetBtn').style.display = isPersonal ? 'block' : 'none';
+        const show = !!selectedPersonalList();
+        const b1 = document.getElementById('removePresetBtn'); if (b1) b1.style.display = show ? 'block' : 'none';
+        const b2 = document.getElementById('removePresetBtnRight'); if (b2) b2.style.display = show ? 'flex' : 'none';
     }
     // allChannels şu an film/video sonuçlarından (geçici liste) mı oluşuyor?
     var tempListActive = false;
@@ -1671,9 +1679,10 @@
 
 
     function removeCurrentPreset() {
-        const sel = document.getElementById('countrySelect');
-        const val = sel.value;
-        const name = (sel.options[sel.selectedIndex] ? sel.options[sel.selectedIndex].textContent : 'Liste').replace(/^[^\wÇĞİÖŞÜçğıöşü]+/, '').trim();
+        const val = selectedPersonalList();
+        if (!val) { showOSD('Önce silinecek özel listeyi seçin'); return; }
+        const sel = [document.getElementById('rightCountrySelect'), document.getElementById('countrySelect')].find(x => x && x.value === val);
+        const name = (sel && sel.options[sel.selectedIndex] ? sel.options[sel.selectedIndex].textContent : 'Liste').replace(/^[^\wÇĞİÖŞÜçğıöşü]+/, '').trim();
         listRequirePin('Listeyi Sil: ' + name, () => doRemovePreset(val));
     }
     function doRemovePreset(val) {
