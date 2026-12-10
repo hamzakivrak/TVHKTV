@@ -49,6 +49,12 @@
         #rightSidebar.ytx-mode #channelList, #rightSidebar.ytx-mode .subtle-count-strip { display:none !important; }
         .theme-grid { display:grid; grid-template-columns:repeat(auto-fill,minmax(120px,1fr)); gap:8px; }
         .theme-btn { background:var(--card); color:var(--text); border:2px solid var(--border); border-radius:10px; padding:10px 8px; font-size:0.82rem; font-weight:600; cursor:pointer; display:flex; flex-direction:column; align-items:center; gap:6px; }
+        .ui-sec { font-size:0.78rem; color:#9aa0b4; margin:10px 0 6px; font-weight:600; }
+        .sw-row { display:flex; flex-wrap:wrap; gap:8px; }
+        .sw { width:38px; height:38px; border-radius:50%; border:2px solid rgba(255,255,255,0.28); cursor:pointer; padding:0; color:#fff; font-weight:700; font-size:0.8rem; }
+        .sw.sw-auto { background:linear-gradient(135deg,#000 50%,#6c5ce7 50%); }
+        .sw.on { border-color:#fff; box-shadow:0 0 0 3px var(--primary); }
+        .sw:focus { outline:none; border-color:var(--accent2); box-shadow:0 0 0 3px var(--accent2); }
         .theme-btn.on { border-color:var(--primary); box-shadow:0 0 0 2px var(--primary); }
         .theme-btn:focus { outline:none; border-color:var(--accent2); box-shadow:0 0 0 3px var(--accent2); }
         .theme-dots { display:flex; gap:4px; } .theme-dots i { width:16px; height:16px; border-radius:50%; display:block; border:1px solid rgba(255,255,255,0.25); }
@@ -452,10 +458,16 @@
                     <label style="display:flex; align-items:center; gap:10px; font-size:0.9rem;"><input type="checkbox" style="position:static; width:22px; height:22px;" id="autoBackupChk" onchange="setAutoBackup(this.checked)"> Değişiklikleri otomatik buluta yedekle (Kimlik ID girilmişse)</label>
                 </div>
                 <div class="sub-module" data-stab="sys">
-                    <span class="sub-module-title" style="color:var(--accent2);">Tema</span>
-                    <div id="themeBtns" class="theme-grid"></div>
-                    <div style="font-size:0.78rem; color:#9aa0b4; margin:12px 0 6px;">Arka plan koyuluğu</div>
-                    <div id="bgLevelBtns" class="theme-grid" style="grid-template-columns:repeat(5,1fr);"></div>
+                    <span class="sub-module-title" style="color:var(--accent2);">Görünüm Renkleri</span>
+                    <div class="ui-sec">Arkaplan</div><div id="swBg" class="sw-row"></div>
+                    <div class="ui-sec">Menü</div><div id="swPanel" class="sw-row"></div>
+                    <div class="ui-sec">Buton</div><div id="swBtn" class="sw-row"></div>
+                    <div class="ui-sec">Vurgu rengi</div><div id="swAcc" class="sw-row"></div>
+                    <div class="btn-group" style="margin-top:12px;">
+                        <button class="btn" onclick="toggleThemeList()">🎨 Tema renkleri</button>
+                        <button class="btn" onclick="resetUiColors()">↺ Varsayılan</button>
+                    </div>
+                    <div id="themeBtns" class="theme-grid" style="display:none; margin-top:10px;"></div>
                 </div>
                 <div class="sub-module" data-stab="sys">
                     <span class="sub-module-title" style="color:#55efc4;">Uygulama Güncelleme</span>
@@ -6713,29 +6725,37 @@ async function resetQuarantine() {
         if (!THEMES.some(x => x[0] === n)) n = '';
         if (n) document.documentElement.setAttribute('data-theme', n); else document.documentElement.removeAttribute('data-theme');
         try { if (n) localStorage.setItem('tv_theme', n); else localStorage.removeItem('tv_theme'); } catch (e) {}
-        applyBgLevel(); renderThemeBtns();
+        applyUiColors(); renderThemeBtns();
         if (!silent) { const th = THEMES.find(x => x[0] === n); showOSD('Tema', th[1]); }
     }
-    const BG_LEVELS = [['Siyah', 0], ['Koyu', 0.05], ['Orta', 0.10], ['Gri', 0.16], ['Açık gri', 0.23]];
-    function bgLevel() { try { const v = parseInt(localStorage.getItem('tv_bg_level'), 10); return v >= 0 && v < BG_LEVELS.length ? v : 0; } catch (e) { return 0; } }
-    function applyBgLevel() {
-        const root = document.documentElement, amt = BG_LEVELS[bgLevel()][1];
-        ['--bg', '--panel', '--surface', '--card', '--card2', '--modal', '--border', '--activebg', '--glass'].forEach(p => root.style.removeProperty(p));
-        if (!amt) return;
-        const cs = getComputedStyle(root);
-        const mix = (hex) => { const m = /^#?([0-9a-f]{6})$/i.exec(String(hex).trim()) || /^#?([0-9a-f]{3})$/i.exec(String(hex).trim()); if (!m) return null; let h = m[1]; if (h.length === 3) h = h.split('').map(c => c + c).join(''); return [0, 2, 4].map(i => Math.round(parseInt(h.substr(i, 2), 16) * (1 - amt) + 255 * amt)); };
-        ['--bg', '--panel', '--surface', '--card', '--card2', '--modal', '--border', '--activebg'].forEach(p => { const c = mix(cs.getPropertyValue(p)); if (c) root.style.setProperty(p, `rgb(${c[0]},${c[1]},${c[2]})`); });
-        const pc = mix(cs.getPropertyValue('--panel')); if (pc) root.style.setProperty('--glass', `rgba(${pc[0]},${pc[1]},${pc[2]},0.94)`);
+    const UI_BG = ['#000000', '#0b0b0d', '#14151a', '#0c1424', '#0a1a14', '#1a130b', '#1b0b13', '#2a2c32', '#3c3f47'];
+    const UI_PANEL = ['#14151a', '#0c1424', '#0a1a14', '#1a130b', '#1b0b13', '#17181b', '#2a2c32', '#3c3f47'];
+    const UI_BTN = ['#1c1e26', '#121c33', '#102419', '#241909', '#25101b', '#2c2e34', '#3a3d46', '#4a4e59'];
+    const UI_ACC = ['#6c5ce7', '#3b82f6', '#10b981', '#f59e0b', '#ec4899', '#ef4444', '#22d3ee', '#ffd60a'];
+    function getUi() { try { const o = JSON.parse(localStorage.getItem('tv_ui') || '{}') || {}; const ok = v => typeof v === 'string' && /^#[0-9a-f]{6}$/i.test(v) ? v : ''; return { bg: ok(o.bg), panel: ok(o.panel), btn: ok(o.btn), acc: ok(o.acc) }; } catch (e) { return { bg: '', panel: '', btn: '', acc: '' }; } }
+    function setUi(k, v) { const o = getUi(); o[k] = v; try { localStorage.setItem('tv_ui', JSON.stringify(o)); } catch (e) {} applyUiColors(); renderThemeBtns(); }
+    function resetUiColors() { try { localStorage.removeItem('tv_ui'); } catch (e) {} applyUiColors(); renderThemeBtns(); showOSD('Renkler', 'Varsayılana döndü'); }
+    function toggleThemeList() { const el = document.getElementById('themeBtns'); if (!el) return; el.style.display = el.style.display === 'none' ? 'grid' : 'none'; invalidateLeftNav(); }
+    function applyUiColors() {
+        const root = document.documentElement, u = getUi();
+        ['--bg', '--panel', '--surface', '--card', '--card2', '--modal', '--border', '--activebg', '--glass', '--primary'].forEach(p => root.style.removeProperty(p));
+        const mix = (hex, amt) => { const h = hex.replace('#', ''); return [0, 2, 4].map(i => Math.round(parseInt(h.substr(i, 2), 16) * (1 - amt) + 255 * amt)); };
+        const rgb = c => `rgb(${c[0]},${c[1]},${c[2]})`;
+        if (u.bg) root.style.setProperty('--bg', u.bg);
+        if (u.panel) { root.style.setProperty('--panel', u.panel); root.style.setProperty('--modal', u.panel); const g = mix(u.panel, 0); root.style.setProperty('--glass', `rgba(${g[0]},${g[1]},${g[2]},0.94)`); root.style.setProperty('--border', rgb(mix(u.panel, 0.14))); }
+        if (u.btn) { root.style.setProperty('--surface', u.btn); root.style.setProperty('--card', u.btn); root.style.setProperty('--card2', rgb(mix(u.btn, 0.1))); root.style.setProperty('--activebg', rgb(mix(u.btn, 0.16))); }
+        if (u.acc) root.style.setProperty('--primary', u.acc);
     }
-    function setBgLevel(n) { try { localStorage.setItem('tv_bg_level', String(n)); } catch (e) {} applyBgLevel(); renderThemeBtns(); showOSD('Arka plan', BG_LEVELS[n][0]); }
     function renderThemeBtns() {
-        const bl = document.getElementById('bgLevelBtns');
-        if (bl) bl.innerHTML = BG_LEVELS.map((x, i) => `<button type="button" class="theme-btn${bgLevel() === i ? ' on' : ''}" onclick="setBgLevel(${i})">${x[0]}</button>`).join('');
+        const u = getUi();
+        const sw = (id, key, list, label) => { const el = document.getElementById(id); if (!el) return; el.innerHTML = `<button type="button" class="sw sw-auto${!u[key] ? ' on' : ''}" title="Tema varsayılanı" onclick="setUi('${key}','')">A</button>` + list.map(c => `<button type="button" class="sw${u[key] && u[key].toLowerCase() === c ? ' on' : ''}" style="background:${c}" title="${c}" onclick="setUi('${key}','${c}')"></button>`).join(''); };
+        sw('swBg', 'bg', UI_BG); sw('swPanel', 'panel', UI_PANEL); sw('swBtn', 'btn', UI_BTN); sw('swAcc', 'acc', UI_ACC);
+        invalidateLeftNav();
         const el = document.getElementById('themeBtns'); if (!el) return;
         const cur = document.documentElement.getAttribute('data-theme') || '';
         el.innerHTML = THEMES.map(x => `<button type="button" class="theme-btn${x[0] === cur ? ' on' : ''}" onclick="applyTheme('${x[0]}')"><span class="theme-dots"><i style="background:${x[2]}"></i><i style="background:${x[3]}"></i><i style="background:${x[4]}"></i></span>${x[1]}${x[0] === cur ? ' ✓' : ''}</button>`).join('');
     }
-    window.addEventListener('DOMContentLoaded', () => { try { applyBgLevel(); renderThemeBtns(); } catch (e) {} });
+    window.addEventListener('DOMContentLoaded', () => { try { applyUiColors(); renderThemeBtns(); } catch (e) {} });
     window.addEventListener('touchstart', () => document.body.classList.add('touch-ui'), { once: true, passive: true });
     function rememberVideo(ch) { try { if (ch && ch.url) localStorage.setItem('tv_last_video', JSON.stringify({ name: ch.name, url: ch.url, logo: ch.logo || '' })); } catch (e) {} }
     function ytxList(scope) { return scope === 'c' ? YTX.cItems : YTX.items; }
@@ -8335,6 +8355,18 @@ function playAudioDirect(video, url, token) {
                     const nb = document.querySelector('#settingsTabs .settings-tab[data-tab="' + SETTINGS_TABS[ni] + '"]'); if (nb) nb.focus();
                 }
                 return;
+            }
+            if ((k === 'ArrowLeft' || k === 'ArrowRight') && ae && L.contains(ae) && !ae.classList.contains('settings-tab')) {
+                const nlE = getLeftNavList(), ar = ae.getBoundingClientRect(), acy = ar.top + ar.height / 2;
+                const rowE = nlE.filter(x => { if (x.classList.contains('settings-tab')) return false; const q = x.getBoundingClientRect(); return Math.abs(q.top + q.height / 2 - acy) < Math.max(ar.height, q.height) * 0.6; }).sort((x, y) => x.getBoundingClientRect().left - y.getBoundingClientRect().left);
+                if (rowE.length >= 2 && rowE.includes(ae)) {
+                    e.preventDefault(); e.stopImmediatePropagation();
+                    const nowE = performance.now(); if (e.repeat && nowE - lastLeftMoveTime < 40) return; lastLeftMoveTime = nowE;
+                    const ie = rowE.indexOf(ae) + (k === 'ArrowRight' ? 1 : -1);
+                    if (ie >= 0 && ie < rowE.length) { try { rowE[ie].focus({ preventScroll: true }); } catch (err) { rowE[ie].focus(); } fastScrollIntoView(rowE[ie]); }
+                    else { const tbE = document.getElementById('settingsTabs'); const on = tbE && (tbE.querySelector('.settings-tab.on') || tbE.querySelector('.settings-tab')); if (on) { on.focus(); fastScrollIntoView(on); } }
+                    return;
+                }
             }
             if (k === 'ArrowUp' && ae && L.contains(ae) && !ae.classList.contains('settings-tab')) {
                 const tb2 = document.getElementById('settingsTabs');
