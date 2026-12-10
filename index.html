@@ -44,7 +44,8 @@
         .ytx-chip { background:#1c1e26; color:#e6e8f0; border:2px solid rgba(255,255,255,0.12); border-radius:999px; padding:8px 14px; font-size:0.85rem; font-weight:600; cursor:pointer; min-height:40px; }
         .ytx-chip.on { background:var(--primary); border-color:var(--primary); color:#fff; }
         .ytx-chip.ytx-go { background:#e74c3c; border-color:#e74c3c; color:#fff; }
-        .ytx-chip.ytx-mic { background:#2d3140; }
+        #voiceBtn.rec { background:#e74c3c !important; border-color:#e74c3c !important; animation:ytxPulse 1s infinite; }
+        @keyframes ytxPulse { 50% { opacity:0.55; } }
         .ytx-chip:focus, .ytx-card:focus, .ytx-com:focus, .ytx-mbtn:focus { outline:none; border-color:var(--accent2) !important; box-shadow:0 0 0 3px var(--accent2); }
         .ytx-sec { font-weight:700; color:#fdcb6e; font-size:0.9rem; margin:8px 0; }
         .ytx-msg { font-size:0.85rem; color:#aaa; text-align:center; margin:10px 0; min-height:1.2em; }
@@ -6690,7 +6691,25 @@ async function resetQuarantine() {
         rememberVideo(chs[start]); play(start, 0);
     }
     /* ---- Sesli arama ---- */
+    var _vDuck = false, _vTimer = null;
+    function ytxDuck(on) {
+        try {
+            const yt = document.getElementById('ytContainer').style.display === 'block' && ytPlayer, lp = document.getElementById('localPlayer');
+            if (on) {
+                if (_vDuck) return;
+                const m = yt ? ytPlayer.isMuted() : lp.muted;
+                if (!m) { if (yt) ytPlayer.mute(); else lp.muted = true; _vDuck = true; }
+            } else if (_vDuck) {
+                _vDuck = false;
+                try { if (ytPlayer && ytPlayer.isMuted && ytPlayer.isMuted()) ytPlayer.unMute(); } catch (e) {}
+                lp.muted = false; const bg = document.getElementById('bgAudioPlayer'); if (bg) bg.muted = false;
+            }
+        } catch (e) {}
+        const vb = document.getElementById('voiceBtn'); if (vb) vb.classList.toggle('rec', !!on);
+        clearTimeout(_vTimer); if (on) _vTimer = setTimeout(() => { try { if (_ytxRec) _ytxRec.abort(); } catch (e) {} ytxDuck(false); }, 20000);
+    }
     function ytxVoiceErr(c) {
+        ytxDuck(false);
         const inApp = !!window.Android || /; wv\)/.test(navigator.userAgent);
         const upd = 'Sesli arama için APK\'nın yeni sürümü gerekli (GitHub\'dan yeni APK derleyip kurun).';
         const m = { unsupported: inApp ? upd : 'Bu tarayıcı sesli aramayı desteklemiyor (Chrome kullanın).', 'not-allowed': inApp ? upd : 'Mikrofon izni verilmedi. Adres çubuğundaki kilit simgesinden mikrofona izin verin.', 'service-not-allowed': inApp ? upd : 'Mikrofon izni verilmedi.', nospeech: 'Ses algılanmadı, tekrar deneyin.', 'no-speech': 'Ses algılanmadı, tekrar deneyin.', cancel: 'Sesli arama iptal edildi.', network: 'Sesli arama için internet gerekli.' };
@@ -6698,13 +6717,15 @@ async function resetQuarantine() {
         ytxStatus(txt); showOSD('Sesli arama', txt.slice(2));
     }
     window.onNativeVoiceResult = function (t) {
-        t = String(t || '').trim(); if (!t) { ytxVoiceErr('nospeech'); return; }
+        ytxDuck(false); t = String(t || '').trim(); if (!t) { ytxVoiceErr('nospeech'); return; }
         const inp = document.getElementById('filterInput'); if (inp) inp.value = t;
         if (ytxMode) { showOSD('🎤 Aranıyor', t); ytxSearch(false, true); }
         else { try { performSearch(); } catch (e) {} showOSD('🎤 Aranıyor', t); }
     };
     window.onNativeVoiceError = function (c) { ytxVoiceErr(c); };
     function ytxVoice() {
+        if (_ytxRec) { try { _ytxRec.abort(); } catch (e) {} _ytxRec = null; ytxDuck(false); showOSD('Sesli arama', 'İptal edildi'); return; }
+        ytxDuck(true);
         ytxStatus('🎤 Dinleniyor… konuşun');
         try { if (window.Android && typeof window.Android.startVoiceSearch === 'function') { window.Android.startVoiceSearch(); return; } } catch (e) {}
         const SR = window.SpeechRecognition || window.webkitSpeechRecognition;
@@ -6718,7 +6739,7 @@ async function resetQuarantine() {
                 heard = t; const inp = document.getElementById('filterInput'); if (inp) inp.value = t;
             };
             r.onerror = ev => { failed = true; ytxVoiceErr(ev.error); };
-            r.onend = () => { _ytxRec = null; if (failed) return; if (heard.trim()) window.onNativeVoiceResult(heard); else ytxVoiceErr('nospeech'); };
+            r.onend = () => { _ytxRec = null; ytxDuck(false); if (failed) return; if (heard.trim()) window.onNativeVoiceResult(heard); else ytxVoiceErr('nospeech'); };
             r.start();
         } catch (e) { ytxVoiceErr('unsupported'); }
     }
