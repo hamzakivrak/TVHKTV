@@ -50,6 +50,9 @@
         .theme-grid { display:grid; grid-template-columns:repeat(auto-fill,minmax(120px,1fr)); gap:8px; }
         .theme-btn { background:var(--card); color:var(--text); border:2px solid var(--border); border-radius:10px; padding:10px 8px; font-size:0.82rem; font-weight:600; cursor:pointer; display:flex; flex-direction:column; align-items:center; gap:6px; }
         .ui-sec { font-size:0.78rem; color:#9aa0b4; margin:10px 0 6px; font-weight:600; }
+        .cs-col { display:flex; flex-direction:column; gap:8px; }
+        .cs-line { display:flex; align-items:center; gap:12px; }
+        .cs-lbl { font-size:0.7rem; color:#9aa0b4; width:46px; flex:none; }
         .cs-row { display:flex; align-items:center; gap:12px; }
         .cslider { position:relative; flex:1; height:30px; border-radius:15px; border:2px solid rgba(255,255,255,0.25); cursor:pointer; touch-action:none; }
         .cslider:focus { outline:none; border-color:var(--accent2); box-shadow:0 0 0 3px var(--accent2); }
@@ -466,10 +469,10 @@
                     <span class="sub-module-title" style="color:var(--accent2);">Görünüm Renkleri</span>
                     <button class="btn" id="uiColorsToggle" style="width:100%;" onclick="toggleUiColors()">▸ Görünüm renklerini düzenle</button>
                     <div id="uiColorsBox" style="display:none;">
-                    <div class="ui-sec">Arkaplan</div><div id="swBg" class="cs-row"></div>
-                    <div class="ui-sec">Menü</div><div id="swPanel" class="cs-row"></div>
-                    <div class="ui-sec">Buton</div><div id="swBtn" class="cs-row"></div>
-                    <div class="ui-sec">Vurgu rengi</div><div id="swAcc" class="cs-row"></div>
+                    <div class="ui-sec">Arkaplan</div><div id="swBg" class="cs-col"></div>
+                    <div class="ui-sec">Menü</div><div id="swPanel" class="cs-col"></div>
+                    <div class="ui-sec">Buton</div><div id="swBtn" class="cs-col"></div>
+                    <div class="ui-sec">Vurgu rengi</div><div id="swAcc" class="cs-col"></div>
                     <div class="btn-group" style="margin-top:12px;">
                         <button class="btn" onclick="toggleThemeList()">🎨 Tema renkleri</button>
                         <button class="btn" onclick="resetUiColors()">↺ Varsayılan</button>
@@ -6736,14 +6739,15 @@ async function resetQuarantine() {
         applyUiColors(); renderThemeBtns();
         if (!silent) { const th = THEMES.find(x => x[0] === n); showOSD('Tema', th[1]); }
     }
-    const UI_KINDS = { bg: { L: 0.10, S: 0.45, M: 0.30, v: '--bg' }, panel: { L: 0.14, S: 0.40, M: 0.30, v: '--panel' }, btn: { L: 0.20, S: 0.40, M: 0.34, v: '--card' }, acc: { L: 0.55, S: 0.85, M: 0.92, v: '--primary' } };
-    const UI_NEU = 0.14;
+    const UI_KINDS = { bg: { q0: 0.16, S: 0.45, mn: 0, mx: 0.62, v: '--bg' }, panel: { q0: 0.22, S: 0.40, mn: 0.03, mx: 0.65, v: '--panel' }, btn: { q0: 0.30, S: 0.40, mn: 0.06, mx: 0.68, v: '--card' }, acc: { q0: 0.45, S: 0.85, mn: 0.30, mx: 0.85, v: '--primary' } };
+    const UI_NEU = 0.08;
     function hsl2hex(h, s, l) { const a = s * Math.min(l, 1 - l); const f = n => { const k = (n + h / 30) % 12; const c = l - a * Math.max(-1, Math.min(k - 3, 9 - k, 1)); return Math.round(255 * c).toString(16).padStart(2, '0'); }; return '#' + f(0) + f(8) + f(4); }
-    function uiColorAt(key, p) { const k = UI_KINDS[key], base = key === 'acc' ? 0.3 : 0; if (p < UI_NEU) return hsl2hex(0, 0, base + (k.M - base) * (p / UI_NEU)); return hsl2hex((p - UI_NEU) / (1 - UI_NEU) * 360, k.S, k.L); }
-    function getUi() { try { const o = JSON.parse(localStorage.getItem('tv_ui') || '{}') || {}; const r = {}; Object.keys(UI_KINDS).forEach(k => { r[k] = typeof o[k] === 'number' && o[k] >= 0 && o[k] <= 1 ? o[k] : null; }); return r; } catch (e) { return { bg: null, panel: null, btn: null, acc: null }; } }
-    function setUiPos(k, p) { if (!UI_KINDS[k]) return; p = Math.max(0, Math.min(1, p)); const o = getUi(); o[k] = p; try { localStorage.setItem('tv_ui', JSON.stringify(o)); } catch (e) {} applyUiColors(); uiPaint(); }
-    function uiSlide(k, dir, big) { const o = getUi(); const cur = o[k] == null ? 0.5 : o[k]; setUiPos(k, cur + dir * (big ? 0.05 : 0.025)); }
-    function uiPtr(e, k) { const r = e.currentTarget.getBoundingClientRect(); setUiPos(k, (e.clientX - r.left) / r.width); }
+    function uiColorAt(key, p, q) { const k = UI_KINDS[key]; if (q == null) q = k.q0; const L = k.mn + (k.mx - k.mn) * q; if (p < UI_NEU) return hsl2hex(0, 0, L); return hsl2hex((p - UI_NEU) / (1 - UI_NEU) * 360, k.S, L); }
+    function getUi() { try { const o = JSON.parse(localStorage.getItem('tv_ui') || '{}') || {}; const r = {}; Object.keys(UI_KINDS).forEach(k => { const ok = v => typeof v === 'number' && v >= 0 && v <= 1 ? v : null; r[k] = ok(o[k]); r[k + 'L'] = ok(o[k + 'L']); }); return r; } catch (e) { return {}; } }
+    function uiEff(u, k) { if (u[k] == null && u[k + 'L'] == null) return null; return { p: u[k] == null ? 0.04 : u[k], q: u[k + 'L'] }; }
+    function setUiPos(key, v) { const base = key.replace(/L$/, ''); if (!UI_KINDS[base]) return; v = Math.max(0, Math.min(1, v)); const o = getUi(); o[key] = v; try { localStorage.setItem('tv_ui', JSON.stringify(o)); } catch (e) {} applyUiColors(); uiPaint(); }
+    function uiSlide(key, dir, big) { const base = key.replace(/L$/, ''), o = getUi(); const cur = o[key] != null ? o[key] : (key === base ? 0.5 : UI_KINDS[base].q0); setUiPos(key, cur + dir * (big ? 0.05 : 0.025)); }
+    function uiPtr(e, key) { const r = e.currentTarget.getBoundingClientRect(); setUiPos(key, (e.clientX - r.left) / r.width); }
     function resetUiColors() { try { localStorage.removeItem('tv_ui'); } catch (e) {} applyUiColors(); uiPaint(); showOSD('Renkler', 'Varsayılana döndü'); }
     function toggleUiColors() { const b = document.getElementById('uiColorsBox'); if (!b) return; const open = b.style.display === 'none'; b.style.display = open ? 'block' : 'none'; const bt = document.getElementById('uiColorsToggle'); if (bt) bt.textContent = (open ? '▾' : '▸') + ' Görünüm renklerini düzenle'; invalidateLeftNav(); }
     function toggleThemeList() { const el = document.getElementById('themeBtns'); if (!el) return; el.style.display = el.style.display === 'none' ? 'grid' : 'none'; invalidateLeftNav(); }
@@ -6752,26 +6756,31 @@ async function resetQuarantine() {
         ['--bg', '--panel', '--surface', '--card', '--card2', '--modal', '--border', '--activebg', '--glass', '--primary'].forEach(p => root.style.removeProperty(p));
         const mix = (hex, amt) => { const h = hex.replace('#', ''); return [0, 2, 4].map(i => Math.round(parseInt(h.substr(i, 2), 16) * (1 - amt) + 255 * amt)); };
         const rgb = c => `rgb(${c[0]},${c[1]},${c[2]})`;
-        if (u.bg != null) root.style.setProperty('--bg', uiColorAt('bg', u.bg));
-        if (u.panel != null) { const pc = uiColorAt('panel', u.panel); root.style.setProperty('--panel', pc); root.style.setProperty('--modal', pc); const g = mix(pc, 0); root.style.setProperty('--glass', `rgba(${g[0]},${g[1]},${g[2]},0.94)`); root.style.setProperty('--border', rgb(mix(pc, 0.14))); }
-        if (u.btn != null) { const bc = uiColorAt('btn', u.btn); root.style.setProperty('--surface', bc); root.style.setProperty('--card', bc); root.style.setProperty('--card2', rgb(mix(bc, 0.1))); root.style.setProperty('--activebg', rgb(mix(bc, 0.16))); }
-        if (u.acc != null) root.style.setProperty('--primary', uiColorAt('acc', u.acc));
+        let e;
+        if ((e = uiEff(u, 'bg'))) root.style.setProperty('--bg', uiColorAt('bg', e.p, e.q));
+        if ((e = uiEff(u, 'panel'))) { const pc = uiColorAt('panel', e.p, e.q); root.style.setProperty('--panel', pc); root.style.setProperty('--modal', pc); const g = mix(pc, 0); root.style.setProperty('--glass', `rgba(${g[0]},${g[1]},${g[2]},0.94)`); root.style.setProperty('--border', rgb(mix(pc, 0.14))); }
+        if ((e = uiEff(u, 'btn'))) { const bc = uiColorAt('btn', e.p, e.q); root.style.setProperty('--surface', bc); root.style.setProperty('--card', bc); root.style.setProperty('--card2', rgb(mix(bc, 0.1))); root.style.setProperty('--activebg', rgb(mix(bc, 0.16))); }
+        if ((e = uiEff(u, 'acc'))) root.style.setProperty('--primary', uiColorAt('acc', e.p, e.q));
     }
     function uiPaint() {
         const u = getUi(), cs = getComputedStyle(document.documentElement);
         Object.keys(UI_KINDS).forEach(k => {
-            const th = document.getElementById('cst_' + k), pv = document.getElementById('csp_' + k); if (!th || !pv) return;
+            const e = uiEff(u, k), th = document.getElementById('cst_' + k), pv = document.getElementById('csp_' + k), th2 = document.getElementById('cst_' + k + 'L'), s1 = document.getElementById('cs_' + k), s2 = document.getElementById('cs_' + k + 'L'); if (!th || !pv) return;
+            const q = e ? e.q : null, pp = e ? e.p : 0.5;
             th.style.display = u[k] == null ? 'none' : 'block'; if (u[k] != null) th.style.left = (u[k] * 100) + '%';
-            pv.style.background = u[k] == null ? cs.getPropertyValue(UI_KINDS[k].v) : uiColorAt(k, u[k]);
-            pv.title = u[k] == null ? 'Tema varsayılanı' : uiColorAt(k, u[k]);
+            th2.style.display = u[k + 'L'] == null ? 'none' : 'block'; if (u[k + 'L'] != null) th2.style.left = (u[k + 'L'] * 100) + '%';
+            let a = [], b = []; for (let i = 0; i <= 24; i++) { a.push(uiColorAt(k, i / 24, q) + ' ' + (i / 24 * 100).toFixed(1) + '%'); b.push(uiColorAt(k, pp, i / 24) + ' ' + (i / 24 * 100).toFixed(1) + '%'); }
+            s1.style.background = `linear-gradient(90deg,${a.join(',')})`; s2.style.background = `linear-gradient(90deg,${b.join(',')})`;
+            pv.style.background = e ? uiColorAt(k, e.p, e.q) : cs.getPropertyValue(UI_KINDS[k].v);
+            pv.title = e ? uiColorAt(k, e.p, e.q) : 'Tema varsayılanı';
         });
     }
     function renderThemeBtns() {
         const names = { bg: 'Arkaplan', panel: 'Menü', btn: 'Buton', acc: 'Vurgu rengi' }, ids = { bg: 'swBg', panel: 'swPanel', btn: 'swBtn', acc: 'swAcc' };
         Object.keys(UI_KINDS).forEach(k => {
             const el = document.getElementById(ids[k]); if (!el || el.firstChild) return;
-            let st = []; for (let i = 0; i <= 24; i++) st.push(uiColorAt(k, i / 24) + ' ' + (i / 24 * 100).toFixed(1) + '%');
-            el.innerHTML = `<div class="cslider" id="cs_${k}" data-key="${k}" tabindex="0" role="slider" aria-label="${names[k]}" style="background:linear-gradient(90deg,${st.join(',')})" onpointerdown="this.setPointerCapture(event.pointerId);uiPtr(event,'${k}')" onpointermove="if(event.buttons)uiPtr(event,'${k}')"><i class="cs-thumb" id="cst_${k}"></i></div><span class="cs-prev" id="csp_${k}"></span>`;
+            const sl = (key, lbl) => `<div class="cslider" id="cs_${key}" data-key="${key}" tabindex="0" role="slider" aria-label="${lbl}" onpointerdown="this.setPointerCapture(event.pointerId);uiPtr(event,'${key}')" onpointermove="if(event.buttons)uiPtr(event,'${key}')"><i class="cs-thumb" id="cst_${key}"></i></div>`;
+            el.innerHTML = `<div class="cs-line">${sl(k, names[k] + ' rengi')}<span class="cs-prev" id="csp_${k}"></span></div><div class="cs-line"><span class="cs-lbl">Açıklık</span>${sl(k + 'L', names[k] + ' açıklığı')}<span class="cs-prev" style="visibility:hidden;height:1px"></span></div>`;
         });
         uiPaint(); invalidateLeftNav();
         const el = document.getElementById('themeBtns'); if (!el) return;
