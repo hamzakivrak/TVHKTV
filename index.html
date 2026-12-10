@@ -547,6 +547,9 @@
         <div style="display:flex; gap:8px; flex:1; width:100%; align-items:center;">
             <div class="search-box-wrap">
                 <input type="text" id="filterInput" readonly placeholder="Kanal ara..." oninput="performSearch()" onkeyup="performSearch()" style="flex:1; min-width:110px; padding:10px 12px; font-size:0.95rem; margin:0;">
+                <button class="btn-sweep" id="voiceBtn" onclick="ytxVoice()" title="Sesli Ara">
+                    <i class="material-icons-round" style="font-size:22px;">mic</i>
+                </button>
                 <button class="btn-sweep" id="clearFilterBtn" onclick="clearSearchFilter()" title="Aramayı Temizle">
                     <i class="material-icons-round" style="font-size:22px;">cleaning_services</i>
                 </button>
@@ -895,6 +898,7 @@
         if (!el) return;
         el.removeAttribute('readonly'); el.classList.add('kb-unlocked');
         try { el.focus(); } catch (e) {}
+        if (el.id === 'filterInput' && el.value) { try { el.select(); } catch (e) {} }
         if (!el.dataset.blurBound) {
             el.dataset.blurBound = "1";
             el.addEventListener('blur', () => { el.setAttribute('readonly', 'readonly'); el.classList.remove('kb-unlocked'); });
@@ -6562,7 +6566,7 @@ async function resetQuarantine() {
         const map = {}; (d.items || []).forEach(v => { map[v.id] = ytxVid(v); });
         return ids.map(i => map[i]).filter(Boolean);
     }
-    function ytxStatus(t) { YTX.msg = t; const el = document.getElementById('ytxMsg'); if (el) { el.textContent = t; el.className = 'ytx-msg'; } }
+    function ytxStatus(t) { if (!ytxMode) { showOSD('🎤 Sesli arama', t.replace(/^🎤\s*/, '')); return; } YTX.msg = t; const el = document.getElementById('ytxMsg'); if (el) { el.textContent = t; el.className = 'ytx-msg'; } }
     async function ytxSearch(more, ff) {
         const inp = document.getElementById('filterInput');
         if (more) { if (YTX.loading) return; }
@@ -6687,13 +6691,17 @@ async function resetQuarantine() {
     }
     /* ---- Sesli arama ---- */
     function ytxVoiceErr(c) {
-        const m = { unsupported: 'Bu cihazda sesli arama desteklenmiyor (APK güncel mi?).', 'not-allowed': 'Mikrofon izni verilmedi.', 'service-not-allowed': 'Mikrofon izni verilmedi.', nospeech: 'Ses algılanmadı, tekrar deneyin.', 'no-speech': 'Ses algılanmadı, tekrar deneyin.', cancel: 'Sesli arama iptal edildi.', network: 'Sesli arama için internet gerekli.' };
-        ytxStatus('🎤 ' + (m[c] || ('Sesli arama hatası: ' + c)));
+        const inApp = !!window.Android || /; wv\)/.test(navigator.userAgent);
+        const upd = 'Sesli arama için APK\'nın yeni sürümü gerekli (GitHub\'dan yeni APK derleyip kurun).';
+        const m = { unsupported: inApp ? upd : 'Bu tarayıcı sesli aramayı desteklemiyor (Chrome kullanın).', 'not-allowed': inApp ? upd : 'Mikrofon izni verilmedi. Adres çubuğundaki kilit simgesinden mikrofona izin verin.', 'service-not-allowed': inApp ? upd : 'Mikrofon izni verilmedi.', nospeech: 'Ses algılanmadı, tekrar deneyin.', 'no-speech': 'Ses algılanmadı, tekrar deneyin.', cancel: 'Sesli arama iptal edildi.', network: 'Sesli arama için internet gerekli.' };
+        const txt = '🎤 ' + (m[c] || ('Sesli arama hatası: ' + c));
+        ytxStatus(txt); showOSD('Sesli arama', txt.slice(2));
     }
     window.onNativeVoiceResult = function (t) {
         t = String(t || '').trim(); if (!t) { ytxVoiceErr('nospeech'); return; }
         const inp = document.getElementById('filterInput'); if (inp) inp.value = t;
         if (ytxMode) { showOSD('🎤 Aranıyor', t); ytxSearch(false, true); }
+        else { try { performSearch(); } catch (e) {} showOSD('🎤 Aranıyor', t); }
     };
     window.onNativeVoiceError = function (c) { ytxVoiceErr(c); };
     function ytxVoice() {
@@ -6746,7 +6754,7 @@ async function resetQuarantine() {
             h += `<div class="ytx-chhead"><button type="button" class="ytx-chip" data-yx="back" onclick="ytxBackFromChannel()">◀ Geri</button>${c.thumb ? `<img class="ytx-avatar sm" src="${esc(c.thumb)}" alt="">` : ''}<div style="min-width:0;flex:1"><div class="ytx-title" style="font-size:1rem">${esc(c.title)}</div><div class="ytx-sub">${esc(meta)}</div></div>${c.uploads ? '<button type="button" class="ytx-chip ytx-go" data-yx="save" onclick="ytxSaveChannel()">➕ Listeye kaydet</button>' : ''}</div>`;
             h += `<div class="ytx-row">${ytxChip('tab', 'new', '🆕 Yeni yüklenenler', YTX.chTab)}${ytxChip('tab', 'pop', '🔥 En çok izlenenler', YTX.chTab)}</div>`;
         } else {
-            h += `<div class="ytx-row">${ytxChip('type', 'video', '▶ Video', YTX.type)}${ytxChip('type', 'channel', '📺 Kanal', YTX.type)}${ytxChip('type', 'live', '🔴 Canlı', YTX.type)}<button type="button" class="ytx-chip ytx-mic" data-yx="mic" onclick="ytxVoice()">🎤 Sesli ara</button><button type="button" class="ytx-chip ytx-go" data-yx="go" onclick="ytxSearch(false,true)">🔍 Ara</button></div>`;
+            h += `<div class="ytx-row">${ytxChip('type', 'video', '▶ Video', YTX.type)}${ytxChip('type', 'channel', '📺 Kanal', YTX.type)}${ytxChip('type', 'live', '🔴 Canlı', YTX.type)}<button type="button" class="ytx-chip ytx-go" data-yx="go" onclick="ytxSearch(false,true)">🔍 Ara</button></div>`;
             if (YTX.type !== 'channel') h += `<div class="ytx-row"><span class="ytx-lbl">Sırala</span>${Object.keys(SORTS).map(k => ytxChip('sort', k, SORTS[k], YTX.sort)).join('')}</div>`;
             if (YTX.type === 'video') h += `<div class="ytx-row"><span class="ytx-lbl">Süre</span>${[['any', 'Hepsi'], ['short', '< 4 dk'], ['medium', '4-20 dk'], ['long', '> 20 dk']].map(a => ytxChip('dur', a[0], a[1], YTX.dur)).join('')}</div>`;
             if (!YTX.q && !YTX.trending && YTX.recent.length) h += `<div class="ytx-row"><span class="ytx-lbl">Son</span>${YTX.recent.map((q, i) => `<button type="button" class="ytx-chip" data-yx="r${i}" onclick="ytxRecentGo(${i})">🕘 ${esc(q)}</button>`).join('')}</div>`;
@@ -6868,7 +6876,7 @@ async function resetQuarantine() {
     }
     /* ---- Klavye / kumanda ---- */
     function ytxTargets() {
-        const hdr = ['filterInput', 'clearFilterBtn', 'rightCountrySelect', 'rightSettingsBtn'].map(id => document.getElementById(id)).filter(el => el && el.getClientRects().length);
+        const hdr = ['filterInput', 'voiceBtn', 'clearFilterBtn', 'rightCountrySelect', 'rightSettingsBtn'].map(id => document.getElementById(id)).filter(el => el && el.getClientRects().length);
         return hdr.concat(Array.from(document.querySelectorAll('#ytxPanel [data-yx]')).filter(el => el.getClientRects().length));
     }
     function ytxMove(k, ae) {
@@ -7995,6 +8003,7 @@ function playAudioDirect(video, url, token) {
             const cols = gridColumns;
             const headerControls = [
                 document.getElementById('filterInput'),
+                document.getElementById('voiceBtn'),
                 document.getElementById('clearFilterBtn'),
                 document.getElementById('rightCountrySelect'),
                 document.getElementById('rightSettingsBtn'),
