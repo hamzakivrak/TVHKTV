@@ -45,6 +45,8 @@
         #subPreviewTxt { position:absolute; left:50%; transform:translateX(-50%); bottom:calc(var(--sub-bottom,12%) * 0.9); padding:4px 10px; border-radius:4px; font-size:var(--sub-size,18px); color:var(--sub-fg,#fff); background:var(--sub-bg,rgba(0,0,0,.85)); text-shadow:var(--sub-sh,none); white-space:nowrap; max-width:96%; overflow:hidden; }
         #subLangList { display:grid; grid-template-columns:repeat(2,1fr); gap:8px; margin:8px 0; max-height:30vh; overflow-y:auto; }
         .sub-lang.on { border-color:var(--primary) !important; background:var(--primary) !important; color:#fff; }
+        .ai-key-row { display:flex; align-items:center; gap:8px; margin:6px 0; font-family:monospace; font-size:0.82rem; }
+        .ai-key-row span { flex:1; text-align:left; }
         .sub-hint { font-size:0.8rem; color:#9aa0b4; margin:6px 0; text-align:left; }
         #subThemes { display:grid; grid-template-columns:repeat(3,1fr); gap:8px; margin:8px 0; }
         #subThemes .sub-theme.on { outline:3px solid var(--accent2); }
@@ -501,12 +503,15 @@
                     <div id="adRulesInfo" style="font-size:0.75rem; color:#aaa; margin-top:8px; text-align:center; line-height:1.4;"></div>
                 </div>
                 <div class="sub-module" data-stab="sys">
-                    <span class="sub-module-title" style="color:#a29bfe;">Yapay Zekâ Özeti (Gemini)</span>
-                    <input type="text" id="geminiKeyInput" readonly placeholder="Gemini API anahtarı (aistudio.google.com — ücretsiz)" style="font-family:monospace; font-size:0.92rem;">
+                    <span class="sub-module-title" style="color:#a29bfe;">Yapay Zekâ Özeti (Gemini / Groq)</span>
+                    <textarea id="aiKeyInput" readonly rows="2" placeholder="Gemini (AIza…) veya Groq (gsk_…) anahtarlarını yapıştırın — birden fazla olabilir" style="font-family:monospace; font-size:0.88rem;"></textarea>
                     <div class="btn-group">
-                        <button class="btn" style="background:#a29bfe; border-color:#a29bfe; font-weight:bold; color:#000;" onclick="saveGeminiKey()">Anahtarı Kaydet</button>
+                        <button class="btn" style="background:#a29bfe; border-color:#a29bfe; font-weight:bold; color:#000;" onclick="addAiKeysFromInput()">➕ Ekle</button>
+                        <button class="btn" onclick="document.getElementById('aiKeyFile').click()">📄 TXT'den yükle</button>
                     </div>
-                    <div style="font-size:0.75rem; color:#aaa; margin-top:8px; text-align:center; line-height:1.4;">Anahtar yalnızca bu cihazda saklanır, buluta yedeklenmez. Video bilgi penceresindeki "Yapay Zekâ Özeti" düğmesi bunu kullanır.</div>
+                    <input type="file" id="aiKeyFile" accept=".txt,text/plain" style="display:none" onchange="importAiKeysFile(this)">
+                    <div id="aiKeyList" style="margin-top:8px;"></div>
+                    <div style="font-size:0.75rem; color:#aaa; margin-top:8px; text-align:center; line-height:1.4;">Anahtarlar yalnızca bu cihazda saklanır, buluta yedeklenmez. Kota dolunca sıradaki anahtara geçilir. Gemini yoğun/dolu olursa Groq (videonun altyazı metninden) denenir. TXT dosyasında anahtarlar satır satır veya karışık olabilir; AIza… ve gsk_… otomatik ayrılır.</div>
                 </div>
                 <div class="sub-module" data-stab="sys">
                     <span class="sub-module-title" style="color:#2ecc71;">YouTube API Anahtarı</span>
@@ -6928,20 +6933,79 @@ async function resetQuarantine() {
     }
     /* ---- Yapay zekâ özeti (Gemini) ---- */
     var _sumCache = new Map(), _sumSeq = 0;
-    function geminiKey() { try { return (localStorage.getItem('tv_gemini_key') || '').trim(); } catch (e) { return ''; } }
-    function saveGeminiKey() {
-        const el = document.getElementById('geminiKeyInput'); const v = (el ? el.value : '').trim().replace(/\s+/g, '');
-        if (!v) { try { localStorage.removeItem('tv_gemini_key'); } catch (e) {} showOSD('Gemini anahtarı silindi'); return; }
-        if (!/^[\w-]{20,}$/.test(v)) { showOSD('Anahtar geçersiz görünüyor', 'Yalnızca harf, rakam, - ve _ olmalı'); return; }
-        try { localStorage.setItem('tv_gemini_key', v); } catch (e) {}
-        lockAllInputs(); showOSD('Gemini anahtarı kaydedildi', 'Artık video özeti alabilirsiniz');
+    function aiList(name) { try { const a = JSON.parse(localStorage.getItem(name) || '[]'); return Array.isArray(a) ? a.filter(x => typeof x === 'string' && x) : []; } catch (e) { return []; } }
+    function aiSave(name, a) { try { localStorage.setItem(name, JSON.stringify(a)); } catch (e) {} }
+    function geminiKeys() {
+        const a = aiList('tv_ai_gem');
+        try { const old = (localStorage.getItem('tv_gemini_key') || '').trim(); if (old) { if (!a.includes(old)) a.push(old); aiSave('tv_ai_gem', a); localStorage.removeItem('tv_gemini_key'); } } catch (e) {}
+        return a;
     }
-    window.addEventListener('DOMContentLoaded', () => { const el = document.getElementById('geminiKeyInput'); if (el) el.value = geminiKey(); });
+    function groqKeys() { return aiList('tv_ai_groq'); }
+    function extractAiKeys(text) {
+        text = String(text || '');
+        return { g: [...new Set(text.match(/AIza[\w-]{30,}/g) || [])], q: [...new Set(text.match(/gsk_[A-Za-z0-9]{20,}/g) || [])] };
+    }
+    function addAiKeysText(text) {
+        const k = extractAiKeys(text), g = geminiKeys(), q = groqKeys(); let ng = 0, nq = 0;
+        k.g.forEach(x => { if (!g.includes(x)) { g.push(x); ng++; } }); k.q.forEach(x => { if (!q.includes(x)) { q.push(x); nq++; } });
+        aiSave('tv_ai_gem', g); aiSave('tv_ai_groq', q); renderAiKeys();
+        return { ng, nq, found: k.g.length + k.q.length };
+    }
+    function addAiKeysFromInput() {
+        const el = document.getElementById('aiKeyInput'); const r = addAiKeysText(el ? el.value : '');
+        if (!r.found) { showOSD('Anahtar bulunamadı', 'Gemini anahtarı AIza… ile, Groq anahtarı gsk_… ile başlar'); return; }
+        if (el) el.value = ''; try { lockAllInputs(); } catch (e) {}
+        showOSD('Anahtar eklendi', r.ng + ' Gemini · ' + r.nq + ' Groq' + (r.ng + r.nq < r.found ? ' (kalanlar zaten kayıtlı)' : ''));
+    }
+    function importAiKeysFile(inp) {
+        const f = inp && inp.files && inp.files[0]; if (!f) return;
+        const rd = new FileReader();
+        rd.onload = () => { const r = addAiKeysText(String(rd.result || '')); if (!r.found) showOSD('Dosyada anahtar bulunamadı', 'AIza… veya gsk_… ile başlayan anahtar olmalı'); else showOSD('TXT yüklendi', r.ng + ' Gemini · ' + r.nq + ' Groq yeni eklendi'); };
+        rd.onerror = () => showOSD('Dosya okunamadı');
+        rd.readAsText(f); inp.value = '';
+    }
+    function aiKeyDel(kind, i) { const n = kind === 'g' ? 'tv_ai_gem' : 'tv_ai_groq', a = n === 'tv_ai_gem' ? geminiKeys() : groqKeys(); a.splice(i, 1); aiSave(n, a); renderAiKeys(); }
+    function aiKeyClear() { aiSave('tv_ai_gem', []); aiSave('tv_ai_groq', []); renderAiKeys(); showOSD('Tüm yapay zekâ anahtarları silindi'); }
+    function renderAiKeys() {
+        const el = document.getElementById('aiKeyList'); if (!el) return;
+        const g = geminiKeys(), q = groqKeys(), mk = k => esc(k.slice(0, 4) + '…' + k.slice(-4));
+        let h = g.map((k, i) => `<div class="ai-key-row"><span>Gemini · ${mk(k)}</span><button type="button" class="btn" style="flex:none;padding:6px 12px;margin:0;" onclick="aiKeyDel('g',${i})">✕</button></div>`).join('') + q.map((k, i) => `<div class="ai-key-row"><span>Groq · ${mk(k)}</span><button type="button" class="btn" style="flex:none;padding:6px 12px;margin:0;" onclick="aiKeyDel('q',${i})">✕</button></div>`).join('');
+        if (!h) h = '<div class="sub-hint" style="text-align:center">Kayıtlı anahtar yok.</div>'; else h += '<button type="button" class="btn" style="width:100%;margin-top:6px;" onclick="aiKeyClear()">Tümünü sil</button>';
+        el.innerHTML = h; try { invalidateLeftNav(); } catch (e) {}
+    }
+    window.addEventListener('DOMContentLoaded', () => { try { renderAiKeys(); } catch (e) {} });
     function ytxSumRender(html) { document.getElementById('ytxSumBody').innerHTML = html; }
     function ytxSumText(s) {
         return esc(s).replace(/\*\*(.+?)\*\*/g, '<b>$1</b>').replace(/^[ \t]*[*-] /gm, '• ').replace(/^#+\s*(.+)$/gm, '<b>$1</b>').replace(/\n/g, '<br>');
     }
     function ytxSumClose() { _sumSeq++; document.getElementById('ytxSumModal').classList.remove('show'); }
+    function ytxVttToText(v) {
+        const out = []; let last = '';
+        String(v).split(/\r?\n/).forEach(l => {
+            l = l.trim(); if (!l || /^WEBVTT/.test(l) || /^(NOTE|Kind:|Language:)/.test(l) || /-->/.test(l) || /^\d+$/.test(l)) return;
+            l = l.replace(/<[^>]+>/g, '').replace(/&amp;/g, '&').replace(/&lt;/g, '<').replace(/&gt;/g, '>').replace(/&#39;/g, "'").replace(/&quot;/g, '"').trim();
+            if (l && l !== last) { out.push(l); last = l; }
+        });
+        return out.join(' ');
+    }
+    async function ytxTranscript(vid) {
+        const pick = (arr, get) => { for (const p of ['tr', 'en']) { const x = arr.find(s => String(get(s) || '').toLowerCase().startsWith(p)); if (x) return x; } return arr[0]; };
+        for (const h of ytSortHosts(PIPED).slice(0, 4)) {
+            try {
+                const d = await (await fetchTO(h + '/streams/' + vid, 8000)).json(); const subs = (d && d.subtitles) || []; if (!subs.length) continue;
+                const s = pick(subs, x => x.code), txt = ytxVttToText(await (await fetchTO(s.url, 10000)).text()); if (txt.length > 200) return txt;
+            } catch (e) {}
+        }
+        for (const h of ytSortHosts(INVID).slice(0, 4)) {
+            try {
+                const d = await (await fetchTO(h + '/api/v1/captions/' + vid, 8000)).json(); const caps = (d && d.captions) || []; if (!caps.length) continue;
+                const s = pick(caps, x => x.language_code || x.languageCode), u = /^https?:/.test(s.url) ? s.url : h + s.url, txt = ytxVttToText(await (await fetchTO(u, 10000)).text()); if (txt.length > 200) return txt;
+            } catch (e) {}
+        }
+        return '';
+    }
+    function ytxTrim(tx, L) { if (tx.length <= L) return tx; const a = Math.floor(L * 0.4), m = Math.floor(L * 0.3), c = Math.floor(tx.length / 2 - m / 2); return tx.slice(0, a) + ' […] ' + tx.slice(c, c + m) + ' […] ' + tx.slice(tx.length - (L - a - m)); }
+    const YTX_SUM_PROMPT = 'Bu YouTube videosunu Türkçe özetle. Biçim: 1) "Kısa özet": 2-3 cümle. 2) "Ana başlıklar": videoda anlatılan ana konular, madde madde, kısa. 3) Varsa "Önemli bilgiler": rakamlar, öneriler, sonuç. Gereksiz uzatma, doğrudan içeriğe odaklan.';
     async function ytxSummarize(vid, title) {
         if (!YTX_ID.test(vid || '')) return;
         const im = document.getElementById('infoModal'); if (im && im.classList.contains('show')) closeInfoModal();
@@ -6949,40 +7013,64 @@ async function resetQuarantine() {
         document.getElementById('ytxSumSub').textContent = title || '';
         document.getElementById('ytxSumModal').classList.add('show');
         setTimeout(() => { const b = document.getElementById('ytxSumClose'); if (b) b.focus(); }, 30);
-        const key = geminiKey();
-        if (!key) { ytxSumRender('<div class="ytx-msg err">Önce Gemini API anahtarı girin: Ayarlar ▸ Sistem ▸ Yapay Zekâ Özeti. Anahtarı aistudio.google.com adresinden ücretsiz alabilirsiniz.</div>'); return; }
+        const gk = geminiKeys(), qk = groqKeys();
+        if (!gk.length && !qk.length) { ytxSumRender('<div class="ytx-msg err">Önce yapay zekâ anahtarı girin: Ayarlar ▸ Sistem ▸ Yapay Zekâ Özeti. Gemini için aistudio.google.com, Groq için console.groq.com adresinden ücretsiz anahtar alabilirsiniz.</div>'); return; }
         if (_sumCache.has(vid)) { ytxSumRender('<div class="ytx-ct">' + ytxSumText(_sumCache.get(vid)) + '</div>'); return; }
-        const my = ++_sumSeq;
+        const my = ++_sumSeq, sleep = ms => new Promise(r => setTimeout(r, ms));
+        const show = (txt, src) => { _sumCache.set(vid, txt + '\n\n— ' + src); ytxSumRender('<div class="ytx-ct">' + ytxSumText(txt) + '</div><div class="ytx-sub" style="margin-top:10px">' + esc(src) + '</div>'); };
         ytxSumRender('<div class="ytx-msg">⏳ Video inceleniyor ve özetleniyor… (yarım dakikaya kadar sürebilir)</div>');
-        const prompt = 'Bu YouTube videosunu Türkçe özetle. Biçim: 1) "Kısa özet": 2-3 cümle. 2) "Ana başlıklar": videoda anlatılan ana konular, madde madde, kısa. 3) Varsa "Önemli bilgiler": rakamlar, öneriler, sonuç. Gereksiz uzatma, doğrudan içeriğe odaklan.';
-        const body = JSON.stringify({ contents: [{ parts: [{ file_data: { file_uri: 'https://www.youtube.com/watch?v=' + vid } }, { text: prompt }] }] });
-        let lastErr = '', done = false, busy = false;
-        const sleep = ms => new Promise(r => setTimeout(r, ms));
-        outer: for (const model of ['gemini-flash-latest', 'gemini-2.5-flash', 'gemini-2.5-flash-lite']) {
-            for (let attempt = 0; attempt < 2; attempt++) {
-                const ctl = new AbortController(), to = setTimeout(() => ctl.abort(), 90000);
-                try {
-                    const r = await fetch('https://generativelanguage.googleapis.com/v1beta/models/' + model + ':generateContent?key=' + encodeURIComponent(key), { method: 'POST', headers: { 'Content-Type': 'application/json' }, body, signal: ctl.signal });
-                    const d = await r.json().catch(() => null); clearTimeout(to);
+        let lastErr = '', tries = 0;
+        if (gk.length) {
+            const body = JSON.stringify({ contents: [{ parts: [{ file_data: { file_uri: 'https://www.youtube.com/watch?v=' + vid } }, { text: YTX_SUM_PROMPT }] }] });
+            const start = (parseInt(localStorage.getItem('tv_ai_gi') || '0', 10) || 0) % gk.length;
+            outer: for (let ki = 0; ki < gk.length; ki++) {
+                const idx = (start + ki) % gk.length, key = gk[idx];
+                for (const model of ['gemini-flash-latest', 'gemini-2.5-flash-lite']) {
+                    if (tries++ >= 8) break outer;
+                    const ctl = new AbortController(), to = setTimeout(() => ctl.abort(), 90000);
+                    let r, d;
+                    try { r = await fetch('https://generativelanguage.googleapis.com/v1beta/models/' + model + ':generateContent?key=' + encodeURIComponent(key), { method: 'POST', headers: { 'Content-Type': 'application/json' }, body, signal: ctl.signal }); d = await r.json().catch(() => null); clearTimeout(to); }
+                    catch (e) { clearTimeout(to); if (my !== _sumSeq) return; lastErr = e && e.name === 'AbortError' ? 'Gemini zaman aşımı (video çok uzun olabilir).' : 'İnternet bağlantısı kurulamadı.'; break outer; }
                     if (my !== _sumSeq) return;
                     if (r.ok && d && d.candidates && d.candidates[0]) {
                         const txt = ((d.candidates[0].content || {}).parts || []).map(p => p.text || '').join('').trim();
-                        if (txt) { _sumCache.set(vid, txt); ytxSumRender('<div class="ytx-ct">' + ytxSumText(txt) + '</div>'); return; }
-                        lastErr = 'Boş yanıt döndü (video özetlenemedi).'; break outer;
+                        if (txt) { try { localStorage.setItem('tv_ai_gi', String(idx)); } catch (e) {} show(txt, 'Gemini' + (gk.length > 1 ? ' · anahtar ' + (idx + 1) : '')); return; }
+                        lastErr = 'Gemini boş yanıt döndü.'; break outer;
                     }
                     const code = r.status, msg = (d && d.error && d.error.message) || '';
-                    if (code === 503 || code === 500 || code === 504) { busy = true; lastErr = 'Gemini şu an çok yoğun (' + code + '). Birkaç dakika sonra tekrar deneyin.'; ytxSumRender('<div class="ytx-msg">⏳ Gemini yoğun, tekrar deneniyor…</div>'); await sleep(2500 * (attempt + 1)); if (my !== _sumSeq) return; continue; }
-                    if (code === 404) { lastErr = 'Model bulunamadı.'; continue outer; }
-                    if (code === 429) { lastErr = 'Gemini ücretsiz kotası doldu. Biraz sonra veya yarın tekrar deneyin.'; continue outer; }
-                    if (code === 400 && /API key/i.test(msg)) lastErr = 'Gemini anahtarı geçersiz.';
-                    else if (code === 403 && /API key|permission/i.test(msg)) lastErr = 'Gemini anahtarı bu işleme izin vermiyor.';
-                    else if (code === 400 || code === 403) lastErr = 'Bu video özetlenemiyor (özel, yaş sınırlı, canlı veya çok uzun olabilir).';
-                    else lastErr = 'Gemini hatası (' + code + ').';
-                    break outer;
-                } catch (e) { clearTimeout(to); if (my !== _sumSeq) return; lastErr = e && e.name === 'AbortError' ? 'Zaman aşımı: video çok uzun olabilir.' : 'İnternet bağlantısı kurulamadı.'; break outer; }
+                    if (code === 503 || code === 500 || code === 504) { lastErr = 'Gemini şu an çok yoğun (' + code + ').'; ytxSumRender('<div class="ytx-msg">⏳ Gemini yoğun, tekrar deneniyor…</div>'); await sleep(1500); if (my !== _sumSeq) return; continue; }
+                    if (code === 404) { lastErr = 'Gemini modeli bulunamadı.'; continue; }
+                    if (code === 429) { lastErr = 'Gemini ücretsiz kotası doldu.'; break; }
+                    if ((code === 400 || code === 403) && /API key|permission/i.test(msg)) { lastErr = 'Gemini anahtarı geçersiz.'; break; }
+                    if (code === 400 || code === 403) { lastErr = 'Gemini bu videoyu özetleyemedi (özel, yaş sınırlı, canlı veya çok uzun olabilir).'; break outer; }
+                    lastErr = 'Gemini hatası (' + code + ').'; break outer;
+                }
             }
         }
-        if (my === _sumSeq) ytxSumRender('<div class="ytx-msg err">' + esc(lastErr || 'Özet alınamadı.') + '</div>');
+        if (qk.length) {
+            ytxSumRender('<div class="ytx-msg">⏳ ' + (lastErr ? esc(lastErr) + ' ' : '') + 'Groq için altyazı metni alınıyor…</div>');
+            const tx = await ytxTranscript(vid); if (my !== _sumSeq) return;
+            if (!tx) { lastErr = (lastErr ? lastErr + ' ' : '') + 'Groq için altyazı metni alınamadı (videoda altyazı yok veya sunuculara erişilemedi).'; }
+            else {
+                let gerr = '';
+                for (let ki = 0; ki < qk.length; ki++) {
+                    for (const [model, L] of [['llama-3.3-70b-versatile', 14000], ['llama-3.1-8b-instant', 16000]]) {
+                        let r, d;
+                        try {
+                            r = await fetch('https://api.groq.com/openai/v1/chat/completions', { method: 'POST', headers: { 'Content-Type': 'application/json', 'Authorization': 'Bearer ' + qk[ki] }, body: JSON.stringify({ model, temperature: 0.3, max_tokens: 900, messages: [{ role: 'system', content: 'Sen kısa ve doğru özetler çıkaran bir asistansın. Yalnızca verilen altyazı metnine dayan.' }, { role: 'user', content: YTX_SUM_PROMPT + '\n\nVideo başlığı: ' + (title || '') + '\n\nAltyazı metni:\n' + ytxTrim(tx, L) }] }) });
+                            d = await r.json().catch(() => null);
+                        } catch (e) { gerr = 'Groq\'a ulaşılamadı.'; continue; }
+                        if (my !== _sumSeq) return;
+                        const txt = r.ok && d && d.choices && d.choices[0] && d.choices[0].message ? String(d.choices[0].message.content || '').trim() : '';
+                        if (txt) { show(txt, 'Groq (' + model.split('-').slice(0, 3).join('-') + ') · altyazı metninden' + (qk.length > 1 ? ' · anahtar ' + (ki + 1) : '')); return; }
+                        gerr = r.status === 429 || r.status === 413 ? 'Groq kotası/boyut sınırı doldu.' : (r.status === 401 ? 'Groq anahtarı geçersiz.' : 'Groq hatası (' + r.status + ').');
+                        if (r.status === 401) break;
+                    }
+                }
+                lastErr = (lastErr ? lastErr + ' ' : '') + gerr;
+            }
+        }
+        if (my === _sumSeq) ytxSumRender('<div class="ytx-msg err">' + esc((lastErr || 'Özet alınamadı.').trim()) + '</div>');
     }
     /* ---- Filtre penceresi ---- */
     var _ytxFDirty = false;
