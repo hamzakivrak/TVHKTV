@@ -761,6 +761,7 @@
         <div id="subLangBox"></div>
         <div class="sub-row"><b>Boyut</b><button type="button" class="tv-modal-btn" onclick="subAdj('size',-10)">−</button><span id="subSizeVal">100%</span><button type="button" class="tv-modal-btn" onclick="subAdj('size',10)">+</button></div>
         <div class="sub-row"><b>Konum (alttan)</b><button type="button" class="tv-modal-btn" onclick="subAdj('pos',-4)">▼</button><span id="subPosVal">12%</span><button type="button" class="tv-modal-btn" onclick="subAdj('pos',4)">▲</button></div>
+        <div class="sub-row"><b>Senkron (+ erkene alır)</b><button type="button" class="tv-modal-btn" onclick="subeAdj(-0.5)">−</button><span id="subOffVal">0.0 sn</span><button type="button" class="tv-modal-btn" onclick="subeAdj(0.5)">+</button></div>
         <div class="sub-row" style="margin-bottom:0;"><b>Tema</b></div>
         <div id="subThemes"></div>
         <div class="btn-group" style="margin-top:12px;">
@@ -2994,6 +2995,10 @@ async function resetQuarantine() {
         }
     }
     function toggleSubtitles() {
+        if (SUBE.vid && SUBE.cues.length && SUBE.vid === subeCurVid()) {
+            SUBE.on = !SUBE.on; subtitlesActive = SUBE.on; subUserToggled = true; if (!SUBE.on) subeOverlay('');
+            const b1 = document.getElementById('ccBtn'); if (b1) b1.classList.toggle('active', SUBE.on); showOSD('Altyazı ' + (SUBE.on ? 'Açık' : 'Kapalı'), SUBE.on ? 'YouTube altyazısı' : ''); return;
+        }
         subtitlesActive = !subtitlesActive;
         subUserToggled = true;
         const ytc0 = document.getElementById('ytContainer');
@@ -7419,15 +7424,28 @@ async function resetQuarantine() {
             cb(tl, tr);
         }, 600);
     }
+    function subIsYtPlaying() { try { const c = allChannels[curIdx]; return !!(c && c.url && extractYTId(c.url)); } catch (e) { return false; } }
     function subRenderLangs() {
         const box = document.getElementById('subLangBox'); if (!box) return;
         const head = '<div class="sub-row" style="margin-bottom:0;"><b>Altyazı dili</b></div>';
         const btn = (lbl, v, on, fn) => `<button type="button" class="tv-modal-btn sub-lang${on ? ' on' : ''}" data-v="${esc(v)}" onclick="${fn}(this.dataset.v)">${lbl}</button>`;
         const focusSel = () => { const m = document.getElementById('subSetModal'); if (!m || !m.classList.contains('show')) return; const f = box.querySelector('.sub-lang.on') || box.querySelector('.sub-lang'); if (f) { try { f.focus({ preventScroll: true }); } catch (e) { f.focus(); } } };
+        const ownList = () => {
+            const vid = subeCurVid(); box.innerHTML = head + '<div class="sub-hint">⏳ Diller yükleniyor…</div>';
+            subeTracks(vid).then(tracks => {
+                if (!tracks.length) { box.innerHTML = head + '<div class="sub-hint">Bu videoda altyazı bulunamadı (veya sunuculara erişilemedi).</div>'; return; }
+                const own = SUBE.on && SUBE.vid === vid ? SUBE.lang : (subLang === 'off' ? 'off' : subLang);
+                const off = !SUBE.on && (subLang === 'off' || !subtitlesActive);
+                let h = btn('Kapalı', 'off', off, 'subPickOwn'); const have = new Set();
+                tracks.forEach(x => { const c = x.code.split('-')[0]; if (have.has(c)) return; have.add(c); h += btn(esc(x.label || x.code), c, !off && own === c, 'subPickOwn'); });
+                SUB_TR_LANGS.filter(l => !have.has(l[0])).forEach(l => { h += btn('🌐 ' + l[1] + ' (çeviri)', 't:' + l[0], !off && own === 't:' + l[0], 'subPickOwn'); });
+                box.innerHTML = head + '<div id="subLangList">' + h + '</div>'; focusSel();
+            });
+        };
         if (subYt()) {
             box.innerHTML = head + '<div class="sub-hint">⏳ Diller yükleniyor…</div>';
             subLoadTracks((tl, tr) => {
-                if (!tl.length) { box.innerHTML = head + '<div class="sub-hint">Bu videoda altyazı bulunamadı.</div>'; if (!subtitlesActive) { try { ytPlayer.unloadModule('captions'); } catch (e) {} } return; }
+                if (!tl.length) { if (!subtitlesActive) { try { ytPlayer.unloadModule('captions'); } catch (e) {} } ownList(); return; }
                 const off = subLang === 'off' || (subUserToggled && !subtitlesActive);
                 let h = btn('Kapalı', 'off', off, 'subPickLang');
                 tl.forEach(x => { const c = x.languageCode; h += btn(esc(x.displayName || x.languageName || c), c, !off && subLang === c, 'subPickLang'); });
@@ -7436,7 +7454,8 @@ async function resetQuarantine() {
                 if (!subtitlesActive) { try { ytPlayer.unloadModule('captions'); } catch (e) {} }
                 focusSel();
             });
-        } else {
+        } else if (subIsYtPlaying()) { ownList(); }
+        else {
             const v = document.getElementById('localPlayer'), n = v && v.textTracks ? v.textTracks.length : 0;
             if (!n) { box.innerHTML = head + '<div class="sub-hint">Bu yayında gömülü altyazı yok.</div>'; return; }
             let h = btn('Kapalı', 'off', !subtitlesActive, 'subPickLocal');
@@ -7456,9 +7475,20 @@ async function resetQuarantine() {
         if (!subYt()) return;
         subSaveLang(v); subUserToggled = true;
         const cc = document.getElementById('ccBtn');
-        if (v === 'off') { subtitlesActive = false; try { ytPlayer.unloadModule('captions'); } catch (e) {} if (cc) cc.classList.remove('active'); try { pushSubToYt(); } catch (e) {} showOSD('Altyazı', 'Kapalı'); }
-        else { subtitlesActive = true; try { ytPlayer.loadModule('captions'); } catch (e) {} subApplyLang(v); if (cc) cc.classList.add('active'); try { pushSubToYt(); } catch (e) {} const b = document.querySelector('#subLangList .sub-lang[data-v="' + v.replace(/"/g, '') + '"]'); showOSD('Altyazı', b ? b.textContent : v); }
+        if (v === 'off') { subeStop(); subtitlesActive = false; try { ytPlayer.unloadModule('captions'); } catch (e) {} if (cc) cc.classList.remove('active'); try { pushSubToYt(); } catch (e) {} showOSD('Altyazı', 'Kapalı'); subMarkLang(v); return; }
+        const lbl = () => { const b = document.querySelector('#subLangList .sub-lang[data-v="' + v.replace(/"/g, '') + '"]'); return b ? b.textContent : v; };
+        const native = () => { subeStop(); subtitlesActive = true; try { ytPlayer.loadModule('captions'); } catch (e) {} subApplyLang(v); if (cc) cc.classList.add('active'); try { pushSubToYt(); } catch (e) {} showOSD('Altyazı', lbl()); };
+        if (v.startsWith('t:')) {
+            showOSD('Altyazı', 'Çeviri hazırlanıyor…');
+            subeStart(subeCurVid(), v).then(ok => { if (ok) { try { ytPlayer.unloadModule('captions'); } catch (e) {} if (cc) cc.classList.add('active'); } else native(); });
+        } else native();
         subMarkLang(v);
+    }
+    function subPickOwn(v) {
+        subSaveLang(v); subUserToggled = true; const cc = document.getElementById('ccBtn');
+        if (v === 'off') { subeStop(); subtitlesActive = false; if (cc) cc.classList.remove('active'); showOSD('Altyazı', 'Kapalı'); subMarkLang(v); return; }
+        subMarkLang(v); showOSD('Altyazı', 'Hazırlanıyor…');
+        subeStart(subeCurVid(), v).then(ok => { if (ok && subYt()) { try { ytPlayer.unloadModule('captions'); } catch (e) {} } });
     }
     function subPickLocal(v) {
         const vd = document.getElementById('localPlayer'), cc = document.getElementById('ccBtn'); if (!vd || !vd.textTracks) return;
@@ -7471,10 +7501,134 @@ async function resetQuarantine() {
         if (!subLang) return; let vid = ''; try { vid = ytPlayer.getVideoData().video_id; } catch (e) {}
         if (!vid || _subLangDone === vid) return; _subLangDone = vid;
         const cc = document.getElementById('ccBtn'); subUserToggled = true;
-        if (subLang === 'off') { subtitlesActive = false; if (cc) cc.classList.remove('active'); try { ytPlayer.unloadModule('captions'); pushSubToYt(); } catch (e) {} return; }
+        if (subLang === 'off') { subeStop(); subtitlesActive = false; if (cc) cc.classList.remove('active'); try { ytPlayer.unloadModule('captions'); pushSubToYt(); } catch (e) {} return; }
         subtitlesActive = true; try { ytPlayer.loadModule('captions'); } catch (e) {}
-        setTimeout(() => { subApplyLang(subLang); try { pushSubToYt(); } catch (e) {} if (cc) cc.classList.add('active'); }, 700);
+        setTimeout(() => {
+            let tl = []; try { tl = ytPlayer.getOption('captions', 'tracklist') || []; } catch (e) {}
+            if (subLang.startsWith('t:') || !tl.length) { subeStart(vid, subLang).then(ok => { if (ok) { try { ytPlayer.unloadModule('captions'); } catch (e) {} } else if (tl.length) subApplyLang(subLang); }); }
+            else subApplyLang(subLang);
+            try { pushSubToYt(); } catch (e) {} if (cc) cc.classList.add('active');
+        }, 900);
     }
+    /* ---- Kendi altyazı motoru: Invidious/Piped altyazısı + çeviri + senkron ayarı ---- */
+    var SUBE = { vid: '', lang: '', cues: [], on: false, timer: null, off: 0, seq: 0 };
+    try { SUBE.off = parseFloat(localStorage.getItem('tv_sub_off')) || 0; } catch (e) {}
+    const _subeTrackCache = new Map();
+    function subeCurVid() {
+        try { const c = allChannels[curIdx]; const i = c && c.url ? extractYTId(c.url) : ''; if (i) return i; } catch (e) {}
+        try { return ytPlayer.getVideoData().video_id || ''; } catch (e) { return ''; }
+    }
+    function subeTime() {
+        const c = document.getElementById('ytContainer');
+        if (c && c.style.display === 'block' && typeof ytPlayer !== 'undefined' && ytPlayer) { try { return ytPlayer.getCurrentTime() || 0; } catch (e) { return 0; } }
+        const v = document.getElementById('localPlayer'); return v ? v.currentTime : 0;
+    }
+    async function subeTracks(vid) {
+        if (!vid) return [];
+        if (_subeTrackCache.has(vid)) return _subeTrackCache.get(vid);
+        let tracks = [];
+        for (const h of ytSortHosts(INVID).slice(0, 4)) {
+            try { const d = await (await fetchTO(h + '/api/v1/captions/' + vid, 8000)).json(); (d.captions || []).forEach(c => { const u = /^https?:/.test(c.url) ? c.url : h + c.url; tracks.push({ code: String(c.language_code || c.languageCode || '').toLowerCase(), label: c.label || c.language_code || '', url: u, inv: true }); }); if (tracks.length) break; } catch (e) {}
+        }
+        if (!tracks.length) for (const h of ytSortHosts(PIPED).slice(0, 4)) {
+            try { const d = await (await fetchTO(h + '/streams/' + vid, 8000)).json(); (d.subtitles || []).forEach(s => tracks.push({ code: String(s.code || '').toLowerCase(), label: s.name || s.code || '', url: s.url, inv: false })); if (tracks.length) break; } catch (e) {}
+        }
+        tracks = tracks.filter(x => x.code && x.url);
+        if (tracks.length) _subeTrackCache.set(vid, tracks);
+        return tracks;
+    }
+    function subeParse(v) {
+        const cues = [], L = String(v).replace(/\r/g, '').split('\n');
+        const ts = s => { const m = /(?:(\d+):)?(\d+):(\d+)[.,](\d+)/.exec(s); return m ? (+(m[1] || 0)) * 3600 + (+m[2]) * 60 + (+m[3]) + (+m[4]) / Math.pow(10, m[4].length) : 0; };
+        for (let i = 0; i < L.length; i++) {
+            const m = /^(\S+)\s+-->\s+(\S+)/.exec(L[i]); if (!m) continue;
+            const s = ts(m[1]), e = ts(m[2]), tx = []; i++;
+            while (i < L.length && L[i].trim()) { tx.push(L[i]); i++; }
+            let text = tx.join(' ').replace(/<[^>]+>/g, '').replace(/&amp;/g, '&').replace(/&lt;/g, '<').replace(/&gt;/g, '>').replace(/&#39;/g, "'").replace(/&quot;/g, '"').replace(/\s+/g, ' ').trim();
+            if (!text) continue;
+            const last = cues[cues.length - 1];
+            if (last && last.o && text.startsWith(last.o) && text.length > last.o.length) { const rest = text.slice(last.o.length).trim(); last.o2 = text; text = rest; }
+            else if (last && last.o === text && s - last.e < 0.6) { last.e = Math.max(last.e, e); continue; }
+            if (!text) continue;
+            cues.push({ s, e, t: text, o: tx.join(' ').replace(/<[^>]+>/g, '').replace(/\s+/g, ' ').trim() });
+        }
+        return cues;
+    }
+    async function subeFetchCues(trk, tlang) {
+        let u = trk.url; if (tlang && trk.inv) u += (u.includes('?') ? '&' : '?') + 'tlang=' + encodeURIComponent(tlang);
+        return subeParse(await (await fetchTO(u, 12000)).text());
+    }
+    async function subeGtx(texts, tl) {
+        const u = 'https://translate.googleapis.com/translate_a/single?client=gtx&sl=auto&tl=' + encodeURIComponent(tl) + '&dt=t&q=' + encodeURIComponent(texts.join('\n'));
+        const d = await (await fetchTO(u, 12000)).json();
+        return ((d && d[0]) || []).map(x => x[0] || '').join('').split('\n');
+    }
+    function subeTranslate(tl, my) {
+        const cues = SUBE.cues, chunks = []; let cur = [], len = 0;
+        cues.forEach((c, i) => { cur.push(i); len += c.t.length + 1; if (len > 1400 || cur.length >= 30) { chunks.push({ idx: cur }); cur = []; len = 0; } });
+        if (cur.length) chunks.push({ idx: cur });
+        const sleep = ms => new Promise(r => setTimeout(r, ms));
+        const worker = async () => {
+            while (my === SUBE.seq) {
+                const t = subeTime(); let best = null, bd = 1e9;
+                chunks.forEach(p => { if (p.done || p.busy) return; const s = cues[p.idx[0]].s, e = cues[p.idx[p.idx.length - 1]].e; const d = t < s ? s - t : (t > e ? (t - e) * 3 : 0); if (d < bd) { bd = d; best = p; } });
+                if (!best) return; best.busy = true;
+                try {
+                    let out = await subeGtx(best.idx.map(i => cues[i].t), tl);
+                    if (out.length !== best.idx.length) { out = []; for (const i of best.idx) { const r = await subeGtx([cues[i].t], tl); out.push(r.join(' ')); } }
+                    if (my !== SUBE.seq) return;
+                    best.idx.forEach((i, j) => { if (out[j]) cues[i].tr = out[j]; }); best.done = true;
+                } catch (e) { best.busy = false; best.fail = (best.fail || 0) + 1; if (best.fail > 2) best.done = true; await sleep(1500); }
+            }
+        };
+        worker(); worker(); worker();
+    }
+    function subeOverlay(txt) {
+        const o = document.getElementById('liveSubtitleOverlay'); if (!o) return;
+        if (!txt) { o.style.display = 'none'; return; }
+        if (o.textContent !== txt) o.textContent = txt; o.style.display = 'block';
+    }
+    function subeStop() { SUBE.seq++; SUBE.vid = ''; SUBE.lang = ''; SUBE.on = false; SUBE.cues = []; clearInterval(SUBE.timer); subeOverlay(''); }
+    function subeTick() {
+        if (!SUBE.vid) { clearInterval(SUBE.timer); return; }
+        const cur = subeCurVid(); if (cur && cur !== SUBE.vid) { subeStop(); return; }
+        if (!SUBE.on || !SUBE.cues.length) { subeOverlay(''); return; }
+        const t = subeTime() + SUBE.off, c = SUBE.cues; let lo = 0, hi = c.length - 1, f = null;
+        while (lo <= hi) { const m = (lo + hi) >> 1; if (c[m].e <= t) lo = m + 1; else if (c[m].s > t) hi = m - 1; else { f = c[m]; break; } }
+        subeOverlay(f ? (f.tr || f.t) : '');
+    }
+    async function subeStart(vid, v) {
+        if (!vid) return false;
+        const my = ++SUBE.seq; SUBE.vid = vid; SUBE.lang = v; SUBE.cues = []; SUBE.on = false; subeOverlay('');
+        const tracks = await subeTracks(vid); if (my !== SUBE.seq) return false;
+        if (!tracks.length) { showOSD('Altyazı bulunamadı', 'Bu video için altyazı sunucudan alınamadı'); return false; }
+        const want = v.startsWith('t:') ? v.slice(2) : v, base = c => c.split('-')[0];
+        const direct = tracks.find(x => base(x.code) === want); let cues = [], needTr = false;
+        try {
+            if (direct) cues = await subeFetchCues(direct);
+            else {
+                const src = tracks.find(x => base(x.code) === 'tr') || tracks.find(x => base(x.code) === 'en') || tracks[0];
+                if (src.inv) { cues = await subeFetchCues(src, want); if (!cues.length) { cues = await subeFetchCues(src); needTr = true; } }
+                else { cues = await subeFetchCues(src); needTr = true; }
+            }
+        } catch (e) {}
+        if (my !== SUBE.seq) return false;
+        if (!cues.length) { showOSD('Altyazı alınamadı', 'Sunucu yanıt vermedi'); return false; }
+        SUBE.cues = cues; SUBE.on = true; subtitlesActive = true;
+        const cc = document.getElementById('ccBtn'); if (cc) cc.classList.add('active');
+        clearInterval(SUBE.timer); SUBE.timer = setInterval(subeTick, 200);
+        if (needTr) subeTranslate(want, my);
+        showOSD('Altyazı', needTr ? 'Çeviri açık (yükleniyor…)' : 'Açık');
+        return true;
+    }
+    function subAutoOwn() {
+        if (subYt() || !subLang || subLang === 'off') return;
+        const vid = subeCurVid(); if (!vid || !subIsYtPlaying() || SUBE.vid === vid) return;
+        subeStart(vid, subLang);
+    }
+    (function () { const v = document.getElementById('localPlayer'); if (v) v.addEventListener('playing', () => setTimeout(() => { try { subAutoOwn(); } catch (e) {} }, 900)); })();
+    function subeShowOff() { const e = document.getElementById('subOffVal'); if (e) e.textContent = (SUBE.off > 0 ? '+' : '') + SUBE.off.toFixed(1) + ' sn'; }
+    function subeAdj(d) { SUBE.off = Math.max(-10, Math.min(10, Math.round((SUBE.off + d) * 10) / 10)); try { localStorage.setItem('tv_sub_off', String(SUBE.off)); } catch (e) {} subeShowOff(); }
     function subAdj(k, d) { subCfg[k] += d; applySubCfg(); }
     function subSetTheme(id) { subCfg.theme = id; applySubCfg(); }
     function subReset() { subCfg = { size: 100, pos: 12, theme: 'classic' }; applySubCfg(); }
@@ -7485,7 +7639,7 @@ async function resetQuarantine() {
         if (box && !box.children.length) box.innerHTML = SUB_THEMES.map(t => `<button type="button" class="tv-modal-btn sub-theme" data-t="${t.id}" onclick="subSetTheme('${t.id}')" style="background:${t.bg === 'transparent' ? '#333' : t.bg}; color:${t.fg}; text-shadow:${t.sh};">${t.name}</button>`).join('');
         applySubCfg();
         document.getElementById('subSetModal').classList.add('show');
-        subRenderLangs();
+        subeShowOff(); subRenderLangs();
         setTimeout(() => { const b = document.getElementById('subCloseBtn'); if (b) try { b.focus({ preventScroll: true }); } catch (e) { b.focus(); } }, 40);
     }
     function closeSubSettings() {
