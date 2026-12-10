@@ -454,6 +454,8 @@
                 <div class="sub-module" data-stab="sys">
                     <span class="sub-module-title" style="color:var(--accent2);">Tema</span>
                     <div id="themeBtns" class="theme-grid"></div>
+                    <div style="font-size:0.78rem; color:#9aa0b4; margin:12px 0 6px;">Arka plan koyuluğu</div>
+                    <div id="bgLevelBtns" class="theme-grid" style="grid-template-columns:repeat(5,1fr);"></div>
                 </div>
                 <div class="sub-module" data-stab="sys">
                     <span class="sub-module-title" style="color:#55efc4;">Uygulama Güncelleme</span>
@@ -465,6 +467,14 @@
                     <label style="display:flex; align-items:center; gap:10px; font-size:0.9rem; margin-bottom:10px;"><input type="checkbox" style="position:static; width:22px; height:22px;" id="adBlockChk" onchange="setAdBlock(this.checked)"> Reklam engelleme açık</label>
                     <button class="btn" style="width:100%; background:#fd79a8; border-color:#fd79a8; color:#000; font-weight:bold;" onclick="updateAdRules(true)"><i class="material-icons-round" style="font-size:18px; margin-right:6px;">system_update_alt</i> Kuralları Güncelle</button>
                     <div id="adRulesInfo" style="font-size:0.75rem; color:#aaa; margin-top:8px; text-align:center; line-height:1.4;"></div>
+                </div>
+                <div class="sub-module" data-stab="sys">
+                    <span class="sub-module-title" style="color:#a29bfe;">Yapay Zekâ Özeti (Gemini)</span>
+                    <input type="text" id="geminiKeyInput" readonly placeholder="Gemini API anahtarı (aistudio.google.com — ücretsiz)" style="font-family:monospace; font-size:0.92rem;">
+                    <div class="btn-group">
+                        <button class="btn" style="background:#a29bfe; border-color:#a29bfe; font-weight:bold; color:#000;" onclick="saveGeminiKey()">Anahtarı Kaydet</button>
+                    </div>
+                    <div style="font-size:0.75rem; color:#aaa; margin-top:8px; text-align:center; line-height:1.4;">Anahtar yalnızca bu cihazda saklanır, buluta yedeklenmez. Video bilgi penceresindeki "Yapay Zekâ Özeti" düğmesi bunu kullanır.</div>
                 </div>
                 <div class="sub-module" data-stab="sys">
                     <span class="sub-module-title" style="color:#2ecc71;">YouTube API Anahtarı</span>
@@ -5223,7 +5233,7 @@ async function resetQuarantine() {
         infoOpen(rows, info.thumb || ch.logo || `https://i.ytimg.com/vi/${ytId}/mqdefault.jpg`, info.title || ch.name, info.channel || 'YouTube');
         const d = String(info.desc || '').trim();
         document.getElementById('infoDesc').innerHTML = d ? `<div class="info-desc">${esc(d.length > 600 ? d.slice(0, 600) + '…' : d)}</div>` : '';
-        { const ia = document.getElementById('infoActions'); if (ia) ia.innerHTML = '<button class="btn" data-vid="' + esc(ytId) + '" data-title="' + esc(info.title || ch.name) + '" onclick="ytxCommentsFromBtn(this)" style="width:100%;margin-top:10px;background:var(--card);"><i class="material-icons-round" style="margin-right:6px;">forum</i> Yorumları Oku</button>'; }
+        { const ia = document.getElementById('infoActions'); if (ia) ia.innerHTML = '<button class="btn" data-vid="' + esc(ytId) + '" data-title="' + esc(info.title || ch.name) + '" onclick="ytxCommentsFromBtn(this)" style="width:100%;margin-top:10px;background:var(--card);"><i class="material-icons-round" style="margin-right:6px;">forum</i> Yorumları Oku</button>' + (info.live ? '' : '<button class="btn" data-vid="' + esc(ytId) + '" data-title="' + esc(info.title || ch.name) + '" onclick="ytxSummarize(this.dataset.vid, this.dataset.title)" style="width:100%;margin-top:8px;background:var(--card);"><i class="material-icons-round" style="margin-right:6px;">auto_awesome</i> Yapay Zekâ Özeti</button>'); }
         renderQualityButtons();
         if (!info.title && !info.channel) document.getElementById('infoBody').insertAdjacentHTML('afterbegin', infoRow('Not', 'Ayrıntılar alınamadı (internet / API anahtarı)'));
     }
@@ -6703,15 +6713,29 @@ async function resetQuarantine() {
         if (!THEMES.some(x => x[0] === n)) n = '';
         if (n) document.documentElement.setAttribute('data-theme', n); else document.documentElement.removeAttribute('data-theme');
         try { if (n) localStorage.setItem('tv_theme', n); else localStorage.removeItem('tv_theme'); } catch (e) {}
-        renderThemeBtns();
+        applyBgLevel(); renderThemeBtns();
         if (!silent) { const th = THEMES.find(x => x[0] === n); showOSD('Tema', th[1]); }
     }
+    const BG_LEVELS = [['Siyah', 0], ['Koyu', 0.05], ['Orta', 0.10], ['Gri', 0.16], ['Açık gri', 0.23]];
+    function bgLevel() { try { const v = parseInt(localStorage.getItem('tv_bg_level'), 10); return v >= 0 && v < BG_LEVELS.length ? v : 0; } catch (e) { return 0; } }
+    function applyBgLevel() {
+        const root = document.documentElement, amt = BG_LEVELS[bgLevel()][1];
+        ['--bg', '--panel', '--surface', '--card', '--card2', '--modal', '--border', '--activebg', '--glass'].forEach(p => root.style.removeProperty(p));
+        if (!amt) return;
+        const cs = getComputedStyle(root);
+        const mix = (hex) => { const m = /^#?([0-9a-f]{6})$/i.exec(String(hex).trim()) || /^#?([0-9a-f]{3})$/i.exec(String(hex).trim()); if (!m) return null; let h = m[1]; if (h.length === 3) h = h.split('').map(c => c + c).join(''); return [0, 2, 4].map(i => Math.round(parseInt(h.substr(i, 2), 16) * (1 - amt) + 255 * amt)); };
+        ['--bg', '--panel', '--surface', '--card', '--card2', '--modal', '--border', '--activebg'].forEach(p => { const c = mix(cs.getPropertyValue(p)); if (c) root.style.setProperty(p, `rgb(${c[0]},${c[1]},${c[2]})`); });
+        const pc = mix(cs.getPropertyValue('--panel')); if (pc) root.style.setProperty('--glass', `rgba(${pc[0]},${pc[1]},${pc[2]},0.94)`);
+    }
+    function setBgLevel(n) { try { localStorage.setItem('tv_bg_level', String(n)); } catch (e) {} applyBgLevel(); renderThemeBtns(); showOSD('Arka plan', BG_LEVELS[n][0]); }
     function renderThemeBtns() {
+        const bl = document.getElementById('bgLevelBtns');
+        if (bl) bl.innerHTML = BG_LEVELS.map((x, i) => `<button type="button" class="theme-btn${bgLevel() === i ? ' on' : ''}" onclick="setBgLevel(${i})">${x[0]}</button>`).join('');
         const el = document.getElementById('themeBtns'); if (!el) return;
         const cur = document.documentElement.getAttribute('data-theme') || '';
         el.innerHTML = THEMES.map(x => `<button type="button" class="theme-btn${x[0] === cur ? ' on' : ''}" onclick="applyTheme('${x[0]}')"><span class="theme-dots"><i style="background:${x[2]}"></i><i style="background:${x[3]}"></i><i style="background:${x[4]}"></i></span>${x[1]}${x[0] === cur ? ' ✓' : ''}</button>`).join('');
     }
-    window.addEventListener('DOMContentLoaded', () => { try { renderThemeBtns(); } catch (e) {} });
+    window.addEventListener('DOMContentLoaded', () => { try { applyBgLevel(); renderThemeBtns(); } catch (e) {} });
     window.addEventListener('touchstart', () => document.body.classList.add('touch-ui'), { once: true, passive: true });
     function rememberVideo(ch) { try { if (ch && ch.url) localStorage.setItem('tv_last_video', JSON.stringify({ name: ch.name, url: ch.url, logo: ch.logo || '' })); } catch (e) {} }
     function ytxList(scope) { return scope === 'c' ? YTX.cItems : YTX.items; }
@@ -6838,6 +6862,60 @@ async function resetQuarantine() {
         if (!tgt && inside) tgt = el.querySelector('.ytx-card') || el.querySelector('[data-yx]');
         if (tgt && ytxMode) { try { tgt.focus({ preventScroll: true }); } catch (e) { tgt.focus(); } if (YTX.ff === false && !fk) { try { tgt.scrollIntoView({ block: 'nearest' }); } catch (e) {} } }
     }
+    /* ---- Yapay zekâ özeti (Gemini) ---- */
+    var _sumCache = new Map(), _sumSeq = 0;
+    function geminiKey() { try { return (localStorage.getItem('tv_gemini_key') || '').trim(); } catch (e) { return ''; } }
+    function saveGeminiKey() {
+        const el = document.getElementById('geminiKeyInput'); const v = (el ? el.value : '').trim().replace(/\s+/g, '');
+        if (!v) { try { localStorage.removeItem('tv_gemini_key'); } catch (e) {} showOSD('Gemini anahtarı silindi'); return; }
+        if (!/^[\w-]{20,}$/.test(v)) { showOSD('Anahtar geçersiz görünüyor', 'Yalnızca harf, rakam, - ve _ olmalı'); return; }
+        try { localStorage.setItem('tv_gemini_key', v); } catch (e) {}
+        lockAllInputs(); showOSD('Gemini anahtarı kaydedildi', 'Artık video özeti alabilirsiniz');
+    }
+    window.addEventListener('DOMContentLoaded', () => { const el = document.getElementById('geminiKeyInput'); if (el) el.value = geminiKey(); });
+    function ytxSumRender(html) { document.getElementById('ytxSumBody').innerHTML = html; }
+    function ytxSumText(s) {
+        return esc(s).replace(/\*\*(.+?)\*\*/g, '<b>$1</b>').replace(/^[ \t]*[*-] /gm, '• ').replace(/^#+\s*(.+)$/gm, '<b>$1</b>').replace(/\n/g, '<br>');
+    }
+    function ytxSumClose() { _sumSeq++; document.getElementById('ytxSumModal').classList.remove('show'); }
+    async function ytxSummarize(vid, title) {
+        if (!YTX_ID.test(vid || '')) return;
+        const im = document.getElementById('infoModal'); if (im && im.classList.contains('show')) closeInfoModal();
+        modalOpenedAt = Date.now();
+        document.getElementById('ytxSumSub').textContent = title || '';
+        document.getElementById('ytxSumModal').classList.add('show');
+        setTimeout(() => { const b = document.getElementById('ytxSumClose'); if (b) b.focus(); }, 30);
+        const key = geminiKey();
+        if (!key) { ytxSumRender('<div class="ytx-msg err">Önce Gemini API anahtarı girin: Ayarlar ▸ Sistem ▸ Yapay Zekâ Özeti. Anahtarı aistudio.google.com adresinden ücretsiz alabilirsiniz.</div>'); return; }
+        if (_sumCache.has(vid)) { ytxSumRender('<div class="ytx-ct">' + ytxSumText(_sumCache.get(vid)) + '</div>'); return; }
+        const my = ++_sumSeq;
+        ytxSumRender('<div class="ytx-msg">⏳ Video inceleniyor ve özetleniyor… (yarım dakikaya kadar sürebilir)</div>');
+        const prompt = 'Bu YouTube videosunu Türkçe özetle. Biçim: 1) "Kısa özet": 2-3 cümle. 2) "Ana başlıklar": videoda anlatılan ana konular, madde madde, kısa. 3) Varsa "Önemli bilgiler": rakamlar, öneriler, sonuç. Gereksiz uzatma, doğrudan içeriğe odaklan.';
+        const body = JSON.stringify({ contents: [{ parts: [{ file_data: { file_uri: 'https://www.youtube.com/watch?v=' + vid } }, { text: prompt }] }] });
+        let lastErr = '';
+        for (const model of ['gemini-flash-latest', 'gemini-2.5-flash']) {
+            const ctl = new AbortController(), to = setTimeout(() => ctl.abort(), 90000);
+            try {
+                const r = await fetch('https://generativelanguage.googleapis.com/v1beta/models/' + model + ':generateContent?key=' + encodeURIComponent(key), { method: 'POST', headers: { 'Content-Type': 'application/json' }, body, signal: ctl.signal });
+                const d = await r.json().catch(() => null); clearTimeout(to);
+                if (my !== _sumSeq) return;
+                if (r.ok && d && d.candidates && d.candidates[0]) {
+                    const txt = ((d.candidates[0].content || {}).parts || []).map(p => p.text || '').join('').trim();
+                    if (txt) { _sumCache.set(vid, txt); ytxSumRender('<div class="ytx-ct">' + ytxSumText(txt) + '</div>'); return; }
+                    lastErr = 'Boş yanıt döndü (video özetlenemedi).'; break;
+                }
+                const code = r.status, msg = (d && d.error && d.error.message) || '';
+                if (code === 404) { lastErr = 'Model bulunamadı.'; continue; }
+                if (code === 429) lastErr = 'Gemini ücretsiz kotası doldu. Biraz sonra veya yarın tekrar deneyin.';
+                else if (code === 400 && /API key/i.test(msg)) lastErr = 'Gemini anahtarı geçersiz.';
+                else if (code === 403 && /API key|permission/i.test(msg)) lastErr = 'Gemini anahtarı bu işleme izin vermiyor.';
+                else if (code === 400 || code === 403) lastErr = 'Bu video özetlenemiyor (özel, yaş sınırlı, canlı veya çok uzun olabilir).';
+                else lastErr = 'Gemini hatası (' + code + ').';
+                break;
+            } catch (e) { clearTimeout(to); if (my !== _sumSeq) return; lastErr = e && e.name === 'AbortError' ? 'Zaman aşımı: video çok uzun olabilir.' : 'İnternet bağlantısı kurulamadı.'; break; }
+        }
+        if (my === _sumSeq) ytxSumRender('<div class="ytx-msg err">' + esc(lastErr || 'Özet alınamadı.') + '</div>');
+    }
     /* ---- Filtre penceresi ---- */
     var _ytxFDirty = false;
     function ytxFilterRender() {
@@ -6870,7 +6948,7 @@ async function resetQuarantine() {
         document.getElementById('ytxMenuTitle').textContent = it.title;
         document.getElementById('ytxMenuSub').textContent = it.channel;
         const b = (lbl, fn) => `<button type="button" class="ytx-mbtn" data-ym="${fn}" onclick="ytxMenuDo('${fn}')">${lbl}</button>`;
-        document.getElementById('ytxMenuBtns').innerHTML = b('▶ Oynat', 'play') + b('💬 Yorumları oku', 'com') + (it.channelId ? b('📺 Kanalı aç', 'chan') : '') + b('➕ Aktif listeye ekle', 'add') + b('✕ Kapat', 'x');
+        document.getElementById('ytxMenuBtns').innerHTML = b('▶ Oynat', 'play') + b('💬 Yorumları oku', 'com') + b('🤖 Yapay zekâ özeti', 'sum') + (it.channelId ? b('📺 Kanalı aç', 'chan') : '') + b('➕ Aktif listeye ekle', 'add') + b('✕ Kapat', 'x');
         modalOpenedAt = Date.now();
         document.getElementById('ytxMenuModal').classList.add('show');
         setTimeout(() => { const f = document.querySelector('#ytxMenuBtns [data-ym]'); if (f) f.focus(); }, 30);
@@ -6882,6 +6960,7 @@ async function resetQuarantine() {
         if (!it || a === 'x') return;
         if (a === 'play') ytxPlay(m.i, m.scope);
         else if (a === 'com') ytxComments(it.id, it.title);
+        else if (a === 'sum') ytxSummarize(it.id, it.title);
         else if (a === 'chan') ytxOpenChannel(it.channelId);
         else if (a === 'add') ytxAddToList(it);
     }
@@ -7003,14 +7082,15 @@ async function resetQuarantine() {
     }, true);
     function ytxModalKey(e, k, kc, ae) {
         const mm = document.getElementById('ytxMenuModal'), cm = document.getElementById('ytxCommentsModal');
-        const fm = document.getElementById('ytxFilterModal');
-        const m = (mm && mm.classList.contains('show')) ? mm : ((fm && fm.classList.contains('show')) ? fm : ((cm && cm.classList.contains('show')) ? cm : null));
+        const fm = document.getElementById('ytxFilterModal'), sm = document.getElementById('ytxSumModal');
+        const m = (sm && sm.classList.contains('show')) ? sm : (mm && mm.classList.contains('show')) ? mm : ((fm && fm.classList.contains('show')) ? fm : ((cm && cm.classList.contains('show')) ? cm : null));
         if (!m) return false;
         e.preventDefault(); e.stopImmediatePropagation();
-        if (['Escape', 'BrowserBack', 'GoBack'].includes(k) || kc === 4 || kc === 27) { if (!e.repeat) { if (m === mm) ytxCloseMenu(); else if (m === fm) ytxFilterClose(); else ytxCloseComments(); } return true; }
+        if (['Escape', 'BrowserBack', 'GoBack'].includes(k) || kc === 4 || kc === 27) { if (!e.repeat) { if (m === mm) ytxCloseMenu(); else if (m === fm) ytxFilterClose(); else if (m === sm) ytxSumClose(); else ytxCloseComments(); } return true; }
         const items = Array.from(m.querySelectorAll('[data-ym]')).filter(el => el.getClientRects().length), i = items.indexOf(ae);
         if (k === 'Enter' || k === ' ' || kc === 23 || kc === 13 || kc === 66) { if (!e.repeat && Date.now() - modalOpenedAt > 350 && i >= 0) items[i].click(); return true; }
         const fwd = k === 'ArrowDown' || k === 'ArrowRight';
+        if (m === sm) { const sb = document.getElementById('ytxSumBody'); if (sb && ['ArrowUp', 'ArrowDown'].includes(k)) sb.scrollTop += (fwd ? 120 : -120); return true; }
         if (!['ArrowUp', 'ArrowDown', 'ArrowLeft', 'ArrowRight'].includes(k)) return true;
         const fo = el => { try { el.focus({ preventScroll: true }); } catch (x) { el.focus(); } try { el.scrollIntoView({ block: 'nearest' }); } catch (x) {} };
         if (m !== cm) { if (items.length) fo(items[Math.max(0, Math.min(items.length - 1, (i < 0 ? 0 : i) + (fwd ? 1 : -1)))]); return true; }
@@ -7714,6 +7794,7 @@ function playAudioDirect(video, url, token) {
         if (m('subSetModal')) { closeSubSettings(); return 1; }
         if (m('ytxMenuModal')) { ytxCloseMenu(); return 1; }
         if (m('ytxFilterModal')) { ytxFilterClose(); return 1; }
+        if (m('ytxSumModal')) { ytxSumClose(); return 1; }
         if (m('ytxCommentsModal')) { ytxCloseComments(); return 1; }
         if (m('infoModal')) { closeInfoModal(); return 1; }
         if (m('smartPreviewModal')) { closeSmartPreview(); return 1; }
@@ -8644,6 +8725,14 @@ function playAudioDirect(video, url, token) {
         <p class="tv-modal-title" id="ytxMenuTitle">Video</p>
         <p class="tv-modal-sub" id="ytxMenuSub"></p>
         <div id="ytxMenuBtns" class="ytx-menu"></div>
+    </div>
+</div>
+<div id="ytxSumModal" class="tv-modal-backdrop" onclick="if(Date.now()-modalOpenedAt>400) ytxSumClose()">
+    <div class="tv-modal-card ytx-ccard" onclick="event.stopPropagation()">
+        <p class="tv-modal-title">🤖 Yapay Zekâ Özeti</p>
+        <p class="tv-modal-sub" id="ytxSumSub"></p>
+        <div id="ytxSumBody" class="ytx-cbody" style="text-align:left"></div>
+        <div class="ytx-row" style="justify-content:center;margin-top:10px"><button type="button" class="ytx-chip ytx-go" id="ytxSumClose" data-ym="x" onclick="ytxSumClose()">✕ Kapat</button></div>
     </div>
 </div>
 <div id="ytxFilterModal" class="tv-modal-backdrop" onclick="if(Date.now()-modalOpenedAt>400) ytxFilterClose()">
