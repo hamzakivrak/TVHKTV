@@ -50,6 +50,11 @@
         .theme-grid { display:grid; grid-template-columns:repeat(auto-fill,minmax(120px,1fr)); gap:8px; }
         .theme-btn { background:var(--card); color:var(--text); border:2px solid var(--border); border-radius:10px; padding:10px 8px; font-size:0.82rem; font-weight:600; cursor:pointer; display:flex; flex-direction:column; align-items:center; gap:6px; }
         .ui-sec { font-size:0.78rem; color:#9aa0b4; margin:10px 0 6px; font-weight:600; }
+        .cs-row { display:flex; align-items:center; gap:12px; }
+        .cslider { position:relative; flex:1; height:30px; border-radius:15px; border:2px solid rgba(255,255,255,0.25); cursor:pointer; touch-action:none; }
+        .cslider:focus { outline:none; border-color:var(--accent2); box-shadow:0 0 0 3px var(--accent2); }
+        .cs-thumb { position:absolute; top:-5px; width:6px; height:34px; margin-left:-3px; background:#fff; border-radius:3px; box-shadow:0 0 0 2px rgba(0,0,0,0.6); display:none; pointer-events:none; }
+        .cs-prev { width:44px; height:30px; border-radius:8px; border:2px solid rgba(255,255,255,0.4); flex:none; }
         .sw-row { display:flex; flex-wrap:wrap; gap:8px; }
         .sw { width:38px; height:38px; border-radius:50%; border:2px solid rgba(255,255,255,0.28); cursor:pointer; padding:0; color:#fff; font-weight:700; font-size:0.8rem; }
         .sw.sw-auto { background:linear-gradient(135deg,#000 50%,#6c5ce7 50%); }
@@ -459,15 +464,18 @@
                 </div>
                 <div class="sub-module" data-stab="sys">
                     <span class="sub-module-title" style="color:var(--accent2);">Görünüm Renkleri</span>
-                    <div class="ui-sec">Arkaplan</div><div id="swBg" class="sw-row"></div>
-                    <div class="ui-sec">Menü</div><div id="swPanel" class="sw-row"></div>
-                    <div class="ui-sec">Buton</div><div id="swBtn" class="sw-row"></div>
-                    <div class="ui-sec">Vurgu rengi</div><div id="swAcc" class="sw-row"></div>
+                    <button class="btn" id="uiColorsToggle" style="width:100%;" onclick="toggleUiColors()">▸ Görünüm renklerini düzenle</button>
+                    <div id="uiColorsBox" style="display:none;">
+                    <div class="ui-sec">Arkaplan</div><div id="swBg" class="cs-row"></div>
+                    <div class="ui-sec">Menü</div><div id="swPanel" class="cs-row"></div>
+                    <div class="ui-sec">Buton</div><div id="swBtn" class="cs-row"></div>
+                    <div class="ui-sec">Vurgu rengi</div><div id="swAcc" class="cs-row"></div>
                     <div class="btn-group" style="margin-top:12px;">
                         <button class="btn" onclick="toggleThemeList()">🎨 Tema renkleri</button>
                         <button class="btn" onclick="resetUiColors()">↺ Varsayılan</button>
                     </div>
                     <div id="themeBtns" class="theme-grid" style="display:none; margin-top:10px;"></div>
+                    </div>
                 </div>
                 <div class="sub-module" data-stab="sys">
                     <span class="sub-module-title" style="color:#55efc4;">Uygulama Güncelleme</span>
@@ -6728,29 +6736,44 @@ async function resetQuarantine() {
         applyUiColors(); renderThemeBtns();
         if (!silent) { const th = THEMES.find(x => x[0] === n); showOSD('Tema', th[1]); }
     }
-    const UI_BG = ['#000000', '#0b0b0d', '#14151a', '#0c1424', '#0a1a14', '#1a130b', '#1b0b13', '#2a2c32', '#3c3f47'];
-    const UI_PANEL = ['#14151a', '#0c1424', '#0a1a14', '#1a130b', '#1b0b13', '#17181b', '#2a2c32', '#3c3f47'];
-    const UI_BTN = ['#1c1e26', '#121c33', '#102419', '#241909', '#25101b', '#2c2e34', '#3a3d46', '#4a4e59'];
-    const UI_ACC = ['#6c5ce7', '#3b82f6', '#10b981', '#f59e0b', '#ec4899', '#ef4444', '#22d3ee', '#ffd60a'];
-    function getUi() { try { const o = JSON.parse(localStorage.getItem('tv_ui') || '{}') || {}; const ok = v => typeof v === 'string' && /^#[0-9a-f]{6}$/i.test(v) ? v : ''; return { bg: ok(o.bg), panel: ok(o.panel), btn: ok(o.btn), acc: ok(o.acc) }; } catch (e) { return { bg: '', panel: '', btn: '', acc: '' }; } }
-    function setUi(k, v) { const o = getUi(); o[k] = v; try { localStorage.setItem('tv_ui', JSON.stringify(o)); } catch (e) {} applyUiColors(); renderThemeBtns(); }
-    function resetUiColors() { try { localStorage.removeItem('tv_ui'); } catch (e) {} applyUiColors(); renderThemeBtns(); showOSD('Renkler', 'Varsayılana döndü'); }
+    const UI_KINDS = { bg: { L: 0.10, S: 0.45, M: 0.30, v: '--bg' }, panel: { L: 0.14, S: 0.40, M: 0.30, v: '--panel' }, btn: { L: 0.20, S: 0.40, M: 0.34, v: '--card' }, acc: { L: 0.55, S: 0.85, M: 0.92, v: '--primary' } };
+    const UI_NEU = 0.14;
+    function hsl2hex(h, s, l) { const a = s * Math.min(l, 1 - l); const f = n => { const k = (n + h / 30) % 12; const c = l - a * Math.max(-1, Math.min(k - 3, 9 - k, 1)); return Math.round(255 * c).toString(16).padStart(2, '0'); }; return '#' + f(0) + f(8) + f(4); }
+    function uiColorAt(key, p) { const k = UI_KINDS[key], base = key === 'acc' ? 0.3 : 0; if (p < UI_NEU) return hsl2hex(0, 0, base + (k.M - base) * (p / UI_NEU)); return hsl2hex((p - UI_NEU) / (1 - UI_NEU) * 360, k.S, k.L); }
+    function getUi() { try { const o = JSON.parse(localStorage.getItem('tv_ui') || '{}') || {}; const r = {}; Object.keys(UI_KINDS).forEach(k => { r[k] = typeof o[k] === 'number' && o[k] >= 0 && o[k] <= 1 ? o[k] : null; }); return r; } catch (e) { return { bg: null, panel: null, btn: null, acc: null }; } }
+    function setUiPos(k, p) { if (!UI_KINDS[k]) return; p = Math.max(0, Math.min(1, p)); const o = getUi(); o[k] = p; try { localStorage.setItem('tv_ui', JSON.stringify(o)); } catch (e) {} applyUiColors(); uiPaint(); }
+    function uiSlide(k, dir, big) { const o = getUi(); const cur = o[k] == null ? 0.5 : o[k]; setUiPos(k, cur + dir * (big ? 0.05 : 0.025)); }
+    function uiPtr(e, k) { const r = e.currentTarget.getBoundingClientRect(); setUiPos(k, (e.clientX - r.left) / r.width); }
+    function resetUiColors() { try { localStorage.removeItem('tv_ui'); } catch (e) {} applyUiColors(); uiPaint(); showOSD('Renkler', 'Varsayılana döndü'); }
+    function toggleUiColors() { const b = document.getElementById('uiColorsBox'); if (!b) return; const open = b.style.display === 'none'; b.style.display = open ? 'block' : 'none'; const bt = document.getElementById('uiColorsToggle'); if (bt) bt.textContent = (open ? '▾' : '▸') + ' Görünüm renklerini düzenle'; invalidateLeftNav(); }
     function toggleThemeList() { const el = document.getElementById('themeBtns'); if (!el) return; el.style.display = el.style.display === 'none' ? 'grid' : 'none'; invalidateLeftNav(); }
     function applyUiColors() {
         const root = document.documentElement, u = getUi();
         ['--bg', '--panel', '--surface', '--card', '--card2', '--modal', '--border', '--activebg', '--glass', '--primary'].forEach(p => root.style.removeProperty(p));
         const mix = (hex, amt) => { const h = hex.replace('#', ''); return [0, 2, 4].map(i => Math.round(parseInt(h.substr(i, 2), 16) * (1 - amt) + 255 * amt)); };
         const rgb = c => `rgb(${c[0]},${c[1]},${c[2]})`;
-        if (u.bg) root.style.setProperty('--bg', u.bg);
-        if (u.panel) { root.style.setProperty('--panel', u.panel); root.style.setProperty('--modal', u.panel); const g = mix(u.panel, 0); root.style.setProperty('--glass', `rgba(${g[0]},${g[1]},${g[2]},0.94)`); root.style.setProperty('--border', rgb(mix(u.panel, 0.14))); }
-        if (u.btn) { root.style.setProperty('--surface', u.btn); root.style.setProperty('--card', u.btn); root.style.setProperty('--card2', rgb(mix(u.btn, 0.1))); root.style.setProperty('--activebg', rgb(mix(u.btn, 0.16))); }
-        if (u.acc) root.style.setProperty('--primary', u.acc);
+        if (u.bg != null) root.style.setProperty('--bg', uiColorAt('bg', u.bg));
+        if (u.panel != null) { const pc = uiColorAt('panel', u.panel); root.style.setProperty('--panel', pc); root.style.setProperty('--modal', pc); const g = mix(pc, 0); root.style.setProperty('--glass', `rgba(${g[0]},${g[1]},${g[2]},0.94)`); root.style.setProperty('--border', rgb(mix(pc, 0.14))); }
+        if (u.btn != null) { const bc = uiColorAt('btn', u.btn); root.style.setProperty('--surface', bc); root.style.setProperty('--card', bc); root.style.setProperty('--card2', rgb(mix(bc, 0.1))); root.style.setProperty('--activebg', rgb(mix(bc, 0.16))); }
+        if (u.acc != null) root.style.setProperty('--primary', uiColorAt('acc', u.acc));
+    }
+    function uiPaint() {
+        const u = getUi(), cs = getComputedStyle(document.documentElement);
+        Object.keys(UI_KINDS).forEach(k => {
+            const th = document.getElementById('cst_' + k), pv = document.getElementById('csp_' + k); if (!th || !pv) return;
+            th.style.display = u[k] == null ? 'none' : 'block'; if (u[k] != null) th.style.left = (u[k] * 100) + '%';
+            pv.style.background = u[k] == null ? cs.getPropertyValue(UI_KINDS[k].v) : uiColorAt(k, u[k]);
+            pv.title = u[k] == null ? 'Tema varsayılanı' : uiColorAt(k, u[k]);
+        });
     }
     function renderThemeBtns() {
-        const u = getUi();
-        const sw = (id, key, list, label) => { const el = document.getElementById(id); if (!el) return; el.innerHTML = `<button type="button" class="sw sw-auto${!u[key] ? ' on' : ''}" title="Tema varsayılanı" onclick="setUi('${key}','')">A</button>` + list.map(c => `<button type="button" class="sw${u[key] && u[key].toLowerCase() === c ? ' on' : ''}" style="background:${c}" title="${c}" onclick="setUi('${key}','${c}')"></button>`).join(''); };
-        sw('swBg', 'bg', UI_BG); sw('swPanel', 'panel', UI_PANEL); sw('swBtn', 'btn', UI_BTN); sw('swAcc', 'acc', UI_ACC);
-        invalidateLeftNav();
+        const names = { bg: 'Arkaplan', panel: 'Menü', btn: 'Buton', acc: 'Vurgu rengi' }, ids = { bg: 'swBg', panel: 'swPanel', btn: 'swBtn', acc: 'swAcc' };
+        Object.keys(UI_KINDS).forEach(k => {
+            const el = document.getElementById(ids[k]); if (!el || el.firstChild) return;
+            let st = []; for (let i = 0; i <= 24; i++) st.push(uiColorAt(k, i / 24) + ' ' + (i / 24 * 100).toFixed(1) + '%');
+            el.innerHTML = `<div class="cslider" id="cs_${k}" data-key="${k}" tabindex="0" role="slider" aria-label="${names[k]}" style="background:linear-gradient(90deg,${st.join(',')})" onpointerdown="this.setPointerCapture(event.pointerId);uiPtr(event,'${k}')" onpointermove="if(event.buttons)uiPtr(event,'${k}')"><i class="cs-thumb" id="cst_${k}"></i></div><span class="cs-prev" id="csp_${k}"></span>`;
+        });
+        uiPaint(); invalidateLeftNav();
         const el = document.getElementById('themeBtns'); if (!el) return;
         const cur = document.documentElement.getAttribute('data-theme') || '';
         el.innerHTML = THEMES.map(x => `<button type="button" class="theme-btn${x[0] === cur ? ' on' : ''}" onclick="applyTheme('${x[0]}')"><span class="theme-dots"><i style="background:${x[2]}"></i><i style="background:${x[3]}"></i><i style="background:${x[4]}"></i></span>${x[1]}${x[0] === cur ? ' ✓' : ''}</button>`).join('');
@@ -7768,7 +7791,7 @@ function playAudioDirect(video, url, token) {
         const now = performance.now();
         if (leftNavCache && now - leftNavCacheAt < 250) return leftNavCache;
         const L = document.getElementById('leftSidebar');
-        leftNavCache = Array.from(L.querySelectorAll('button, select, input, textarea, .yt-search-item[tabindex="0"], .preview-mini-btn[tabindex="0"]'))
+        leftNavCache = Array.from(L.querySelectorAll('button, select, input, textarea, .cslider[tabindex="0"], .yt-search-item[tabindex="0"], .preview-mini-btn[tabindex="0"]'))
             .filter(el => {
                 if (el.disabled) return false;
                 if (el.offsetParent === null) return false;
@@ -8354,6 +8377,12 @@ function playAudioDirect(video, url, token) {
                     setSettingsTab(SETTINGS_TABS[ni]);
                     const nb = document.querySelector('#settingsTabs .settings-tab[data-tab="' + SETTINGS_TABS[ni] + '"]'); if (nb) nb.focus();
                 }
+                return;
+            }
+            if ((k === 'ArrowLeft' || k === 'ArrowRight') && ae && ae.classList && ae.classList.contains('cslider')) {
+                e.preventDefault(); e.stopImmediatePropagation();
+                const nowC = performance.now(); if (e.repeat && nowC - lastLeftMoveTime < 30) return; lastLeftMoveTime = nowC;
+                uiSlide(ae.dataset.key, k === 'ArrowRight' ? 1 : -1, e.repeat);
                 return;
             }
             if ((k === 'ArrowLeft' || k === 'ArrowRight') && ae && L.contains(ae) && !ae.classList.contains('settings-tab')) {
