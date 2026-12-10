@@ -7044,8 +7044,9 @@ async function resetQuarantine() {
         list.forEach(el => {
             if (el === ae) return;
             const q = el.getBoundingClientRect(), dx = q.left + q.width / 2 - cx, dy = q.top + q.height / 2 - cy; let p, s;
-            if (k === 'ArrowRight') { if (dx <= 4) return; p = dx; s = Math.abs(dy); }
-            else if (k === 'ArrowLeft') { if (dx >= -4) return; p = -dx; s = Math.abs(dy); }
+            const sameRow = Math.abs(dy) < Math.max(r.height, q.height) * 0.6;
+            if (k === 'ArrowRight') { if (dx <= 4 || !sameRow) return; p = dx; s = Math.abs(dy); }
+            else if (k === 'ArrowLeft') { if (dx >= -4 || !sameRow) return; p = -dx; s = Math.abs(dy); }
             else if (k === 'ArrowDown') { if (dy <= 4) return; p = dy; s = Math.abs(dx); }
             else { if (dy >= -4) return; p = -dy; s = Math.abs(dx); }
             const sc = p + s * ((k === 'ArrowLeft' || k === 'ArrowRight') ? 4 : 2);
@@ -7053,6 +7054,10 @@ async function resetQuarantine() {
         });
         if (best) { try { best.focus({ preventScroll: true }); } catch (e) { best.focus(); } if (best.closest('#ytxPanel')) { try { best.scrollIntoView({ block: 'nearest' }); } catch (e) {} } }
         else if (k === 'ArrowDown') { const mb = document.querySelector('#ytxPanel [data-yx="more"]'); if (mb) mb.focus(); }
+        else if ((k === 'ArrowLeft' || k === 'ArrowRight') && ae.closest && ae.closest('#ytxPanel')) {
+            const hd = ['filterInput', 'voiceBtn', 'clearFilterBtn', 'rightCountrySelect', 'rightSettingsBtn'].map(id => document.getElementById(id)).filter(el => el && el.getClientRects().length);
+            const tg = k === 'ArrowLeft' ? hd[0] : hd[hd.length - 1]; if (tg) tg.focus();
+        }
     }
     function ytxHandleKey(e, k, kc, ae) {
         const isOk = k === 'Enter' || k === ' ' || kc === 23 || kc === 13 || kc === 66;
