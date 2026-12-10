@@ -353,6 +353,7 @@ jobs:
               private static final int REMOTE_PORT = 8765;
               private ValueCallback<Uri[]> fileCb;
               private static final int REQ_FILE = 7421;
+              private static final int REQ_VOICE = 7422;
 
               @Override
               protected void onCreate(Bundle b) {
@@ -498,6 +499,20 @@ jobs:
 
               /** JS -> Java kopru (window.Android) */
               private class Bridge {
+                  @JavascriptInterface
+                  public void startVoiceSearch() {
+                      runOnUiThread(new Runnable() { public void run() {
+                          try {
+                              Intent vi = new Intent(android.speech.RecognizerIntent.ACTION_RECOGNIZE_SPEECH);
+                              vi.putExtra(android.speech.RecognizerIntent.EXTRA_LANGUAGE_MODEL, android.speech.RecognizerIntent.LANGUAGE_MODEL_FREE_FORM);
+                              vi.putExtra(android.speech.RecognizerIntent.EXTRA_LANGUAGE, "tr-TR");
+                              vi.putExtra(android.speech.RecognizerIntent.EXTRA_PROMPT, "Ne aramak istersiniz?");
+                              startActivityForResult(vi, REQ_VOICE);
+                          } catch (Throwable ex) {
+                              try { web.evaluateJavascript("try{onNativeVoiceError('unsupported')}catch(e){}", null); } catch (Throwable ignore) {}
+                          }
+                      } });
+                  }
                   @JavascriptInterface
                   public boolean isCellular() {
                       try {
@@ -734,6 +749,18 @@ jobs:
 
               @Override
               protected void onActivityResult(int req, int res, Intent data) {
+                  if (req == REQ_VOICE) {
+                      String said = "";
+                      try {
+                          if (res == RESULT_OK && data != null) {
+                              java.util.ArrayList<String> rs = data.getStringArrayListExtra(android.speech.RecognizerIntent.EXTRA_RESULTS);
+                              if (rs != null && rs.size() > 0) said = rs.get(0);
+                          }
+                      } catch (Throwable ignore) {}
+                      if (said != null && said.length() > 0) web.evaluateJavascript("try{onNativeVoiceResult(" + JSONObject.quote(said) + ")}catch(e){}", null);
+                      else web.evaluateJavascript("try{onNativeVoiceError('cancel')}catch(e){}", null);
+                      return;
+                  }
                   if (req == REQ_FILE) {
                       Uri[] r = null;
                       if (res == RESULT_OK && data != null) {

@@ -36,11 +36,45 @@
         #ytContainer.yt-wait { visibility:hidden; }
         #webEmbedContainer { position:absolute; top:0; left:0; width:100%; height:100%; z-index:2; background:#000; display:none; pointer-events:none; }
         #webEmbedContainer iframe { width:100%; height:100%; border:none; background:#000; pointer-events:none; }
-        .movie-card.mv-bad { opacity:0.45; border-color:rgba(231,76,60,0.6) !important; }
-        .movie-card.mv-bad .mc-thumb::after { content:"\2717 Açılamadı"; position:absolute; bottom:4px; left:4px; background:rgba(231,76,60,0.9); color:#fff; font-size:0.62rem; font-weight:700; padding:2px 6px; border-radius:6px; pointer-events:none; }
-        .movie-card.active { border-color:var(--primary) !important; background:#252244 !important; box-shadow:0 0 14px rgba(108,92,231,0.55); }
-        .movie-card .mc-thumb { position:relative; }
-        .movie-card .mc-dur-badge { position:absolute; top:50%; left:50%; transform:translate(-50%,-50%); background:rgba(0,0,0,0.78); color:#fff; font-size:0.74rem; font-weight:700; padding:4px 10px; border-radius:99px; border:1px solid rgba(255,255,255,0.25); pointer-events:none; z-index:3; white-space:nowrap; letter-spacing:0.3px; box-shadow:0 3px 10px rgba(0,0,0,0.65); font-variant-numeric:tabular-nums; }
+        #ytxPanel { display:none; flex:1; overflow-y:auto; padding:12px 18px 40px; }
+        #rightSidebar.ytx-mode #ytxPanel { display:block; }
+        #rightSidebar.ytx-mode #channelList, #rightSidebar.ytx-mode .subtle-count-strip { display:none !important; }
+        .ytx-row { display:flex; flex-wrap:wrap; gap:8px; align-items:center; margin:0 0 10px; }
+        .ytx-lbl { font-size:0.74rem; color:#9aa0b4; font-weight:600; min-width:48px; }
+        .ytx-chip { background:#1c1e26; color:#e6e8f0; border:2px solid rgba(255,255,255,0.12); border-radius:999px; padding:8px 14px; font-size:0.85rem; font-weight:600; cursor:pointer; min-height:40px; }
+        .ytx-chip.on { background:var(--primary); border-color:var(--primary); color:#fff; }
+        .ytx-chip.ytx-go { background:#e74c3c; border-color:#e74c3c; color:#fff; }
+        .ytx-chip.ytx-mic { background:#2d3140; }
+        .ytx-chip:focus, .ytx-card:focus, .ytx-com:focus, .ytx-mbtn:focus { outline:none; border-color:var(--accent2) !important; box-shadow:0 0 0 3px var(--accent2); }
+        .ytx-sec { font-weight:700; color:#fdcb6e; font-size:0.9rem; margin:8px 0; }
+        .ytx-msg { font-size:0.85rem; color:#aaa; text-align:center; margin:10px 0; min-height:1.2em; }
+        .ytx-msg.err { color:#ff8a80; }
+        .ytx-grid { display:grid; grid-template-columns:repeat(auto-fill,minmax(210px,1fr)); gap:12px; }
+        .ytx-card { background:#1c1e26; border:2px solid rgba(255,255,255,0.07); border-radius:10px; overflow:hidden; cursor:pointer; display:flex; flex-direction:column; min-width:0; }
+        .ytx-card.active { border-color:var(--primary); background:#252244; box-shadow:0 0 14px rgba(108,92,231,0.55); }
+        .ytx-thumb { position:relative; aspect-ratio:16/9; background:#0c0d12; overflow:hidden; }
+        .ytx-thumb img { width:100%; height:100%; object-fit:cover; display:block; }
+        .ytx-badge { position:absolute; right:6px; bottom:6px; background:rgba(0,0,0,0.82); color:#fff; font-size:0.72rem; font-weight:700; padding:2px 6px; border-radius:4px; }
+        .ytx-badge.live { background:#e74c3c; }
+        .ytx-title { font-size:0.8rem; font-weight:600; padding:6px 8px 0; display:-webkit-box; -webkit-line-clamp:2; -webkit-box-orient:vertical; overflow:hidden; }
+        .ytx-sub { font-size:0.68rem; color:#9aa0b4; padding:1px 8px; white-space:nowrap; overflow:hidden; text-overflow:ellipsis; }
+        .ytx-desc { font-size:0.66rem; color:#7c8296; padding:4px 8px 8px; display:-webkit-box; -webkit-line-clamp:3; -webkit-box-orient:vertical; overflow:hidden; }
+        .ytx-btns { display:flex; gap:4px; padding:6px 8px 8px; flex-wrap:wrap; }
+        .ytx-mini { background:#2d3140; color:#e6e8f0; border:0; border-radius:6px; padding:5px 8px; font-size:0.7rem; cursor:pointer; }
+        .ytx-chcard { align-items:center; padding-top:12px; }
+        .ytx-avatar { width:72px; height:72px; border-radius:50%; object-fit:cover; background:#0c0d12; }
+        .ytx-avatar.sm { width:44px; height:44px; }
+        .ytx-chhead { display:flex; align-items:center; gap:10px; margin-bottom:10px; flex-wrap:wrap; }
+        .ytx-ccard { width:min(760px,95vw); max-height:90vh; display:flex; flex-direction:column; text-align:left; }
+        .ytx-cbody { overflow-y:auto; flex:1; min-height:140px; margin-top:8px; }
+        .ytx-com { background:#1c1e26; border:2px solid rgba(255,255,255,0.07); border-radius:10px; padding:8px 10px; margin-bottom:8px; cursor:pointer; }
+        .ytx-ch { font-size:0.74rem; color:#9aa0b4; }
+        .ytx-ct { font-size:0.88rem; white-space:pre-wrap; word-break:break-word; margin-top:3px; }
+        .ytx-rep-hint { font-size:0.74rem; color:#74b9ff; margin-top:4px; }
+        .ytx-reps { margin:6px 0 0 14px; border-left:2px solid rgba(255,255,255,0.12); padding-left:10px; }
+        .ytx-rep { margin-bottom:8px; }
+        .ytx-menu { display:flex; flex-direction:column; gap:8px; margin-top:12px; }
+        .ytx-mbtn { background:#1c1e26; color:#fff; border:2px solid rgba(255,255,255,0.12); border-radius:10px; padding:12px; font-size:0.95rem; font-weight:600; cursor:pointer; }
         .channel-item.multi-picked { border:3px solid var(--accent2) !important; background:rgba(0,206,201,0.22) !important; box-shadow:0 0 16px rgba(0,206,201,0.4); }
         .channel-item.multi-picked::after { content:"\2713"; position:absolute; top:6px; right:8px; width:24px; height:24px; border-radius:50%; background:var(--accent2); color:#000; font-weight:900; display:flex; align-items:center; justify-content:center; font-size:16px; z-index:3; }
         /* WebView'in videonun ortasına çizdiği takılı oynat/durdur simgesini tamamen gizle */
@@ -113,26 +147,6 @@
         .btn-icon { padding:0 16px; min-height:44px; background:#32343e; color:white; border-radius:8px; cursor:pointer; border:2px solid var(--border); display:flex; align-items:center; justify-content:center; font-weight:600; gap:6px; font-size:0.92rem; }
         .sub-module { margin-bottom:16px; padding-bottom:16px; border-bottom:1px solid rgba(255,255,255,0.07); }
         .sub-module:last-child { margin-bottom:0; padding-bottom:0; border-bottom:none; }
-        .movie-grid { grid-template-columns:repeat(var(--movie-cols,2),minmax(0,1fr)); gap:10px; margin-bottom:10px; }
-        .movie-card { background:#1c1e26; border:2px solid rgba(255,255,255,0.07); border-radius:10px; overflow:hidden; display:flex; flex-direction:column; min-width:0; }
-        .movie-card .mc-thumb { aspect-ratio:16/9; background:#0c0d12; display:flex; align-items:center; justify-content:center; cursor:pointer; overflow:hidden; }
-        .movie-card .mc-thumb img { width:100%; height:100%; object-fit:cover; }
-        .movie-card .mc-title { font-size:0.68rem; font-weight:600; padding:4px 6px 0; display:-webkit-box; -webkit-line-clamp:2; -webkit-box-orient:vertical; overflow:hidden; line-height:1.2; min-height:2.4em; }
-        .movie-card .mc-sub { font-size:0.6rem; color:#888; padding:1px 6px; white-space:nowrap; overflow:hidden; text-overflow:ellipsis; }
-        .movie-card .mc-btns { display:flex; gap:4px; padding:4px 6px 6px; justify-content:flex-end; }
-        .movie-card .preview-mini-btn { min-width:0 !important; width:34px !important; height:30px !important; padding:0 !important; display:flex; align-items:center; justify-content:center; }
-        .movie-card .preview-mini-btn i { font-size:18px !important; width:18px; height:18px; overflow:hidden; }
-        .movie-card:focus, .movie-card.holding { outline:none; border-color:var(--accent2); box-shadow:0 0 0 2px var(--accent2); }
-        .movie-card.holding { border-color:var(--fav); box-shadow:0 0 0 3px var(--fav); }
-        .movie-sec { font-weight:700; color:#fdcb6e; font-size:0.82rem; margin:6px 0; }
-        .mv-src-bar { display:flex; flex-wrap:wrap; gap:6px; margin-bottom:8px; align-items:center; }
-        .mv-src-chip { background:#1c1e26; border:2px solid rgba(255,255,255,0.14); color:#aaa; border-radius:99px; padding:5px 11px; font-size:0.75rem; font-weight:600; cursor:pointer; display:inline-flex; align-items:center; gap:5px; user-select:none; transition:all 0.15s ease; }
-        .mv-src-chip.on { background:rgba(253,203,110,0.18); border-color:#fdcb6e; color:#fdcb6e; font-weight:700; }
-        .mv-src-chip:focus, .mv-src-chip:focus-visible { outline:3px solid var(--accent2) !important; outline-offset:1px; border-color:var(--accent2); color:#fff; }
-        .mv-src-chip .mv-chk { font-size:0.82rem; line-height:1; }
-        #moviePanel { display:none; flex:1; overflow-y:auto; padding:14px 22px 40px; }
-        #rightSidebar.movie-mode #moviePanel { display:block; }
-        #rightSidebar.movie-mode #channelList, #rightSidebar.movie-mode .subtle-count-strip { display:none !important; }
         .stab-hide { display:none !important; }
         .settings-tab { flex:1 1 0; min-width:0; flex-direction:column; gap:2px; padding:6px 2px; min-height:56px; font-size:clamp(0.66rem,1.7vw,0.9rem); line-height:1.1; white-space:normal; text-align:center; }
         .settings-tab i { font-size:20px; width:20px; height:20px; overflow:hidden; flex-shrink:0; pointer-events:none; }
@@ -545,7 +559,7 @@
                     <option value="uk">🇬🇧 İngiltere</option>
                     <option value="de">🇩🇪 Almanya</option>
                 </optgroup>
-                <optgroup label="Film / Video"><option value="__movie__">🎬 Film / Video Ara</option></optgroup>
+                <optgroup label="YouTube"><option value="__ytx__">▶ YouTube'da Ara</option></optgroup>
                 <optgroup label="Kişisel Listelerim" id="personalPresetsRight"></optgroup>
                 <optgroup label="YouTube Listeleri" id="ytPlaylistsGroupRight"></optgroup>
             </select>
@@ -582,19 +596,7 @@
     </div>
     <div id="quarantineBar" style="display:none;"></div>
     <div id="channelList" class="channel-list"></div>
-    <div id="moviePanel">
-        <div style="font-weight:700; color:#fdcb6e; margin-bottom:6px; display:flex; justify-content:space-between; align-items:center; flex-wrap:wrap; gap:6px;">
-            <span>🎬 Film / Video Ara</span>
-            <span style="font-size:0.72rem; color:#9aa0b4; font-weight:500;">İpucu: <b>film adı ; hdfilmcehennemi, fullhdfilm</b></span>
-        </div>
-        <div id="movieSourcePrefs" class="mv-src-bar" aria-label="Arama Kaynak Tercihleri"></div>
-        <button type="button" class="btn" id="movieSearchBtn" style="width:100%; background:#fdcb6e; border-color:#fdcb6e; color:#000; font-weight:700; margin-bottom:8px;" onclick="movieSearch()"><i class="material-icons-round">search</i> Ara</button>
-        <div id="movieStatus" style="font-size:0.8rem; color:#aaa; text-align:center; margin-bottom:8px;">Yukarıdaki kutuya film adı yazın (belirli siteler için <b>; site1, site2</b> ekleyin). Kaynakları üstten tekli/çoklu seçebilirsiniz. OK ile izlenir, ▲ ▼ ile kanal gibi gezilir.</div>
-        <div id="movieSavedHdr" class="movie-sec" style="display:none;"></div>
-        <div id="movieSaved" class="movie-grid" style="display:none;"></div>
-        <div id="movieResHdr" class="movie-sec" style="display:none;">🔎 Arama Sonuçları</div>
-        <div id="movieResults" class="movie-grid" style="display:none;"></div>
-    </div>
+    <div id="ytxPanel"></div>
 </div>
 
 
@@ -709,6 +711,7 @@
         </div>
         <div id="infoBody"></div>
         <div id="infoDesc"></div>
+        <div id="infoActions"></div>
         <div id="infoQuality"></div>
         <div class="btn-group" style="margin-top:16px;">
             <button class="btn" id="infoCloseBtn" onclick="closeInfoModal()" style="background:#1c1e26;"><i class="material-icons-round" style="margin-right:6px;">close</i> Kapat</button>
@@ -906,12 +909,11 @@
 
         function markMovieCardBad(ch, bad) {
         if (!ch || ch._mvKind == null || typeof ch._mvIdx !== 'number') return;
-        const card = document.querySelector(`#moviePanel .movie-card[data-kind="${ch._mvKind}"][data-i="${ch._mvIdx}"]`);
-        if (card) card.classList.toggle('mv-bad', !!bad);
+        
     }
     function markChannelHealthy(urlOrCh) {
         if (!urlOrCh) return;
-        if (typeof urlOrCh === 'object' && (urlOrCh._mvRaw || urlOrCh._mvKind)) {
+        if (typeof urlOrCh === 'object' && (urlOrCh._mvRaw || urlOrCh._mvKind || urlOrCh._yx)) {
             urlOrCh.broken = false; if (urlOrCh._mvRaw) urlOrCh._mvRaw._bad = false;
             try { markMovieCardBad(urlOrCh, false); } catch (e) {}
             return;
@@ -1369,12 +1371,9 @@
         document.getElementById('overlayBackdrop').classList.add('show');
         document.getElementById('controlsOverlay').classList.add('hide');
         setTimeout(() => {
-            if (typeof movieMode !== 'undefined' && movieMode) {
-                const activeMc = document.querySelector('#moviePanel .movie-card.active') || document.querySelector('#movieResults .movie-card, #movieSaved .movie-card') || document.getElementById('filterInput');
-                if (activeMc) {
-                    try { activeMc.focus({ preventScroll: true }); } catch(e) { activeMc.focus(); }
-                    try { activeMc.scrollIntoView({ block: 'nearest' }); } catch(e) {}
-                }
+            if (typeof ytxMode !== 'undefined' && ytxMode) {
+                const a0 = document.querySelector('#ytxPanel .ytx-card.active') || document.querySelector('#ytxPanel .ytx-card') || document.getElementById('filterInput');
+                if (a0) { try { a0.focus({ preventScroll: true }); } catch (e) { a0.focus(); } try { a0.scrollIntoView({ block: 'nearest' }); } catch (e) {} }
                 return;
             }
             const visItems = getVisibleGridItems();
@@ -1642,7 +1641,7 @@
     }
     // allChannels şu an film/video sonuçlarından (geçici liste) mı oluşuyor?
     var tempListActive = false;
-    function isTempChannelList() { return tempListActive || allChannels.some(c => c && (c._mvKind || c._mvRaw)); }
+    function isTempChannelList() { return tempListActive || allChannels.some(c => c && (c._mvKind || c._mvRaw || c._yx)); }
     function syncAndChangeCountry(val) {
         if (val === '__yt_toggle__') { toggleYtLists(); return; }
         if (val === '__fav_only__') {
@@ -2013,7 +2012,7 @@
 
     function clearSearchFilter() {
         const inp = document.getElementById('filterInput'); if (!inp) return;
-        if (movieMode) { inp.value = ''; inp.setAttribute('readonly', 'readonly'); inp.classList.remove('kb-unlocked'); movieResults = []; renderMovies(); return; }
+        if (ytxMode) { inp.value = ''; inp.setAttribute('readonly', 'readonly'); inp.classList.remove('kb-unlocked'); YTX.q = ''; ytxTrending(true); return; }
         inp.value = ''; inp.setAttribute('readonly', 'readonly'); inp.classList.remove('kb-unlocked');
         performSearch();
         showOSD("Arama Temizlendi", "Tüm kanallar gösteriliyor");
@@ -2034,7 +2033,7 @@
 
 
     function performSearch() {
-        if (movieMode) return;
+        if (ytxMode) return;
         const inp = document.getElementById('filterInput');
         const term = (inp ? inp.value : '').toLocaleLowerCase('tr').trim();
         const items = document.querySelectorAll('#channelList .channel-item');
@@ -3093,7 +3092,7 @@ async function resetQuarantine() {
         const isYtChannel = !!extractYTId(ch.url) || String(currentListContext).startsWith('ytpl_');
         const isCustom = ch.id.startsWith('ch_ex_') || isYtChannel;
         const waitTime = isYtChannel ? 1200 : (isCustom ? 4000 : 1500);
-        if (ch._mvRaw || ch._mvKind) {
+        if (ch._mvRaw || ch._mvKind || ch._yx) {
             // Film/video sonucu: karantinaya KALICI yazma; yalnızca bu oturumda "açılamadı" diye işaretle
             ch.broken = true;
             if (ch._mvRaw) ch._mvRaw._bad = true;
@@ -3434,7 +3433,7 @@ async function resetQuarantine() {
 
     // ---- ortak giriş: aynı oynatma oturumunda tek kurtarma çalışır ----
     function ytHealEligible(ch, isYt, reason) {
-        if (!ch || ch._mvRaw || ch._mvKind) return false;
+        if (!ch || ch._mvRaw || ch._mvKind || ch._yx) return false;
         const u = String(ch.url || '');
         if (!u || u.startsWith('mv_lazy:') || u.startsWith('#web_embed#')) return false;
         if (/#audio|\.(mp3|aac|ogg)(\?|$)/i.test(u)) return false;
@@ -3470,7 +3469,7 @@ async function resetQuarantine() {
         const tick = async () => {
             try {
                 if (token !== currentPlaySession) return;
-                const ch = allChannels[curIdx]; if (!ch || ch._mvRaw || ch._mvKind) return;
+                const ch = allChannels[curIdx]; if (!ch || ch._mvRaw || ch._mvKind || ch._yx) return;
                 round++;
                 if (ytPState() === 1) { ytHealOnPlaying(ytId, token); return; }
                 const stat = await ytProbeStatus(ytId);
@@ -3514,7 +3513,7 @@ async function resetQuarantine() {
     }
     // Diğer kanallar: ~2 sn içinde ilk görüntü gelmediyse arka planda yedek ara (asıl yayın yüklenmeye devam eder)
     function ytHealArmOther(ch, token, video) {
-        if (!ytHealOn() || !ch || ch._mvRaw || ch._mvKind) return;
+        if (!ytHealOn() || !ch || ch._mvRaw || ch._mvKind || ch._yx) return;
         clearTimeout(ytHealTimer);
         ytHealTimer = setTimeout(() => {
             try {
@@ -3780,23 +3779,20 @@ async function resetQuarantine() {
         autoPlayDirection = dir || 1;
         if (dir === 0 && ch.broken) {
             markChannelHealthy(ch);
-            sortAndRenderList(!!ch._mvRaw);
+            sortAndRenderList(!!(ch._mvRaw || ch._yx));
             idx = curIdx;
             ch = allChannels[curIdx];
         }
         document.querySelectorAll('.channel-item.active').forEach(el => el.classList.remove('active'));
         const activeItem = document.getElementById(`c-${curIdx}`);
         if (activeItem) { activeItem.classList.remove('broken'); activeItem.classList.add('active'); }
-        document.querySelectorAll('#moviePanel .movie-card.active').forEach(el => el.classList.remove('active'));
-        if (ch._mvKind && typeof ch._mvIdx === 'number') {
-            const mc = document.querySelector(`#moviePanel .movie-card[data-kind="${ch._mvKind}"][data-i="${ch._mvIdx}"]`);
-            if (mc) mc.classList.add('active');
-        }
+        document.querySelectorAll('#ytxPanel .ytx-card.active').forEach(el => el.classList.remove('active'));
+        if (ch._yx) { const _yid = extractYTId(ch.url); if (_yid && /^[\w-]+$/.test(_yid)) { const mc = document.querySelector('#ytxPanel .ytx-card[data-vid="' + _yid + '"]'); if (mc) mc.classList.add('active'); } }
         stopAcceleratingSeek();
         const sbw = document.getElementById('seekBarWrap'); if (sbw) sbw.classList.remove('show');
         document.getElementById('previewTitle').innerText = ch.name; updateMainFavBtn(); updateChannelMeta();
         document.getElementById('pStatus').innerText = "Bağlanıyor...";
-        const osdSub = ch._mvRaw ? `🎬 Video (${curIdx + 1} / ${allChannels.length}) · ▲ ▼ ile diğer sonuçlara geçebilirsiniz` : "";
+        const osdSub = ch._yx ? `▶ YouTube (${curIdx + 1} / ${allChannels.length}) · ▲ ▼ ile diğer sonuçlara geçebilirsiniz` : "";
         showOSD((curIdx + 1) + ". " + ch.name, osdSub);
         try { refreshNowPlaying(); } catch (e) {}
         hideControlsNow();
@@ -5140,6 +5136,7 @@ async function resetQuarantine() {
         const modal = document.getElementById('infoModal');
         document.getElementById('infoQuality').innerHTML = '';
         document.getElementById('infoDesc').innerHTML = '';
+        { const ia = document.getElementById('infoActions'); if (ia) ia.innerHTML = ''; }
         infoOpen('<div class="info-row"><span style="text-align:left">Bilgiler alınıyor...</span></div>', ch.logo, ch.name, '');
         modal.classList.add('show');
         setTimeout(() => { const b = document.getElementById('infoCloseBtn'); if (b) try { b.focus({ preventScroll: true }); } catch (e) { b.focus(); } }, 40);
@@ -5202,6 +5199,7 @@ async function resetQuarantine() {
         infoOpen(rows, info.thumb || ch.logo || `https://i.ytimg.com/vi/${ytId}/mqdefault.jpg`, info.title || ch.name, info.channel || 'YouTube');
         const d = String(info.desc || '').trim();
         document.getElementById('infoDesc').innerHTML = d ? `<div class="info-desc">${esc(d.length > 600 ? d.slice(0, 600) + '…' : d)}</div>` : '';
+        { const ia = document.getElementById('infoActions'); if (ia) ia.innerHTML = '<button class="btn" data-vid="' + esc(ytId) + '" data-title="' + esc(info.title || ch.name) + '" onclick="ytxCommentsFromBtn(this)" style="width:100%;margin-top:10px;background:#1c1e26;"><i class="material-icons-round" style="margin-right:6px;">forum</i> Yorumları Oku</button>'; }
         renderQualityButtons();
         if (!info.title && !info.channel) document.getElementById('infoBody').insertAdjacentHTML('afterbegin', infoRow('Not', 'Ayrıntılar alınamadı (internet / API anahtarı)'));
     }
@@ -6292,19 +6290,6 @@ async function resetQuarantine() {
         togglePlayPause = (function (o) { return function () { if (tvLinked()) { send({ cmd: 'toggle' }); return; } return o.apply(this, arguments); }; })(togglePlayPause);
         toggleMute = (function (o) { return function () { if (tvLinked()) { send({ cmd: 'mute' }); return; } return o.apply(this, arguments); }; })(toggleMute);
         triggerSingleSeek = (function (o) { return function (dir) { if (tvLinked()) { send({ cmd: 'seek', d: (dir < 0 ? -10 : 10) }); return; } return o.apply(this, arguments); }; })(triggerSingleSeek);
-        const _mw = movieWatch;
-        movieWatch = async function (i) {
-            if (!tvLinked()) return _mw.apply(this, arguments);
-            const r0 = movieResults[i]; if (!r0) return;
-            const st = document.getElementById('movieStatus');
-            try {
-                const res = await resolveMovieStreamUrl(r0, st);
-                if (res.type === 'embed') { st.style.color = '#e67e22'; st.innerText = 'Bu video gömülü oynatıcı kullanıyor, TV\'ye gönderilemez.'; return; }
-                send({ cmd: 'play', url: res.raw || res.url, name: r0.title, logo: r0.thumb || '' });
-                st.style.color = '#2ecc71'; st.innerText = 'TV\'ye gönderildi: ' + r0.title;
-                showOSD('TV\'ye gönderildi', r0.title);
-            } catch (e) { st.style.color = '#e74c3c'; st.innerText = 'Gönderilemedi: ' + (e.message || e); }
-        };
     })();
 
     /* ===== CAST (yayını TV'ye gönder - APK, WebView, RemotePlayback & DLNA/Intent Destekli) ===== */
@@ -6497,1606 +6482,480 @@ async function resetQuarantine() {
     }
 
 
-    /* ===== FİLM / VİDEO ARA (TÜM WEB + Dailymotion + YouTube API'siz + Internet Archive) ===== */
-    var movieResults = [];
-    function mvParseLen(v) {
-        if (!v) return 0;
-        if (typeof v === 'number') return isFinite(v) && v > 0 ? Math.round(v) : 0;
-        const s = String(v).trim();
-        if (/^\d+(\.\d+)?$/.test(s)) return Math.round( parseFloat(s) );
-        if (/^PT/i.test(s)) return parseIso8601Duration(s);
-        const col = s.match(/^(?:(\d+):)?(\d{1,2}):(\d{2})$/);
-        if (col) return (parseInt(col[1] || '0', 10) * 3600) + (parseInt(col[2], 10) * 60) + parseInt(col[3], 10);
-        let sec = 0;
-        const hm = s.match(/(\d+)\s*(?:saat|sa|hour|hr|h)\b/i);
-        const mm = s.match(/(\d+)\s*(?:dakika|dk|min|m)\b/i);
-        const sm = s.match(/(\d+)\s*(?:saniye|sn|sec|s)\b/i);
-        if (hm) sec += parseInt(hm[1], 10) * 3600;
-        if (mm) sec += parseInt(mm[1], 10) * 60;
-        if (sm) sec += parseInt(sm[1], 10);
-        return sec;
-    }
-    function mvDur(sec) {
-        sec = mvParseLen(sec);
-        if (!sec || sec <= 0) return '';
-        const h = Math.floor(sec / 3600), m = Math.floor((sec % 3600) / 60), s = Math.floor(sec % 60);
-        if (h > 0) return `${h} sa ${m} dk`;
-        if (m > 0) return s > 0 && m < 10 ? `${m} dk ${s} sn` : `${m} dk`;
-        return `${s} sn`;
-    }
-
-
-    async function mvSearchYt(q, key) {
-        const outAll = []; const seenIds = new Set();
-        const addYt = (it) => { if (it && it.id && !seenIds.has(it.id)) { seenIds.add(it.id); outAll.push(it); } };
-        if (key) {
-            try {
-                const [rLong, rAny] = await Promise.all([
-                    fetchTO(`https://www.googleapis.com/youtube/v3/search?part=snippet&type=video&videoDuration=long&q=${encodeURIComponent(q)}&maxResults=35&key=${encodeURIComponent(key)}`, 9000).then(r => r.json()).catch(() => ({})),
-                    fetchTO(`https://www.googleapis.com/youtube/v3/search?part=snippet&type=video&q=${encodeURIComponent(q)}&maxResults=35&key=${encodeURIComponent(key)}`, 9000).then(r => r.json()).catch(() => ({}))
-                ]);
-                const rawItems = [...((rLong && rLong.items) || []), ...((rAny && rAny.items) || [])];
-                const items = [];
-                rawItems.forEach(x => {
-                    if (x && x.id && x.id.videoId && !seenIds.has(x.id.videoId)) {
-                        seenIds.add(x.id.videoId);
-                        items.push({ src: 'yt', id: x.id.videoId, title: x.snippet.title, sub: (x.snippet.channelTitle || 'YouTube') + ' · YouTube', thumb: (x.snippet.thumbnails && (x.snippet.thumbnails.medium || x.snippet.thumbnails.default) || {}).url || '', dur: 0 });
-                    }
-                });
-                if (items.length) {
-                    try {
-                        for (let bi = 0; bi < items.length; bi += 45) {
-                            const chunk = items.slice(bi, bi + 45);
-                            const r2 = await fetchTO(`https://www.googleapis.com/youtube/v3/videos?part=contentDetails&id=${chunk.map(i => i.id).join(',')}&key=${encodeURIComponent(key)}`, 7000);
-                            const d2 = await r2.json();
-                            (d2.items || []).forEach(v => { const it = items.find(i => i.id === v.id); if (it) it.dur = parseIso8601Duration((v.contentDetails || {}).duration); });
-                        }
-                    } catch (e) {}
-                    return items;
-                }
-            } catch (e) {}
-        }
-        loadInstances();
-        const P = ytSortHosts(PIPED).slice(0, 4), I = ytSortHosts(INVID).slice(0, 4);
-        const queries = [q, q + ' full film izle'];
-        for (const host of P) {
-            try {
-                const resArr = await Promise.all(queries.map(qq => ytFetchJson(`${host}/search?q=${encodeURIComponent(qq)}&filter=videos`, null, 6000).catch(() => ({}))));
-                resArr.forEach(d => {
-                    ((d && d.items) || []).forEach(x => {
-                        if (!x || !x.url || !x.url.includes('v=')) return;
-                        const vid = new URLSearchParams(x.url.substring(x.url.indexOf('?'))).get('v');
-                        if (vid) addYt({ src: 'yt', id: vid, title: x.title || 'Video', sub: (x.uploaderName || 'YouTube') + ' · YouTube', thumb: x.thumbnail || `https://i.ytimg.com/vi/${vid}/mqdefault.jpg`, dur: x.duration || 0 });
-                    });
-                });
-                if (outAll.length) return outAll;
-            } catch (e) {}
-        }
-        for (const host of I) {
-            try {
-                const [dLong, dAny] = await Promise.all([
-                    ytFetchJson(`${host}/api/v1/search?q=${encodeURIComponent(q)}&type=video&duration=long`, null, 6000).catch(() => []),
-                    ytFetchJson(`${host}/api/v1/search?q=${encodeURIComponent(q)}&type=video`, null, 6000).catch(() => [])
-                ]);
-                [...(Array.isArray(dLong) ? dLong : []), ...(Array.isArray(dAny) ? dAny : [])].forEach(x => {
-                    if (x && x.videoId) addYt({
-                        src: 'yt', id: x.videoId, title: x.title || 'Video', sub: (x.author || 'YouTube') + ' · YouTube',
-                        thumb: (x.videoThumbnails && x.videoThumbnails[0] && x.videoThumbnails[0].url) || `https://i.ytimg.com/vi/${x.videoId}/mqdefault.jpg`,
-                        dur: x.lengthSeconds || 0
-                    });
-                });
-                if (outAll.length) return outAll;
-            } catch (e) {}
-        }
-        return outAll;
-    }
-
-
-    async function mvSearchArchive(q) {
-        const query = `(${q}) AND mediatype:(movies)`;
-        const r = await fetchTO(`https://archive.org/advancedsearch.php?q=${encodeURIComponent(query)}&fl[]=identifier&fl[]=title&fl[]=year&fl[]=length&fl[]=runtime&rows=50&sort[]=downloads+desc&output=json`, 10000);
-        const d = await r.json();
-        return ((d.response && d.response.docs) || []).map(x => ({
-            src: 'arc',
-            id: x.identifier,
-            title: x.title || x.identifier,
-            sub: 'Internet Archive (telifsiz)' + (x.year ? ' · ' + x.year : ''),
-            thumb: `https://archive.org/services/img/${encodeURIComponent(x.identifier)}`,
-            dur: mvParseLen(x.length || x.runtime || 0),
-            embedFallback: `https://archive.org/embed/${encodeURIComponent(x.identifier)}?autoplay=1`
-        }));
-    }
-
-
-    async function mvSearchDailymotion(q) {
-        const urls = [
-            `https://api.dailymotion.com/videos?search=${encodeURIComponent(q)}&fields=id,title,duration,thumbnail_240_url,owner.screenname,allow_embed,private&limit=80&longer_than=10`,
-            `https://api.dailymotion.com/videos?search=${encodeURIComponent(q)}&fields=id,title,duration,thumbnail_240_url,owner.screenname,allow_embed,private&limit=60`
-        ];
-        const out = []; const seen = new Set();
-        await Promise.all(urls.map(async u => {
-            try {
-                const r = await fetchTO(u, 8000);
-                const d = await r.json();
-                ((d && d.list) || []).filter(x => x && x.id && x.allow_embed !== false && !x.private).forEach(x => {
-                    if (seen.has(x.id)) return;
-                    seen.add(x.id);
-                    out.push({
-                        src: 'dm',
-                        id: x.id,
-                        title: x.title || 'Dailymotion Video',
-                        sub: 'Dailymotion · ' + (x['owner.screenname'] || 'Web'),
-                        thumb: x.thumbnail_240_url || '',
-                        dur: x.duration || 0,
-                        pageUrl: `https://www.dailymotion.com/video/${x.id}`,
-                        embedFallback: buildDailymotionEmbedUrl(x.id)
-                    });
-                });
-            } catch (e) {}
-        }));
-        return out;
-    }
-
-
-    async function mvSearchPeerTube(q) {
-        const url = `https://sepiasearch.org/api/v1/search/videos?search=${encodeURIComponent(q)}&count=50&sort=-match`;
-        const r = await fetchTO(url, 8000);
-        const d = await r.json();
-        return ((d && d.data) || []).map(x => {
-            const emb = x.embedUrl ? (x.embedUrl.startsWith('http') ? x.embedUrl : `https://${x.account.host}${x.embedUrl}`) : '';
-            return {
-                src: 'web',
-                id: x.url || (x.account && x.account.host ? `https://${x.account.host}/w/${x.shortUUID || x.uuid}` : ''),
-                pageUrl: x.url || '',
-                embedUrl: emb,
-                embedFallback: emb,
-                title: x.name || 'Web Video',
-                sub: 'PeerTube Web · ' + ((x.account && x.account.host) || ''),
-                thumb: x.thumbnailUrl || (x.previewPath && x.account ? `https://${x.account.host}${x.previewPath}` : ''),
-                dur: x.duration || 0
-            };
-        }).filter(x => x.pageUrl);
-    }
-
-
-    function classifyWebVideoUrl(href, title, thumbUrl, durSec = 0) {
-        if (!href || !/^https?:\/\//i.test(href)) return null;
-        let host = '';
-        try { host = new URL(href).hostname.replace(/^www\./, ''); } catch (e) { return null; }
-        if (!host || /google\.|duckduckgo\.|bing\.com|yahoo\.com|wikipedia\.|imdb\.com|sinemalar\.com|beyazperde\.com|eksisozluk\.|twitter\.|x\.com|instagram\.|facebook\.|tiktok\.|pinterest\.|linkedin\.|reddit\.com|amazon\.|heidiklum|netflix\.com|disneyplus\.com|blutv\.com|exxen\.com|gain\.tv|mubi\.com|apple\.com|spotify\.com/i.test(host)) return null;
-
-        const ytId = extractYTId(href);
-        if (ytId) {
-            return {
-                src: 'yt',
-                id: ytId,
-                title: title || 'YouTube Video',
-                sub: 'YouTube (Web)',
-                thumb: thumbUrl || `https://i.ytimg.com/vi/${ytId}/mqdefault.jpg`,
-                dur: durSec || 0
-            };
-        }
-        const dmMatch = href.match(/(?:dailymotion\.com\/(?:embed\/)?video\/|dai\.ly\/|geo\.dailymotion\.com\/player[^"']*?[?&]video=)([a-zA-Z0-9]+)/i);
-        if (dmMatch && dmMatch[1]) {
-            const dmId = dmMatch[1];
-            return {
-                src: 'dm',
-                id: dmId,
-                title: title || 'Dailymotion Video',
-                sub: 'Dailymotion (Web)',
-                thumb: thumbUrl || `https://www.dailymotion.com/thumbnail/video/${dmId}`,
-                dur: durSec || 0,
-                pageUrl: `https://www.dailymotion.com/video/${dmId}`,
-                embedFallback: buildDailymotionEmbedUrl(dmId)
-            };
-        }
-        const okMatch = href.match(/(?:ok\.ru|odnoklassniki\.ru)\/(?:video|videoembed|live)\/(\d+)/i);
-        if (okMatch && okMatch[1]) {
-            const emb = `https://ok.ru/videoembed/${okMatch[1]}?autoplay=1`;
-            return {
-                src: 'web',
-                id: href,
-                pageUrl: href,
-                embedUrl: emb,
-                embedFallback: emb,
-                title: title || 'OK.ru Video',
-                sub: `🎬 OK.ru (${host})`,
-                thumb: thumbUrl || `https://www.google.com/s2/favicons?sz=64&domain_url=ok.ru`,
-                dur: durSec || 0
-            };
-        }
-        const vkMatch = href.match(/vk\.(?:com|ru|video)\/(?:video|clip)(-?\d+)_(\d+)/i);
-        if (vkMatch) {
-            const emb = `https://vk.com/video_ext.php?oid=${vkMatch[1]}&id=${vkMatch[2]}&hd=2&autoplay=1`;
-            return {
-                src: 'web',
-                id: href,
-                pageUrl: href,
-                embedUrl: emb,
-                embedFallback: emb,
-                title: title || 'VK Video',
-                sub: `🎬 VK Video (${host})`,
-                thumb: thumbUrl || `https://www.google.com/s2/favicons?sz=64&domain_url=vk.com`,
-                dur: durSec || 0
-            };
-        }
-        const mailMatch = href.match(/my\.mail\.ru\/([^/]+)\/([^/]+)\/video\/([^/]+)\/(\d+)\.html/i);
-        if (mailMatch) {
-            const emb = `https://my.mail.ru/video/embed/${mailMatch[1]}/${mailMatch[2]}/${mailMatch[3]}/${mailMatch[4]}`;
-            return {
-                src: 'web',
-                id: href,
-                pageUrl: href,
-                embedUrl: emb,
-                embedFallback: emb,
-                title: title || 'Mail.ru Video',
-                sub: `🎬 Mail.ru (${host})`,
-                thumb: thumbUrl || `https://www.google.com/s2/favicons?sz=64&domain_url=mail.ru`,
-                dur: durSec || 0
-            };
-        }
-        const sibMatch = href.match(/video\.sibnet\.ru\/(?:video|shell\.php\?videoid=)(\d+)/i);
-        if (sibMatch && sibMatch[1]) {
-            const emb = `https://video.sibnet.ru/shell.php?videoid=${sibMatch[1]}`;
-            return {
-                src: 'web',
-                id: href,
-                pageUrl: href,
-                embedUrl: emb,
-                embedFallback: emb,
-                title: title || 'Sibnet Video',
-                sub: `🎬 Sibnet (${host})`,
-                thumb: thumbUrl || `https://www.google.com/s2/favicons?sz=64&domain_url=sibnet.ru`,
-                dur: durSec || 0
-            };
-        }
-        const arcMatch = href.match(/archive\.org\/(?:details|embed)\/([^/?#&]+)/i);
-        if (arcMatch && arcMatch[1]) {
-            const aid = arcMatch[1];
-            return {
-                src: 'arc',
-                id: aid,
-                title: title || aid,
-                sub: 'Internet Archive (Web)',
-                thumb: thumbUrl || `https://archive.org/services/img/${encodeURIComponent(aid)}`,
-                dur: durSec || 0,
-                embedFallback: `https://archive.org/embed/${encodeURIComponent(aid)}?autoplay=1`
-            };
-        }
-        return {
-            src: /\.(m3u8|mp4|webm)(\?|$)/i.test(href) ? 'direct' : 'web',
-            id: href,
-            pageUrl: href,
-            title: title || 'Web Video',
-            sub: `🌐 Web (${host})`,
-            thumb: thumbUrl || `https://www.google.com/s2/favicons?sz=64&domain_url=${encodeURIComponent(host)}`,
-            dur: durSec || 0
-        };
-    }
-
-
-    // ---- Kaynak Tercihleri (Tekli veya Çoklu Seçim) ve Bilinen Film Siteleri Kataloğu ----
-    const MOVIE_SOURCE_LIST = [
-        { id: 'web', label: '🌐 Web Siteleri' },
-        { id: 'yt',  label: '▶️ YouTube' },
-        { id: 'dm',  label: '🎬 Dailymotion' },
-        { id: 'arc', label: '🏛️ Archive.org' },
-        { id: 'pt',  label: '🌍 PeerTube / Açık' }
-    ];
-    var movieSourcePrefs = (function () {
-        try {
-            const saved = JSON.parse(localStorage.getItem('tv_mv_sources') || 'null');
-            if (saved && typeof saved === 'object') return Object.assign({ web: true, yt: true, dm: true, arc: true, pt: true }, saved);
-        } catch (e) {}
-        return { web: true, yt: true, dm: true, arc: true, pt: true };
-    })();
-    function saveMovieSourcePrefs() {
-        try { localStorage.setItem('tv_mv_sources', JSON.stringify(movieSourcePrefs)); } catch (e) {}
-    }
-    function renderMovieSourcePrefs() {
-        const bar = document.getElementById('movieSourcePrefs');
-        if (!bar) return;
-        const allOn = MOVIE_SOURCE_LIST.every(s => !!movieSourcePrefs[s.id]);
-        bar.innerHTML = MOVIE_SOURCE_LIST.map(s => {
-            const on = !!movieSourcePrefs[s.id];
-            return `<button type="button" class="mv-src-chip ${on ? 'on' : ''}" data-src-id="${s.id}" onclick="toggleMovieSourcePref('${s.id}')"><span class="mv-chk">${on ? '☑' : '☐'}</span><span>${esc(s.label)}</span></button>`;
-        }).join('') + `<button type="button" class="mv-src-chip ${allOn ? 'on' : ''}" data-src-id="all" onclick="toggleMovieSourcePref('all')" title="Tüm kaynakları aç/kapat"><span class="mv-chk">${allOn ? '✓' : '⊕'}</span><span>Tümü</span></button>`;
-    }
-    function toggleMovieSourcePref(id) {
-        if (id === 'all') {
-            const allOn = MOVIE_SOURCE_LIST.every(s => !!movieSourcePrefs[s.id]);
-            MOVIE_SOURCE_LIST.forEach(s => { movieSourcePrefs[s.id] = !allOn ? true : (s.id === 'web'); });
-        } else {
-            movieSourcePrefs[id] = !movieSourcePrefs[id];
-            if (!MOVIE_SOURCE_LIST.some(s => !!movieSourcePrefs[s.id])) {
-                movieSourcePrefs[id] = true;
-                showOSD("En az 1 kaynak seçili olmalı");
-            }
-        }
-        saveMovieSourcePrefs();
-        renderMovieSourcePrefs();
-        const btn = document.querySelector(`#movieSourcePrefs .mv-src-chip[data-src-id="${id}"]`);
-        if (btn) { try { btn.focus({ preventScroll: true }); } catch (e) {} }
-    }
-
-    const MOVIE_SITE_CATALOG = [
-        {
-            key: 'hdfilmcehennemi',
-            aliases: ['hdfilmcehennemi', 'filmcehennemi', 'cehennem', 'hdfc'],
-            label: 'HDFilmCehennemi',
-            domains: ['www.hdfilmcehennemi.nl', 'hdfilmcehennemi.nl', 'www.hdfilmcehennemi.cx', 'hdfilmcehennemi.cx', 'www.hdfilmcehennemi.sh', 'www.hdfilmcehennemi.de', 'www.hdfilmcehennemi.com', 'hdfilmcehennemi.live'],
-            searchPaths: ['/?s={q}', '/search?q={q}']
-        },
-        {
-            key: 'fullhdfilm',
-            aliases: ['fullhdfilm', 'fullhdfilmizlesene', 'fullhd'],
-            label: 'FullHDFilmizlesene',
-            domains: ['www.fullhdfilmizlesene.de', 'fullhdfilmizlesene.de', 'www.fullhdfilmizlesene.pw', 'www.fullhdfilmizlesene.nl', 'www.fullhdfilmizlesene.com', 'fullhdfilm.pro'],
-            searchPaths: ['/arama/{q}', '/?s={q}']
-        },
-        {
-            key: 'jetfilmizle',
-            aliases: ['jetfilm', 'jetfilmizle'],
-            label: 'JetFilmizle',
-            domains: ['jetfilmizle.de', 'www.jetfilmizle.de', 'jetfilmizle.cx', 'jetfilmizle.live', 'jetfilmizle.com', 'jetfilmizle.biz'],
-            searchPaths: ['/?s={q}']
-        },
-        {
-            key: 'filmmodu',
-            aliases: ['filmmodu', 'filmmod'],
-            label: 'FilmModu',
-            domains: ['www.filmmodu.nl', 'filmmodu.nl', 'www.filmmodu.tw', 'www.filmmodu.ws', 'www.filmmodu.org'],
-            searchPaths: ['/film-ara?term={q}', '/?s={q}']
-        },
-        {
-            key: 'webteizle',
-            aliases: ['webteizle', 'webte'],
-            label: 'Webteİzle',
-            domains: ['webteizle.info', 'webteizle.xyz', 'webteizle.org'],
-            searchPaths: ['/filmler/ara/{q}', '/?s={q}']
-        },
-        {
-            key: 'kultfilmler',
-            aliases: ['kultfilm', 'kultfilmler', 'kültfilm', 'kültfilmler'],
-            label: 'KültFilmler',
-            domains: ['kultfilmler.com', 'www.kultfilmler.com', 'kultfilmler.pro'],
-            searchPaths: ['/?s={q}']
-        },
-        {
-            key: 'hdfilmizle',
-            aliases: ['hdfilmizle', 'hdfilm'],
-            label: 'HDFilmİzle',
-            domains: ['www.hdfilmizle.to', 'hdfilmizle.to', 'hdfilmizle.life', 'hdfilmizle.pro'],
-            searchPaths: ['/?s={q}']
-        },
-        {
-            key: 'sinefy',
-            aliases: ['sinefy', 'sinema'],
-            label: 'Sinefy',
-            domains: ['sinefy.com', 'sinefy.org'],
-            searchPaths: ['/gozat?q={q}', '/?s={q}']
-        },
-        {
-            key: 'dizipal',
-            aliases: ['dizipal'],
-            label: 'DiziPal',
-            domains: ['dizipal.org', 'dizipal.net'],
-            searchPaths: ['/ara?q={q}', '/?s={q}']
-        }
-    ];
-
-    function matchSiteCatalogEntry(token) {
-        const t = mvNorm(token).replace(/\s+/g, '');
-        if (!t) return null;
-        return MOVIE_SITE_CATALOG.find(entry =>
-            entry.aliases.some(a => {
-                const na = mvNorm(a).replace(/\s+/g, '');
-                return na === t || na.includes(t) || t.includes(na);
-            })
-        ) || null;
-    }
-
-    function slugWordsFromUrl(u) {
-        if (!u) return '';
-        try {
-            const p = new URL(u).pathname || '';
-            return decodeURIComponent(p)
-                .replace(/\.(html?|php|aspx?)$/i, '')
-                .replace(/\b(izle|full|hd|1080p|720p|turkce|dublaj|altyazili|tek|parca|film|filmi|watch|video|embed)\b/gi, ' ')
-                .replace(/[^a-zA-Z0-9ğüşöçıİĞÜŞÖÇ]+/g, ' ')
-                .trim();
-        } catch (e) { return ''; }
-    }
-
-    function cleanMovieCandidateTitle(rawTitle, href) {
-        let t = String(rawTitle || '').replace(/\s+/g, ' ').trim();
-        // Site son eklerini temizle ama film adını koru
-        t = t.replace(/\s*[|\-–—»]\s*(?:HDFilmCehennemi|FullHDFilmizlesene|FullHDFilm|JetFilmizle|FilmModu|Webteİzle|Webteizle|KültFilmler|HDFilmİzle|Sinefy|DiziPal|YouTube|Dailymotion|OK\.ru|VK).*$/i, '').trim();
-        const slug = slugWordsFromUrl(href);
-        if ((!t || t.length < 4 || /^(?:hd\s*izle|film\s*izle|izle|türkçe\s*dublaj|altyazılı)$/i.test(t)) && slug) {
-            t = slug;
-        }
-        return t || slug || 'Web Video';
-    }
-
-    function urlMatchesSiteHints(item, siteHints) {
-        if (!Array.isArray(siteHints) || !siteHints.length) return true;
-        const hay = mvNorm((item.pageUrl || '') + ' ' + (item.id || '') + ' ' + (item.sub || '') + ' ' + (item.title || '')).replace(/\s+/g, '');
-        return siteHints.some(rawHint => {
-            const h = mvNorm(rawHint).replace(/\s+/g, '');
-            if (!h) return false;
-            if (hay.includes(h)) return true;
-            const cat = matchSiteCatalogEntry(rawHint);
-            if (cat && cat.aliases.some(a => hay.includes(mvNorm(a).replace(/\s+/g, '')))) return true;
-            if ((h === 'yt' || h === 'youtube') && item.src === 'yt') return true;
-            if ((h === 'dm' || h === 'dailymotion') && item.src === 'dm') return true;
-            if ((h === 'arc' || h === 'archive') && item.src === 'arc') return true;
-            return false;
-        });
-    }
-
-    async function scrapeDirectMovieSiteSearch(entry, q, addResult) {
-        const triedDomains = entry.domains.slice(0, 2);
-        const pathTpl = (entry.searchPaths && entry.searchPaths[0]) || '/?s={q}';
-        await Promise.all(triedDomains.map(async (dom) => {
-            try {
-                const searchUrl = `https://${dom}${pathTpl.replace('{q}', encodeURIComponent(q))}`;
-                const html = await fetchHtmlViaProxy(searchUrl, 7500);
-                if (!html || html.length < 200) return;
-                const doc = new DOMParser().parseFromString(html, 'text/html');
-                const baseOrigin = `https://${dom}`;
-                doc.querySelectorAll('a[href]').forEach(a => {
-                    let href = (a.getAttribute('href') || '').trim();
-                    if (!href || href.startsWith('#') || href.startsWith('javascript:')) return;
-                    try { href = new URL(href, baseOrigin).toString(); } catch (e) { return; }
-                    if (!href.includes(dom.replace(/^www\./, ''))) return;
-                    const path = new URL(href).pathname;
-                    if (!path || path === '/' || /^\/(?:kategori|category|tur|genre|yil|year|imdb|oyuncu|cast|yonetmen|director|tag|etiket|page|sayfa|iletisim|gizlilik|dmca|uye|login|register|ara|search|arama|en-cok|cekilis|seri|koleksiyon|liste| Bolum|sezon)\b/i.test(path)) return;
-                    if (path.split('/').filter(Boolean).length === 0) return;
-                    const titleEl = a.querySelector('.poster-title, .movie-title, .film-isim, .title, h2, h3, h4, span.name') || a;
-                    const imgEl = a.querySelector('img') || (a.parentElement && a.parentElement.querySelector('img'));
-                    const rawT = a.getAttribute('title') || (imgEl && imgEl.getAttribute('alt')) || (titleEl && titleEl.textContent) || '';
-                    const cleanT = cleanMovieCandidateTitle(rawT, href);
-                    if (!cleanT || cleanT.length < 2) return;
-                    let thumb = '';
-                    if (imgEl) {
-                        thumb = imgEl.getAttribute('data-src') || imgEl.getAttribute('data-lazy-src') || imgEl.getAttribute('src') || '';
-                        if (thumb && thumb.startsWith('/')) { try { thumb = new URL(thumb, baseOrigin).toString(); } catch (e) {} }
-                    }
-                    addResult(href, cleanT, thumb, 0);
-                });
-            } catch (e) {}
-        }));
-    }
-
-    async function searchDuckDuckGoVideosJson(q, excludeYtDm, addResult) {
-        try {
-            const vQuery = excludeYtDm ? `${q} -site:youtube.com -site:youtu.be -site:dailymotion.com` : `${q} izle`;
-            const initHtml = await fetchHtmlViaProxy(`https://duckduckgo.com/?q=${encodeURIComponent(vQuery)}&iax=videos&ia=videos`, 7500);
-            const vqdM = initHtml.match(/vqd=['"]?([0-9-]+)['"]?/i);
-            if (!vqdM || !vqdM[1]) return;
-            const vqd = vqdM[1];
-            const vUrl = `https://duckduckgo.com/v.js?l=tr-tr&o=json&q=${encodeURIComponent(vQuery)}&vqd=${encodeURIComponent(vqd)}&p=-1`;
-            const jsonTxt = await fetchHtmlViaProxy(vUrl, 8000);
-            const data = JSON.parse(jsonTxt);
-            ((data && data.results) || []).forEach(it => {
-                if (!it || !it.content) return;
-                const thumb = (it.images && (it.images.medium || it.images.small || it.images.large)) || '';
-                const dur = mvParseLen(it.duration || 0);
-                addResult(it.content, it.title || 'Web Video', thumb, dur);
-            });
-        } catch (e) {}
-    }
-
-    async function mvSearchWebEngine(q, siteHints = [], opts = {}) {
-        const excludeYt = !!opts.excludeYt;
-        const excludeDm = !!opts.excludeDm;
-        const results = [];
-        const seen = new Set();
-        const addResult = (href, title, thumbUrl = '', durSec = 0) => {
-            if (!href) return;
-            const cleanT = cleanMovieCandidateTitle(title, href);
-            const item = classifyWebVideoUrl(href, cleanT, thumbUrl, durSec);
-            if (!item) return;
-            if (excludeYt && item.src === 'yt') return;
-            if (excludeDm && item.src === 'dm') return;
-            // Sitenin ana sayfası veya arama/kategori sayfasıysa atla
-            if (item.src === 'web') {
-                try {
-                    const uObj = new URL(item.pageUrl || item.id);
-                    const p = uObj.pathname || '/';
-                    if (p === '/' || /^\/(?:kategori|category|tur|genre|yil|tag|etiket|page|sayfa|ara|search|arama)\b/i.test(p)) return;
-                } catch (e) {}
-            }
-            if (siteHints.length > 0 && !urlMatchesSiteHints(item, siteHints)) return;
-            const k = item.src + ':' + item.id;
-            if (seen.has(k) || seen.has(href)) {
-                if (durSec > 0) {
-                    const ex = results.find(x => (x.src + ':' + x.id) === k || x.pageUrl === href);
-                    if (ex && !ex.dur) ex.dur = durSec;
-                }
-                return;
-            }
-            seen.add(k); seen.add(href);
-            results.push(item);
-        };
-
-        // Sorguda baştaki "The " ekini de alternatif olarak hazırla (Örn: "The Matrix" -> "Matrix")
-        const qNoThe = q.replace(/^\s*the\s+/i, '').trim() || q;
-
-        // 1. Kullanıcının ';' sonrasında belirttiği siteler (veya genel aramada popüler Türk film siteleri)
-        const targetCatalogSites = [];
-        const customSiteKeywords = [];
-        if (siteHints.length > 0) {
-            siteHints.forEach(sh => {
-                const matched = matchSiteCatalogEntry(sh);
-                if (matched && !targetCatalogSites.includes(matched)) targetCatalogSites.push(matched);
-                customSiteKeywords.push(sh);
-            });
-        } else {
-            targetCatalogSites.push(...MOVIE_SITE_CATALOG.slice(0, 6));
-        }
-
-        const negSites = (excludeYt ? ' -site:youtube.com -site:youtu.be' : '') + (excludeDm ? ' -site:dailymotion.com' : '');
-        const searchQueries = [];
-        const bingVideoQueries = [];
-        if (customSiteKeywords.length > 0) {
-            customSiteKeywords.forEach(kw => {
-                const cat = matchSiteCatalogEntry(kw);
-                const siteWord = cat ? cat.key : kw;
-                searchQueries.push(`${qNoThe} ${siteWord} izle`);
-                searchQueries.push(`${q} ${siteWord} full hd izle`);
-                bingVideoQueries.push(`${qNoThe} ${siteWord} izle`);
-            });
-        } else {
-            searchQueries.push(
-                `${qNoThe} full film izle${negSites}`,
-                `${qNoThe} türkçe dublaj full hd izle${negSites}`,
-                `${qNoThe} hdfilmcehennemi OR fullhdfilmizlesene OR jetfilmizle OR filmmodu izle`,
-                `${qNoThe} site:ok.ru OR site:vk.com OR site:my.mail.ru OR site:sibnet.ru`
-            );
-            bingVideoQueries.push(
-                `${qNoThe} full film izle${negSites}`,
-                `${q} full movie${negSites}`,
-                `${qNoThe} site:ok.ru OR site:vk.com OR site:my.mail.ru`,
-                `${qNoThe} tek parça izle${negSites}`
-            );
-        }
-
-        const parseYahooHtml = (html) => {
-            if (!html) return;
-            const doc = new DOMParser().parseFromString(html, 'text/html');
-            doc.querySelectorAll('div.algo, div.Sr, li div.dd, div.compTitle').forEach(el => {
-                const a = el.querySelector('h3 a, a.compTitle, a[href]') || (el.tagName === 'A' ? el : null);
-                if (!a) return;
-                let href = a.getAttribute('href') || '';
-                const ruM = href.match(/\/RU=([^/]+)\/RK=/i);
-                if (ruM && ruM[1]) {
-                    try { href = decodeURIComponent(ruM[1]); } catch (e) {}
-                }
-                if (!/^https?:\/\//i.test(href) || /yahoo\.com/i.test(href)) return;
-                const title = (a.textContent || '').replace(/\s+/g, ' ').trim();
-                const snip = (el.textContent || '');
-                const dm = snip.match(/\b(\d{1,2}:\d{2}(?::\d{2})?)\b/);
-                addResult(href, title, '', dm ? mvParseLen(dm[1]) : 0);
-            });
-        };
-
-        const parseBingWebHtml = (html) => {
-            if (!html) return;
-            const doc = new DOMParser().parseFromString(html, 'text/html');
-            doc.querySelectorAll('li.b_algo').forEach(el => {
-                const a = el.querySelector('h2 a, a[href]');
-                if (!a) return;
-                let href = a.getAttribute('href') || '';
-                if (href.includes('bing.com/ck/a') && /[?&]u=a1/i.test(href)) {
-                    try {
-                        const uParam = new URLSearchParams(href.substring(href.indexOf('?'))).get('u') || '';
-                        if (uParam.startsWith('a1')) {
-                            const b64 = uParam.slice(2).replace(/-/g, '+').replace(/_/g, '/');
-                            href = atob(b64 + '==='.slice((b64.length + 3) % 4));
-                        }
-                    } catch (e) {}
-                }
-                if (!/^https?:\/\//i.test(href) || /bing\.com|microsoft\.com/i.test(href)) return;
-                const title = (a.textContent || '').replace(/\s+/g, ' ').trim();
-                const snip = (el.textContent || '');
-                const dm = snip.match(/\b(\d{1,2}:\d{2}(?::\d{2})?)\b/);
-                addResult(href, title, '', dm ? mvParseLen(dm[1]) : 0);
-            });
-        };
-
-        const parseDdgHtml = (html) => {
-            if (!html) return;
-            const doc = new DOMParser().parseFromString(html, 'text/html');
-            doc.querySelectorAll('.result, tr').forEach(el => {
-                const a = el.querySelector('a.result__a, a.result-link');
-                if (!a) return;
-                let href = a.getAttribute('href') || '';
-                if (href.includes('uddg=')) {
-                    try { href = decodeURIComponent(new URLSearchParams(href.substring(href.indexOf('?'))).get('uddg') || href); } catch (e) {}
-                }
-                const title = (a.textContent || '').trim();
-                const snip = (el.textContent || '');
-                const dm = snip.match(/\b(\d{1,2}:\d{2}(?::\d{2})?)\b/);
-                const durSec = dm ? mvParseLen(dm[1]) : 0;
-                if (title && /^https?:\/\//i.test(href)) addResult(href, title, '', durSec);
-            });
-        };
-
-        const jobs = [
-            // A) Doğrudan film sitelerinin kendi arama sayfaları (hem tam sorgu hem "The" kaldırılmış sorgu ile)
-            ...targetCatalogSites.map(entry => scrapeDirectMovieSiteSearch(entry, qNoThe, addResult)),
-            // B) DuckDuckGo Video Arama (v.js JSON API — YouTube/Dailymotion dışı web videolarını da doğrudan bulur)
-            searchDuckDuckGoVideosJson(qNoThe + ' full izle', excludeYt || excludeDm, addResult),
-            searchDuckDuckGoVideosJson(q, true, addResult),
-            // C) Yahoo Web Arama
-            ...searchQueries.map(sq => (async () => {
-                try {
-                    const yUrl = `https://search.yahoo.com/search?p=${encodeURIComponent(sq)}&n=25`;
-                    const html = await fetchHtmlViaProxy(yUrl, 8500);
-                    parseYahooHtml(html);
-                } catch (e) {}
-            })()),
-            // D) Bing Web Arama
-            ...searchQueries.slice(0, 3).map(sq => (async () => {
-                try {
-                    const bwUrl = `https://www.bing.com/search?q=${encodeURIComponent(sq)}&count=25`;
-                    const html = await fetchHtmlViaProxy(bwUrl, 8500);
-                    parseBingWebHtml(html);
-                } catch (e) {}
-            })()),
-            // E) DuckDuckGo HTML & Lite Arama
-            ...searchQueries.slice(0, 3).map(sq => (async () => {
-                try {
-                    const ddgUrl = `https://html.duckduckgo.com/html/?q=${encodeURIComponent(sq)}`;
-                    const html = await fetchHtmlViaProxy(ddgUrl, 8500);
-                    parseDdgHtml(html);
-                } catch (e) {
-                    try {
-                        const liteUrl = `https://lite.duckduckgo.com/lite/?q=${encodeURIComponent(sq)}`;
-                        const lHtml = await fetchHtmlViaProxy(liteUrl, 8000);
-                        parseDdgHtml(lHtml);
-                    } catch (e2) {}
-                }
-            })()),
-            // F) Bing Video Arama (YouTube ve Dailymotion dışı kaynakları da tarar)
-            ...bingVideoQueries.map(bq => (async () => {
-                try {
-                    const bingUrl = `https://www.bing.com/videos/search?q=${encodeURIComponent(bq)}`;
-                    const html = await fetchHtmlViaProxy(bingUrl, 8500);
-                    const doc = new DOMParser().parseFromString(html, 'text/html');
-                    doc.querySelectorAll('[vrhm]').forEach(el => {
-                        try {
-                            const raw = el.getAttribute('vrhm') || '';
-                            const murl = (raw.match(/"murl"\s*:\s*"([^"]+)"/i) || [])[1];
-                            const pUrl = (raw.match(/"purl"\s*:\s*"([^"]+)"/i) || [])[1];
-                            const t = (raw.match(/"t"\s*:\s*"([^"]+)"/i) || [])[1];
-                            const du = (raw.match(/"du"\s*:\s*"([^"]+)"/i) || [])[1] || (el.querySelector('.mc_bc_rc, .vrh_dur') || {}).textContent || '';
-                            const targetU = (murl || pUrl || '').replace(/\\u002f/gi, '/');
-                            if (targetU) addResult(targetU, t || 'Web Video', '', mvParseLen(du));
-                        } catch (e) {}
-                    });
-                    const mRegex = /(?:murl|purl)&quot;:&quot;(https?:\/\/[^&]+?)&quot;.*?t&quot;:&quot;([^&]+?)&quot;/gi;
-                    let m;
-                    while ((m = mRegex.exec(html)) !== null) {
-                        const href = m[1].replace(/\\u002f/gi, '/');
-                        const title = m[2].replace(/&#(\d+);/g, (_, n) => String.fromCharCode(n));
-                        const ctx = html.substring(Math.max(0, m.index - 250), Math.min(html.length, m.index + 500));
-                        const duM = ctx.match(/(?:du&quot;:&quot;|mc_bc_rc[^>]*>)(\d{1,2}:\d{2}(?::\d{2})?)/i);
-                        addResult(href, title || 'Web Video', '', duM ? mvParseLen(duM[1]) : 0);
-                    }
-                } catch (e) {}
-            })())
-        ];
-
-        await Promise.all(jobs);
-        return results.slice(0, 110);
-    }
-
-    function sortMoviesByScoreAndDur(arr) {
-        if (!Array.isArray(arr)) return arr;
-        return arr.sort((a, b) => {
-            const pa = Math.round((a.score || 0) * 100);
-            const pb = Math.round((b.score || 0) * 100);
-            if (pb !== pa) return pb - pa;
-            const da = mvParseLen(a.dur || 0);
-            const db = mvParseLen(b.dur || 0);
-            if (db !== da) return db - da;
-            return (b.score || 0) - (a.score || 0);
-        });
-    }
-
-    function updateMovieCardBadgeDOM(kind, idx, durSec) {
-        const txt = mvDur(durSec);
-        if (!txt) return;
-        const card = document.querySelector(`#moviePanel .movie-card[data-kind="${kind}"][data-i="${idx}"]`);
-        if (!card) return;
-        const th = card.querySelector('.mc-thumb');
-        if (!th) return;
-        let b = th.querySelector('.mc-dur-badge');
-        if (!b) {
-            b = document.createElement('span');
-            b.className = 'mc-dur-badge';
-            th.appendChild(b);
-        }
-        b.textContent = '⏱ ' + txt;
-    }
-
-    function resortAndRenderMovieResultsPreservingFocus() {
-        if (!Array.isArray(movieResults) || !movieResults.length) return;
-        const activeEl = document.activeElement;
-        let focusedItem = null;
-        if (activeEl && activeEl.classList && activeEl.classList.contains('movie-card') && activeEl.getAttribute('data-kind') === 'res') {
-            const oldIdx = parseInt(activeEl.getAttribute('data-i'), 10);
-            if (!isNaN(oldIdx) && movieResults[oldIdx]) focusedItem = movieResults[oldIdx];
-        }
-        sortMoviesByScoreAndDur(movieResults);
-        renderMovies();
-        if (focusedItem) {
-            const newIdx = movieResults.indexOf(focusedItem);
-            if (newIdx >= 0) {
-                const newCard = document.querySelector(`#movieResults .movie-card[data-kind="res"][data-i="${newIdx}"]`);
-                if (newCard) {
-                    try { newCard.focus({ preventScroll: true }); } catch (e) { try { newCard.focus(); } catch (e2) {} }
-                }
-            }
-        }
-    }
-
-    var mvEnrichSeq = 0;
-    async function enrichMissingMovieDurations(list, kind = 'res') {
-        const mySeq = ++mvEnrichSeq;
-        if (!Array.isArray(list) || !list.length) return;
-
-        // 1. Dailymotion toplu süre sorgusu (web aramasından gelen dm videoları için)
-        const dmMissing = list.map((r, i) => ({ r, i })).filter(x => !x.r.dur && x.r.src === 'dm' && x.r.id);
-        if (dmMissing.length) {
-            try {
-                const ids = [...new Set(dmMissing.map(x => String(x.r.id).split(/[?&]/)[0]))].slice(0, 50);
-                const r = await fetchTO(`https://api.dailymotion.com/videos?ids=${encodeURIComponent(ids.join(','))}&fields=id,duration&limit=50`, 6000);
-                const d = await r.json();
-                const map = new Map(((d && d.list) || []).map(v => [v.id, v.duration || 0]));
-                let changed = false;
-                dmMissing.forEach(({ r, i }) => {
-                    const cleanId = String(r.id).split(/[?&]/)[0];
-                    if (map.get(cleanId) > 0) {
-                        r.dur = map.get(cleanId);
-                        changed = true;
-                        if (kind !== 'res' || list !== movieResults) updateMovieCardBadgeDOM(kind, i, r.dur);
-                    }
-                });
-                if (changed && kind === 'res' && list === movieResults) resortAndRenderMovieResultsPreservingFocus();
-            } catch (e) {}
-        }
-
-        // 2. YouTube toplu süre sorgusu (API anahtarı varsa veya Piped üzerinden)
-        const ytMissing = list.map((r, i) => ({ r, i })).filter(x => !x.r.dur && x.r.src === 'yt' && x.r.id);
-        if (ytMissing.length) {
-            const key = getActiveApiKey();
-            if (key) {
-                try {
-                    const ids = [...new Set(ytMissing.map(x => x.r.id))].slice(0, 45);
-                    const r2 = await fetchTO(`https://www.googleapis.com/youtube/v3/videos?part=contentDetails&id=${ids.join(',')}&key=${encodeURIComponent(key)}`, 6000);
-                    const d2 = await r2.json();
-                    const map = new Map(((d2 && d2.items) || []).map(v => [v.id, parseIso8601Duration((v.contentDetails || {}).duration)]));
-                    let changed = false;
-                    ytMissing.forEach(({ r, i }) => {
-                        if (map.get(r.id) > 0) {
-                            r.dur = map.get(r.id);
-                            changed = true;
-                            if (kind !== 'res' || list !== movieResults) updateMovieCardBadgeDOM(kind, i, r.dur);
-                        }
-                    });
-                    if (changed && kind === 'res' && list === movieResults) resortAndRenderMovieResultsPreservingFocus();
-                } catch (e) {}
-            }
-        }
-
-        // 3. Archive.org ve Web videoları için arka planda süre tamamlama
-        const otherMissing = list.map((r, i) => ({ r, i })).filter(x => !x.r.dur);
-        for (let bi = 0; bi < otherMissing.length; bi += 4) {
-            if (mySeq !== mvEnrichSeq) return;
-            const batch = otherMissing.slice(bi, bi + 4);
-            let batchChanged = false;
-            await Promise.all(batch.map(async ({ r, i }) => {
-                try {
-                    if (r.src === 'arc' && r.id) {
-                        const m = await (await fetchTO(`https://archive.org/metadata/${encodeURIComponent(r.id)}`, 6500)).json();
-                        let len = mvParseLen((m && m.metadata && (m.metadata.runtime || m.metadata.length)) || 0);
-                        if (!len && m && Array.isArray(m.files)) {
-                            for (const f of m.files) {
-                                const fl = mvParseLen(f.length);
-                                if (fl > len) len = fl;
-                            }
-                        }
-                        if (len > 0) { r.dur = len; batchChanged = true; if (kind !== 'res' || list !== movieResults) updateMovieCardBadgeDOM(kind, i, len); }
-                    } else if (r.src === 'yt' && r.id && !r.dur) {
-                        const hosts = ytSortHosts(PIPED).slice(0, 2);
-                        for (const h of hosts) {
-                            try {
-                                const d = await ytFetchJson(`${h}/streams/${r.id}`, null, 4500);
-                                if (d && d.duration > 0) { r.dur = d.duration; batchChanged = true; if (kind !== 'res' || list !== movieResults) updateMovieCardBadgeDOM(kind, i, d.duration); break; }
-                            } catch (e) {}
-                        }
-                    } else if (r.src === 'web' && (r.pageUrl || r.id)) {
-                        const html = await fetchHtmlViaProxy(r.pageUrl || r.id, 6000);
-                        const m1 = html.match(/"duration"\s*:\s*"?(PT[0-9HMS]+|\d+)"?/i) ||
-                                   html.match(/property=["']video:duration["'][^>]*content=["'](\d+)["']/i) ||
-                                   html.match(/itemprop=["']duration["'][^>]*content=["']([^"']+)["']/i);
-                        if (m1 && m1[1]) {
-                            const len = mvParseLen(m1[1]);
-                            if (len > 0) { r.dur = len; batchChanged = true; if (kind !== 'res' || list !== movieResults) updateMovieCardBadgeDOM(kind, i, len); }
-                        }
-                    }
-                } catch (e) {}
-            }));
-            if (batchChanged && mySeq === mvEnrichSeq && kind === 'res' && list === movieResults) {
-                resortAndRenderMovieResultsPreservingFocus();
-            }
-        }
-    }
-
-
-    async function movieSearch() {
-        const rawInput = (document.getElementById('filterInput').value || '').trim();
-        if (!rawInput) {
-            const st0 = document.getElementById('movieStatus');
-            if (st0) st0.innerText = 'Önce üstteki kutuya aranacak film / video adını yazın (Örn: Matrix ; hdfilmcehennemi, fullhdfilm).';
-            return;
-        }
-        lockAllInputs();
-        const st = document.getElementById('movieStatus');
-        movieResults = []; renderMovies();
-
-        // ';' ayracı ile film adı ve aranacak site tercihlerini ayır
-        const semiParts = rawInput.split(';');
-        const q = (semiParts[0] || '').trim();
-        const rawSitePart = semiParts.slice(1).join(',').trim();
-        const siteHints = rawSitePart
-            ? rawSitePart.split(/[,;\s]+/).map(s => s.trim().toLowerCase()).filter(Boolean)
-            : [];
-
-        if (!q) {
-            st.style.color = '#e74c3c';
-            st.innerText = 'Lütfen noktalı virgülden (;) önce film veya video adını yazın.';
-            return;
-        }
-
-        if (/^https?:\/\//i.test(q)) {
-            let host = 'Web'; try { host = new URL(q).hostname.replace(/^www\./, ''); } catch (e) {}
-            movieResults = [classifyWebVideoUrl(q, 'Doğrudan Bağlantı (' + host + ')') || {
-                src: /\.(m3u8|mp4|webm)(\?|$)/i.test(q) ? 'direct' : 'web',
-                id: q,
-                pageUrl: q,
-                title: 'Doğrudan Bağlantı (' + host + ')',
-                sub: q,
-                thumb: '',
-                dur: 0
-            }];
-            st.style.color = '#2ecc71'; st.innerText = 'Bağlantı hazır. ▶ ile hemen açabilirsiniz.';
-            renderMovies();
-            enrichMissingMovieDurations(movieResults, 'res');
-            return;
-        }
-
-        const prefs = movieSourcePrefs || { web: true, yt: true, dm: true, arc: true, pt: true };
-        const hasExplicitSite = siteHints.length > 0;
-        const wantYt  = hasExplicitSite ? siteHints.some(s => /^(?:yt|youtube|youtu\.be)$/.test(s)) : !!prefs.yt;
-        const wantDm  = hasExplicitSite ? siteHints.some(s => /^(?:dm|dailymotion|dai\.ly)$/.test(s)) : !!prefs.dm;
-        const wantArc = hasExplicitSite ? siteHints.some(s => /^(?:arc|archive|archive\.org)$/.test(s)) : !!prefs.arc;
-        const wantPt  = hasExplicitSite ? siteHints.some(s => /^(?:pt|peertube|commons)$/.test(s)) : !!prefs.pt;
-        const wantWeb = hasExplicitSite ? true : !!prefs.web;
-
-        const siteFilterInfo = hasExplicitSite ? ` [Siteler: ${siteHints.join(', ')}]` : '';
-        st.style.color = '#f1c40f';
-        st.innerText = `Seçili kaynaklar taranıyor${siteFilterInfo} (%100 eşleşmeden başlanır)...`;
-        const errs = [];
-        const runSources = async (qq) => {
-            const jobs = [];
-            if (wantWeb) jobs.push(mvSearchWebEngine(qq, siteHints, { excludeYt: !wantYt, excludeDm: !wantDm }).catch(e => { errs.push('Web: ' + (e.message || e)); return []; }));
-            if (wantDm)  jobs.push(mvSearchDailymotion(qq).catch(() => []));
-            if (wantPt)  jobs.push(mvSearchPeerTube(qq).catch(() => []), mvSearchCommons(qq).catch(() => []));
-            if (wantYt)  jobs.push(mvSearchYt(qq, getActiveApiKey()).catch(e => { errs.push('YouTube: ' + (e.message || e)); return []; }));
-            if (wantArc) jobs.push(mvSearchArchive(qq).catch(e => { errs.push('Internet Archive: ' + (e.message || e)); return []; }));
-            return Promise.all(jobs);
-        };
-        const pool = new Map();
-        const absorb = (parts) => {
-            const mx = Math.max(0, ...parts.map(p => p.length));
-            for (let i = 0; i < mx; i++) parts.forEach(p => {
-                const it = p[i];
-                if (it && it.id) {
-                    if (!hasExplicitSite) {
-                        if (!wantYt && it.src === 'yt') return;
-                        if (!wantDm && it.src === 'dm') return;
-                        if (!wantArc && it.src === 'arc') return;
-                    }
-                    if (hasExplicitSite && !urlMatchesSiteHints(it, siteHints)) return;
-                    const ex = pool.get(it.id);
-                    if (!ex) pool.set(it.id, it);
-                    else if (!ex.dur && it.dur) ex.dur = it.dur;
-                }
-            });
-        };
-        const scoreItem = (x) => {
-            const s1 = mvScore(q, x.title);
-            const slug = slugWordsFromUrl(x.pageUrl || x.id);
-            const s2 = slug ? mvScore(q, x.title + ' ' + slug) : 0;
-            return Math.max(s1, s2);
-        };
-        const scoreAll = () => {
-            const arr = Array.from(pool.values());
-            arr.forEach(x => { x.score = scoreItem(x); });
-            return sortMoviesByScoreAndDur(arr.filter(x => x.score >= 0.7));
-        };
-        const qAscii = mvNorm(q);
-        absorb(await runSources(q));
-        if (qAscii && qAscii !== q.toLocaleLowerCase('tr').trim()) absorb(await runSources(qAscii));
-        let good = scoreAll();
-        // yeterli sonuç yoksa: sorgudan sondaki kelimeleri adım adım atarak (en az %70 kelime) yeniden tara
-        const toks = mvTokens(q);
-        if (good.length < 6 && toks.length >= 3) {
-            const minK = Math.ceil(toks.length * 0.7);
-            for (let k = toks.length - 1; k >= minK && good.length < 6; k--) {
-                st.innerText = `Eşleşme genişletiliyor (%${Math.round(k / toks.length * 100)})${siteFilterInfo}...`;
-                absorb(await runSources(q.split(/\s+/).slice(0, k).join(' ')));
-                if (qAscii) absorb(await runSources(qAscii.split(' ').slice(0, k).join(' ')));
-                good = scoreAll();
-            }
-        }
-        good.forEach(x => {
-            const cleanSub = String(x.sub || '').replace(/^%\d+\s*·\s*/, '');
-            x.sub = '%' + Math.round(x.score * 100) + ' · ' + cleanSub;
-        });
-        movieResults = good;
-        if (!good.length) {
-            st.style.color = '#e74c3c';
-            st.innerText = (errs.length ? 'Kaynak hatası: ' + errs[0] + ' · ' : '') + `En az %70 eşleşen video bulunamadı${siteFilterInfo}. Yazımı veya kaynak seçimini değiştirip deneyin.`;
-            renderMovies();
-            return;
-        }
-        st.style.color = '#2ecc71';
-        st.innerText = `${good.length} video bulundu${siteFilterInfo} (%100'den %70'e, aynı yüzdede en uzun süreli üstte). İzlemek için OK, oynarken ▲ ▼ ile kanal gibi gezebilirsiniz.`;
-        renderMovies();
-        enrichMissingMovieDurations(movieResults, 'res');
-    }
-
-    function mvNorm(t) { return String(t || '').toLocaleLowerCase('tr').replace(/ı/g, 'i').replace(/ş/g, 's').replace(/ç/g, 'c').replace(/ğ/g, 'g').replace(/ö/g, 'o').replace(/ü/g, 'u').normalize('NFD').replace(/[\u0300-\u036f]/g, '').replace(/[^a-z0-9\s]/g, ' ').replace(/\s+/g, ' ').trim(); }
-    function mvTokens(t) { return mvNorm(t).split(' ').filter(Boolean); }
-    function mvLev(a, b) {
-        const m = a.length, n = b.length; if (!m) return n; if (!n) return m;
-        let prev = Array.from({ length: n + 1 }, (_, i) => i);
-        for (let i = 1; i <= m; i++) {
-            const cur = [i];
-            for (let j = 1; j <= n; j++) cur[j] = Math.min(prev[j] + 1, cur[j - 1] + 1, prev[j - 1] + (a[i - 1] === b[j - 1] ? 0 : 1));
-            prev = cur;
-        }
-        return prev[n];
-    }
-    const MV_STOP_WORDS = new Set(['the', 'a', 'an', 'film', 'filmi', 'izle', 'full', 'hd', 'video', 'movie']);
-    function mvScore(q, title) {
-        const nq = mvNorm(q), nt = mvNorm(title);
-        if (!nq || !nt) return 0;
-        if (nt.indexOf(nq) >= 0) return 1;
-        const allQt = nq.split(' ').filter(Boolean);
-        const coreQt = allQt.filter(w => !MV_STOP_WORDS.has(w));
-        const qt = coreQt.length > 0 ? coreQt : allQt;
-        const nqCore = qt.join(' ');
-        if (nqCore && nt.indexOf(nqCore) >= 0) return allQt.length === qt.length ? 1 : 0.98;
-        const tt = nt.split(' ');
-        let sum = 0;
-        qt.forEach(w => {
-            let best = 0;
-            tt.forEach(x => {
-                if (x === w) best = 1;
-                else if (best < 1) {
-                    const sim = 1 - mvLev(w, x) / Math.max(w.length, x.length);
-                    if (w.length >= 4 && sim >= 0.75) best = Math.max(best, sim);
-                }
-            });
-            sum += best;
-        });
-        let sc = sum / qt.length;
-        if (sc >= 1 && nt.indexOf(nq) < 0) sc = 0.97; // tüm kelimeler var ama aynı sırada/bitişik değil
-        return sc;
-    }
-    async function mvSearchCommons(q) {
-        const u = `https://commons.wikimedia.org/w/api.php?action=query&generator=search&gsrsearch=${encodeURIComponent('filetype:video ' + q)}&gsrnamespace=6&gsrlimit=25&prop=imageinfo&iiprop=url|mime|duration&iiurlwidth=240&format=json&origin=*`;
-        const d = await (await fetchTO(u, 8000)).json();
-        const pages = (d && d.query && d.query.pages) ? Object.values(d.query.pages) : [];
-        return pages.filter(p => p.imageinfo && p.imageinfo[0] && p.imageinfo[0].url).map(p => ({
-            src: 'direct', id: p.imageinfo[0].url, pageUrl: p.imageinfo[0].url,
-            title: String(p.title || '').replace(/^File:/, '').replace(/\.[a-z0-9]+$/i, ''),
-            sub: 'Wikimedia Commons (açık lisans)', thumb: p.imageinfo[0].thumburl || '', dur: Math.round(p.imageinfo[0].duration || 0)
-        }));
-    }
-
-
-    function mvCols() { return window.innerWidth < 600 ? 3 : 6; }
-    function mvCard(thumb, title, sub, kind, i, isActive = false, durSec = 0, isBad = false) {
-        const durTxt = mvDur(durSec);
-        const durBadge = durTxt ? `<span class="mc-dur-badge">⏱ ${esc(durTxt)}</span>` : '';
-        return `<div class="movie-card ${isActive ? 'active' : ''} ${isBad ? 'mv-bad' : ''}" tabindex="0" data-kind="${kind}" data-i="${i}">
-            <div class="mc-thumb">${thumb ? `<img loading="lazy" decoding="async" src="${esc(thumb)}" onerror="this.style.display='none'">` : '<i class="material-icons-round" style="font-size:30px; color:#555; pointer-events:none; width:30px; height:30px; overflow:hidden;">movie</i>'}${durBadge}</div>
-            <div class="mc-title">#${i + 1} · ${esc(title)}</div>
-            <div class="mc-sub">${esc(sub)}</div></div>`;
-    }
-    function renderMovies() {
-        invalidateLeftNav();
-        const box = document.getElementById('movieResults'), hdr = document.getElementById('movieResHdr');
-        document.getElementById('moviePanel').style.setProperty('--movie-cols', mvCols());
-        if (!movieResults.length) { box.style.display = 'none'; box.innerHTML = ''; if (hdr) hdr.style.display = 'none'; return; }
-        box.style.display = 'grid'; if (hdr) { hdr.style.display = 'block'; hdr.innerText = `🔎 Arama Sonuçları (${movieResults.length} video · ▲ ▼ ile kanal gibi gezilebilir)`; }
-        const curCh = (curIdx >= 0 && allChannels[curIdx]) ? allChannels[curIdx] : null;
-        box.innerHTML = movieResults.map((r, i) => {
-            const isAct = !!(curCh && curCh._mvKind === 'res' && curCh._mvIdx === i);
-            return mvCard(r.thumb, r.title, r.sub + (r.dur ? ' · ' + mvDur(r.dur) : ''), 'res', i, isAct, r.dur, !!r._bad);
-        }).join('');
-    }
-    // ---- Eklenenler (film / video listesi; aktif kanal listesinden ayrı)
-    var movieSaved = (function () { try { const a = JSON.parse(localStorage.getItem('tv_movie_saved') || '[]'); return Array.isArray(a) ? a : []; } catch (e) { return []; } })();
-    function movieSavedSave() { try { localStorage.setItem('tv_movie_saved', JSON.stringify(movieSaved)); } catch (e) {} }
-    function renderMovieSaved() {
-        invalidateLeftNav();
-        const box = document.getElementById('movieSaved'), hdr = document.getElementById('movieSavedHdr'); if (!box) return;
-        document.getElementById('moviePanel').style.setProperty('--movie-cols', mvCols());
-        if (!movieSaved.length) { box.style.display = 'none'; box.innerHTML = ''; hdr.style.display = 'none'; return; }
-        hdr.style.display = 'block'; hdr.innerText = '⭐ Eklenenler (' + movieSaved.length + ')';
-        box.style.display = 'grid';
-        const curCh = (curIdx >= 0 && allChannels[curIdx]) ? allChannels[curIdx] : null;
-        box.innerHTML = movieSaved.map((e, i) => {
-            const isAct = !!(curCh && curCh._mvKind === 'sav' && curCh._mvIdx === i);
-            return mvCard(e.thumb, e.title, e.sub || '', 'sav', i, isAct, e.dur || 0);
-        }).join('');
-    }
-    // Kart davranışı: OK / dokunma = oynat, 3 sn basılı tut = Eklenenlere ekle (Eklenenlerdeyse sil)
-    var mvHold = { timer: null, fired: false, card: null };
-    function mvCardAction(card, long) {
-        if (!card) return;
-        const i = parseInt(card.dataset.i, 10), kind = card.dataset.kind;
-        if (long) {
-            if (kind === 'res') movieAddToList(i); else { const t = (movieSaved[i] || {}).title || ''; movieSavedDel(i); showOSD('Eklenenlerden silindi', t); }
-        } else {
-            if (kind === 'res') movieWatch(i); else movieSavedPlay(i);
-        }
-    }
-    function mvHoldStart(card) {
-        mvHoldCancel(); mvHold.fired = false; mvHold.card = card;
-        card.classList.add('holding');
-        mvHold.timer = setTimeout(() => {
-            mvHold.fired = true; card.classList.remove('holding');
-            try { navigator.vibrate && navigator.vibrate(60); } catch (e) {}
-            mvCardAction(card, true);
-        }, 3000);
-    }
-    function mvHoldCancel() { clearTimeout(mvHold.timer); mvHold.timer = null; if (mvHold.card) mvHold.card.classList.remove('holding'); }
+    /* ===== YOUTUBE ARA / KEŞFET (sesli arama, güncel sıralama, kanal görünümü, yorumlar) ===== */
+    var ytxMode = false;
+    var YTX = { type: 'video', sort: 'date', dur: 'any', q: '', items: [], token: '', loading: false, view: 'results', channel: null, cItems: [], cToken: '', chTab: 'new', trending: false, recent: [], err: '', msg: '', seq: 0, ff: false, menu: null };
+    var YC = { vid: '', title: '', order: 'relevance', items: [], token: '', loading: false, err: '', seq: 0 };
+    var _ytxCache = new Map(), _ytxRec = null, YTXH = null;
     (function () {
-        const panel = document.getElementById('moviePanel');
-        const cardOf = (e) => e.target && e.target.closest ? e.target.closest('.movie-card') : null;
-        panel.addEventListener('pointerdown', (e) => { const c = cardOf(e); if (c && e.pointerType !== 'mouse' || (c && e.button === 0)) mvHoldStart(c); });
-        ['pointerup', 'pointercancel', 'pointerleave'].forEach(ev => panel.addEventListener(ev, () => { mvHoldCancel(); }));
-        panel.addEventListener('contextmenu', (e) => { if (cardOf(e)) e.preventDefault(); });
-        panel.addEventListener('click', (e) => {
-            const c = cardOf(e); if (!c) return;
-            if (mvHold.fired) { mvHold.fired = false; return; }
-            mvCardAction(c, false);
-        });
-        window.addEventListener('keyup', (e) => {
-            const kc = e.keyCode || 0;
-            if (!(e.key === 'Enter' || e.key === ' ' || kc === 23 || kc === 13 || kc === 66)) return;
-            if (!mvHold.card || !mvHold.timer && !mvHold.fired) return;
-            const c = mvHold.card, wasFired = mvHold.fired;
-            mvHoldCancel(); mvHold.fired = false; mvHold.card = null;
-            e.preventDefault(); e.stopImmediatePropagation();
-            if (!wasFired) mvCardAction(c, false);
-        }, true);
-    })();
-    function movieSavedDel(i) { movieSaved.splice(i, 1); movieSavedSave(); renderMovieSaved(); }
-    function rememberVideo(ch) { try { if (ch && ch.url && !ch.url.startsWith('mv_lazy:') && !ch.url.startsWith('#web_embed#')) localStorage.setItem('tv_last_video', JSON.stringify({ name: ch.name, url: ch.url, logo: ch.logo || '' })); } catch (e) {} }
-    function playTempVideo(name, url, logo) {
-        const ch = { id: 'ch_' + (globalIdCounter++), originalIndex: 0, name, url, logo: logo || '', broken: false, isFavorite: favUrls.includes(url) };
-        closeAllDrawers(); tempListActive = true; curIdx = -1; allChannels = [ch]; sortAndRenderList(); play(0, 0); rememberVideo(ch);
-        showOSD('Film açılıyor', name);
-    }
-    function movieSavedPlay(i) {
-        const e = movieSaved[i]; if (!e) return;
-        if (isMoviePlayingNow('sav', i, e.title)) { closeAllDrawers(); return; }
-        if (typeof tvLinked === 'function' && tvLinked()) {
-            if (e.kind === 'embed') { showOSD("Gömülü oynatıcı TV'ye gönderilemez"); return; }
-            tvSendTo(tvLinkIdx(), { cmd: 'play', url: e.raw || e.url, name: e.title, logo: e.thumb || '' });
-            showOSD("TV'ye gönderildi", e.title);
-            return;
-        }
-        allChannels = movieSaved.map((item, idx) => {
-            const storedUrl = item.kind === 'embed' ? ('#web_embed#' + item.url) : item.url;
-            const lazy = !!item.rawItem;
-            const o = {
-                id: 'ch_mvsav_' + idx + '_' + (globalIdCounter++),
-                originalIndex: idx,
-                name: item.title,
-                url: lazy ? ('mv_lazy:sav' + idx) : storedUrl,
-                logo: item.thumb || '',
-                broken: false,
-                isFavorite: favUrls.includes(storedUrl),
-                _mvKind: 'sav',
-                _mvIdx: idx
-            };
-            if (lazy) { o._mvRaw = Object.assign({}, item.rawItem); o._mvResolved = null; }
-            return o;
-        });
-        curIdx = -1;
-        closeAllDrawers();
-        sortAndRenderList(true);
-        play(i, 0);
-        if (allChannels[i]) rememberVideo(allChannels[i]);
-    }
-    async function movieAddToList(i) {
-        const r0 = movieResults[i]; if (!r0) return;
-        const st = document.getElementById('movieStatus');
         try {
-            const res = await resolveMovieStreamUrl(r0, st);
-            const lazy = isTokenBoundRaw(r0);   // Dailymotion/web: imzalı adres saklanmaz, her açılışta yeniden çözülür
-            const keyId = lazy ? ('lazy:' + r0.src + ':' + (r0.id || r0.pageUrl)) : res.url;
-            if (movieSaved.some(x => (x.lazyKey || x.url) === keyId)) { st.style.color = '#f1c40f'; st.innerText = 'Bu video zaten Eklenenler listesinde.'; return; }
-            const entry = { title: r0.title, thumb: r0.thumb || '', sub: String(r0.sub || '').replace(/^%\d+ · /, ''), dur: r0.dur || 0, kind: res.type, url: res.url, raw: res.raw || '', ref: res.ref || '' };
-            if (lazy) {
-                entry.lazyKey = keyId;
-                entry.rawItem = { src: r0.src, id: r0.id, pageUrl: r0.pageUrl || '', title: r0.title, thumb: r0.thumb || '', embedUrl: r0.embedUrl || '', embedFallback: r0.embedFallback || res.embedFallback || '' };
-                if (r0.src === 'dm') { entry.kind = 'embed'; entry.url = buildDailymotionEmbedUrl(r0.id); entry.raw = ''; }
-            }
-            movieSaved.push(entry);
-            movieSavedSave(); renderMovieSaved();
-            st.style.color = '#2ecc71'; st.innerText = `✅ "${r0.title}" Eklenenler listesine eklendi.`;
-            showOSD('Eklenenlere eklendi', r0.title);
-        } catch (e) { st.style.color = '#e74c3c'; st.innerText = 'Eklenemedi: ' + (e.message || e); }
-    }
-
-
-    function unpackJsEval(html) {
-        if (!html || !html.includes('eval(function(p,a,c,k,e,')) return '';
-        let out = '';
-        const re = /eval\(function\(p,a,c,k,e,[dr]\)\{[\s\S]*?\}\('([\s\S]*?)',\s*(\d+),\s*(\d+),\s*'([^']*)'\.split\('\|'\)/g;
-        let m;
-        while ((m = re.exec(html)) !== null) {
-            try {
-                let p = m[1], a = parseInt(m[2], 10), c = parseInt(m[3], 10), k = m[4].split('|');
-                const enc = (num) => (num < a ? '' : enc(Math.floor(num / a))) + ((num = num % a) > 35 ? String.fromCharCode(num + 29) : num.toString(36));
-                while (c--) {
-                    if (k[c]) p = p.replace(new RegExp('\\b' + enc(c) + '\\b', 'g'), k[c]);
-                }
-                out += '\n' + p;
-            } catch (e) {}
-        }
-        return out;
-    }
-
-    function rot13Str(s) {
-        return String(s || '').replace(/[a-zA-Z]/g, c => {
-            const base = c <= 'Z' ? 90 : 122;
-            const code = c.charCodeAt(0) + 13;
-            return String.fromCharCode(base >= code ? code : code - 26);
-        });
-    }
-
-    function tryDecodeB64Url(rawB64) {
-        if (!rawB64 || rawB64.length < 12) return [];
-        const out = [];
-        const attempts = [
-            rawB64,
-            rot13Str(rawB64),
-            rawB64.split('').reverse().join(''),
-            rot13Str(rawB64.split('').reverse().join(''))
-        ];
-        for (const cand of attempts) {
-            try {
-                const clean = cand.replace(/[^A-Za-z0-9+/=]/g, '');
-                if (clean.length < 12) continue;
-                const dec = atob(clean).trim();
-                if (/^(?:https?:)?\/\/[a-zA-Z0-9.-]+\.[a-z]{2,}\//i.test(dec)) {
-                    out.push(dec.startsWith('//') ? ('https:' + dec) : dec);
-                }
-            } catch (e) {}
-        }
-        return out;
-    }
-
-    // HDFilmCehennemi (dc_hello / rplayer / closeload), FullHDFilmizlesene (scx), JetFilmizle vb. şifreli player/stream çözücü
-    function extractObfuscatedUrlsFromHtml(html, base) {
-        const streams = [], iframes = [];
-        if (!html) return { streams, iframes };
-        const unpacked = unpackJsEval(html);
-        const combined = html + '\n' + unpacked;
-        const seen = new Set();
-        const classifyDecoded = (u) => {
-            if (!u) return;
-            let abs = String(u).trim().replace(/['"\)\]>\\\s]+$/, '');
-            if (abs.startsWith('//')) abs = 'https:' + abs;
-            try { abs = new URL(abs, base).toString(); } catch (e) { return; }
-            if (!/^https?:/i.test(abs) || seen.has(abs)) return;
-            if (/doubleclick|googlesyndication|facebook|twitter|instagram|analytics|cloudflare/i.test(abs)) return;
-            seen.add(abs);
-            if (/\.(?:m3u8|mp4|webm|m4v)(\?|$)|\/master\.txt|\/playlist\.m3u8|hlsManifest/i.test(abs)) {
-                streams.push(abs);
-            } else if (isSafeEmbedUrl(abs)) {
-                iframes.push(abs);
-            }
-        };
-
-        // 1. dc_hello([...]) veya benzeri dizi birleştirmeli base64 (hdfilmcehennemi / closeload)
-        const dcRe = /dc_[a-zA-Z0-9_]*\s*\(\s*\[([^\]]+)\]\s*\)/gi;
-        let m;
-        while ((m = dcRe.exec(combined)) !== null) {
-            try {
-                const parts = (m[1].match(/["']([^"']+)["']/g) || []).map(s => s.slice(1, -1));
-                if (parts.length) {
-                    const joined = parts.join('');
-                    tryDecodeB64Url(joined).forEach(classifyDecoded);
-                    tryDecodeB64Url(parts.slice().reverse().join('')).forEach(classifyDecoded);
-                }
-            } catch (e) {}
-        }
-
-        // 2. scx = {...} içindeki base64 / rot13+base64 dizileri (fullhdfilmizlesene)
-        const scxRe = /scx\s*=\s*(\{[\s\S]*?\});/gi;
-        while ((m = scxRe.exec(combined)) !== null) {
-            const b64List = m[1].match(/["']([A-Za-z0-9+/=]{20,240})["']/g) || [];
-            b64List.forEach(lit => {
-                tryDecodeB64Url(lit.slice(1, -1)).forEach(classifyDecoded);
-            });
-        }
-
-        // 3. Genel script içi base64 stringleri (atob veya doğrudan uzun base64)
-        const b64GenRe = /["']([A-Za-z0-9+/=]{28,260})["']/g;
-        let count = 0;
-        while ((m = b64GenRe.exec(combined)) !== null && count < 120) {
-            count++;
-            tryDecodeB64Url(m[1]).forEach(classifyDecoded);
-        }
-
-        return { streams, iframes };
-    }
-
-    function mvExtraVideoUrls(html, base) {
-        if (!html) return [];
-        const unpacked = unpackJsEval(html);
-        const combined = (html + '\n' + unpacked)
-            .split('\\/').join('/')
-            .split('\u002F').join('/')
-            .split('\u002f').join('/')
-            .split('\u0026').join('&')
-            .replace(/&amp;/gi, '&');
-        const found = [], seen = new Set();
-        const add = (u) => {
-            if (!u) return;
-            let abs = u.trim().replace(/['"\)\]>\\\s]+$/, '');
-            if (abs.startsWith('//')) abs = 'https:' + abs;
-            try { abs = new URL(abs, base).toString(); } catch (e) { return; }
-            if (!/^https?:/i.test(abs) || /\.(mpd|jpg|jpeg|png|gif|webp|svg|vtt|srt|css|js|woff|ttf)(\?|$)/i.test(abs)) return;
-            if (/doubleclick|googlesyndication|analytics|facebook|twitter/i.test(abs)) return;
-            if (!seen.has(abs)) { seen.add(abs); found.push(abs); }
-        };
-        let m;
-        const obf = extractObfuscatedUrlsFromHtml(html, base);
-        obf.streams.forEach(add);
-
-        const atobRe = /atob\(\s*["']([A-Za-z0-9+/=]{16,})["']\s*\)/g;
-        while ((m = atobRe.exec(combined)) !== null) {
-            try {
-                const dec = atob(m[1]);
-                if (/https?:\/\/.*\.(?:m3u8|mp4|txt)/i.test(dec)) add(dec);
-            } catch (e) {}
-        }
-        const pats = [
-            /property=["']og:video(?::secure_url|:url)?["'][^>]*content=["']([^"']+\.(?:m3u8|mp4|webm)[^"']*)["']/gi,
-            /<source[^>]+src=["']([^"']+)["']/gi,
-            /<video[^>]+src=["']([^"']+)["']/gi,
-            /"contentUrl"\s*:\s*"([^"]+\.(?:m3u8|mp4|webm)[^"]*)"/gi,
-            /["']?(?:file|hls|src|video_url|stream_url|videoUrl|hlsUrl|manifest|securedLink|videoSource)["']?\s*:\s*["']((?:https?:)?\/\/[^"']+\.(?:m3u8|mp4|webm|m4v|mov|txt)[^"']*)["']/gi,
-            /["']((?:https?:)?\/\/[^"'\s<>\\]+\.m3u8(?:\?[^"'\s<>\\]*)?)["']/gi,
-            /["']((?:https?:)?\/\/[^"'\s<>\\]+\.(?:mp4|webm|m4v|mov)(?:\?[^"'\s<>\\]*)?)["']/gi
-        ];
-        pats.forEach(re => { while ((m = re.exec(combined)) !== null) add(m[1]); });
-        found.sort((a, b) => (/\.m3u8|securedLink|master\.txt/i.test(b) ? 1 : 0) - (/\.m3u8|securedLink|master\.txt/i.test(a) ? 1 : 0));
-        return found;
-    }
-
-    // FirePlayer (hdfilmcehennemi, jetfilmizle, kultfilmler, dizilla, trstx vb.) doğrudan HLS çözücü
-    async function resolveFirePlayerStream(htmlOrUrl, refUrl) {
-        const str = String(htmlOrUrl || '');
-        const m = str.match(/(https?:\/\/[^"'\s<>\\]+)?\/player\/index\.php\?data=([a-f0-9]{32})/i) ||
-                  str.match(/FirePlayer\s*\(\s*["']([a-f0-9]{32})["']/i);
-        if (!m) return null;
-        let origin = '';
-        let hash = '';
-        if (m[2]) {
-            hash = m[2];
-            try { origin = m[1] ? new URL(m[1]).origin : new URL(refUrl).origin; } catch (e) {}
-        } else {
-            hash = m[1];
-            try { origin = new URL(refUrl).origin; } catch (e) {}
-        }
-        if (!origin || !hash) return null;
-        const apiU = `${origin}/player/index.php?data=${hash}&do=getVideo`;
-        try {
-            const workerPost = MY_CLOUD_PROXY + encodeURIComponent(apiU);
-            const r = await fetchTO(workerPost, 6000, {
-                method: 'POST',
-                headers: { 'Content-Type': 'application/x-www-form-urlencoded; charset=UTF-8', 'X-Requested-With': 'XMLHttpRequest' },
-                body: `hash=${encodeURIComponent(hash)}&r=${encodeURIComponent(refUrl || origin)}`
-            });
-            const txt = await r.text();
-            const sm = txt.match(/"(?:securedLink|videoSource)"\s*:\s*"([^"]+)"/i);
-            if (sm && sm[1]) return sm[1].replace(/\\\//g, '/');
+            const p = JSON.parse(localStorage.getItem('tv_ytx_prefs') || '{}') || {};
+            if (['video', 'channel', 'live'].includes(p.type)) YTX.type = p.type;
+            if (['date', 'relevance', 'viewCount', 'durationDesc', 'durationAsc'].includes(p.sort)) YTX.sort = p.sort;
+            if (['any', 'short', 'medium', 'long'].includes(p.dur)) YTX.dur = p.dur;
+            const r = JSON.parse(localStorage.getItem('tv_ytx_recent') || '[]');
+            if (Array.isArray(r)) YTX.recent = r.filter(x => typeof x === 'string' && x).slice(0, 8);
         } catch (e) {}
-        return null;
+    })();
+    const YTX_ID = /^[\w-]{6,}$/;
+    function ytxSavePrefs() { try { localStorage.setItem('tv_ytx_prefs', JSON.stringify({ type: YTX.type, sort: YTX.sort, dur: YTX.dur })); } catch (e) {} }
+    function ytxRecent(q) {
+        YTX.recent = [q].concat(YTX.recent.filter(x => x.toLocaleLowerCase('tr') !== q.toLocaleLowerCase('tr'))).slice(0, 8);
+        try { localStorage.setItem('tv_ytx_recent', JSON.stringify(YTX.recent)); } catch (e) {}
     }
-
-    // Web video yakalama: gizli tarayıcı sayfayı açar, ağdaki video adreslerini yakalar (yalnız APK v2.0+)
-    window.__sn = window.__sn || {};
-    window.__sniffDone = function (id, arr) { const f = window.__sn[id]; if (f) { delete window.__sn[id]; f(arr || []); } };
-    function mvSniff(pageUrl, ms) {
-        return new Promise(res => {
-            if (!(window.Android && typeof Android.sniff === 'function')) return res([]);
-            const id = 's' + Date.now() + Math.floor(Math.random() * 1000);
-            const to = setTimeout(() => { delete window.__sn[id]; res([]); }, ms || 24000);
-            window.__sn[id] = (arr) => { clearTimeout(to); res(arr); };
-            try { Android.sniff(pageUrl, id); } catch (e) { clearTimeout(to); delete window.__sn[id]; res([]); }
-        });
-    }
-    function mvPick(list) {
-        if (!list || !list.length) return null;
-        const m3 = list.filter(x => /\.m3u8/i.test(x.url));
-        const master = m3.find(x => /master|playlist|index/i.test(x.url));
-        return master || m3[m3.length - 1] || list.find(x => /\.mp4/i.test(x.url)) || list[0];
-    }
-    function mvProxy(url, ref) {
-        if (window.Android && typeof Android.proxyUrl === 'function') {
-            if (/^https?:\/\/(?:127\.0\.0\.1|localhost)(?::\d+)?\//i.test(url)) return url;
-            try { return Android.proxyUrl(url, ref || ''); } catch (e) {}
+    async function ytxApi(path, params) {
+        const key = getActiveApiKey(); if (!key) throw new Error('NOKEY');
+        const u = 'https://www.googleapis.com/youtube/v3/' + path + '?' + new URLSearchParams(params).toString();
+        const hit = _ytxCache.get(u); if (hit && Date.now() - hit.t < 600000) return hit.d;
+        let r; try { r = await fetchTO(u + '&key=' + encodeURIComponent(key), 12000); } catch (e) { throw new Error('NET'); }
+        let d = null; try { d = await r.json(); } catch (e) {}
+        if (!r.ok || !d || d.error) {
+            const er = d && d.error && d.error.errors && d.error.errors[0];
+            throw new Error((er && er.reason) || ('HTTP' + r.status));
         }
-        return url;
+        _ytxCache.set(u, { t: Date.now(), d });
+        if (_ytxCache.size > 80) _ytxCache.delete(_ytxCache.keys().next().value);
+        return d;
     }
-    async function resolveMovieStreamUrl(r, st) {
-        if (r && r._cachedResolved) return r._cachedResolved;
-        const res = await resolveMovieStreamUrl0(r, st);
-        // Dailymotion akışlarını ASLA Android.proxyUrl (127.0.0.1) içine sarma (göreli HLS segmentlerinde 403 Forbidden üretir)
-        if (res && res.type === 'stream' && !res.raw && !/youtube\.com|youtu\.be|dailymotion\.com|dmcdn\.net/i.test(res.url) && !String(res.url).includes('#no_proxy') && !/^https?:\/\/(?:127\.0\.0\.1|localhost)/i.test(res.url) && r.src === 'web' && window.Android && typeof Android.proxyUrl === 'function') {
-            const ref = res.ref || (r.pageUrl || r.id || '');
-            const cleanU = String(res.url).split('#')[0];
-            res.raw = cleanU; res.ref = ref; res.url = mvProxy(cleanU, ref);
-        }
-        // İmzalı adresler önbelleğe alınmaz: süresi dolunca 403 Forbidden veriyordu
-        if (r && res && !isTokenBoundRaw(r) && !(res.type === 'stream' && isTokenBoundUrl(res.url))) r._cachedResolved = res;
-        return res;
+    function ytxErrText(e) {
+        const m = String(e && e.message || e);
+        if (m === 'NOKEY') return 'YouTube API anahtarı gerekli. Ayarlar ▸ YouTube bölümünden anahtar girin.';
+        if (/quota/i.test(m)) return 'YouTube günlük kotası doldu. Yarın tekrar deneyin veya ayarlardan başka anahtar girin.';
+        if (/keyInvalid|API key/i.test(m)) return 'API anahtarı geçersiz.';
+        if (/commentsDisabled/.test(m)) return 'Bu videoda yorumlar kapalı.';
+        if (m === 'NET') return 'İnternet bağlantısı kurulamadı.';
+        return 'Hata: ' + m;
     }
-    async function resolveMovieStreamUrl0(r, st) {
-        const sniffFallback = async (pageUrl) => {
-            if (!(window.Android && typeof Android.sniff === 'function') || !pageUrl) return null;
-            if (st) { st.style.color = '#f1c40f'; st.innerText = 'Sayfadaki video yakalanıyor (birkaç saniye sürebilir)...'; }
-            const list = await mvSniff(pageUrl, 18000);
-            const pick = mvPick(list);
-            if (!pick) return null;
-            const isDmPick = /dailymotion\.com|dmcdn\.net/i.test(pick.url);
-            return {
-                type: 'stream',
-                url: isDmPick ? (pick.url + '#no_proxy') : mvProxy(pick.url, pick.ref || pageUrl),
-                raw: pick.url,
-                ref: pick.ref || pageUrl,
-                embedFallback: r.embedFallback || ''
-            };
+    function ytxWhen(iso) {
+        const t = Date.parse(iso); if (!t) return '';
+        const s = (Date.now() - t) / 1000;
+        if (s < 0) return ytsDate(iso);
+        if (s < 3600) return Math.max(1, Math.floor(s / 60)) + ' dk önce';
+        if (s < 86400) return Math.floor(s / 3600) + ' sa önce';
+        if (s < 7 * 86400) return Math.floor(s / 86400) + ' gün önce';
+        return ytsDate(iso);
+    }
+    function ytxNum(n) {
+        n = +n; if (!isFinite(n)) return '';
+        if (n >= 1e9) return (n / 1e9).toFixed(1).replace('.0', '') + ' Mr';
+        if (n >= 1e6) return (n / 1e6).toFixed(1).replace('.0', '') + ' Mn';
+        if (n >= 1e3) return (n / 1e3).toFixed(n >= 1e4 ? 0 : 1).replace('.0', '') + ' B';
+        return String(n);
+    }
+    function ytxVid(v) {
+        const s = v.snippet || {}, st = v.statistics || {}, th = s.thumbnails || {};
+        return {
+            k: 'v', id: v.id, title: s.title || '', channel: s.channelTitle || '', channelId: YTX_ID.test(s.channelId || '') ? s.channelId : '',
+            thumb: (th.medium || th.high || th.default || {}).url || ('https://i.ytimg.com/vi/' + v.id + '/mqdefault.jpg'),
+            pub: s.publishedAt || '', dur: ytsIsoSec(v.contentDetails && v.contentDetails.duration),
+            views: st.viewCount != null ? +st.viewCount : null, live: s.liveBroadcastContent === 'live', upcoming: s.liveBroadcastContent === 'upcoming'
         };
-        let res0 = null, err0 = null;
-        try { res0 = await resolveMovieStreamUrlBase(r, st); } catch (e) { err0 = e; }
-        if (res0 && res0.type === 'stream') return res0;
-        // Eğer yalnızca gömülü (embed) player bulunduysa ve APK içindeysek, önce player iframe'ini sniff ederek doğrudan .m3u8 yakalamayı dene
-        if (r.src === 'web' && window.Android && typeof Android.sniff === 'function') {
-            if (res0 && res0.type === 'embed' && res0.url) {
-                const snIfr = await sniffFallback(res0.url);
-                if (snIfr) { snIfr.embedFallback = res0.url; return snIfr; }
+    }
+    function ytxChan(c) {
+        const s = c.snippet || {}, st = c.statistics || {}, th = s.thumbnails || {};
+        return { k: 'c', id: c.id, title: s.title || '', desc: s.description || '', thumb: (th.medium || th.default || {}).url || '', subs: st.hiddenSubscriberCount ? null : (st.subscriberCount != null ? +st.subscriberCount : null), vids: st.videoCount != null ? +st.videoCount : null };
+    }
+    async function ytxDetails(ids) {
+        ids = Array.from(new Set(ids.filter(i => YTX_ID.test(i || ''))));
+        if (!ids.length) return [];
+        const d = await ytxApi('videos', { part: 'snippet,contentDetails,statistics', id: ids.join(','), maxResults: 50 });
+        const map = {}; (d.items || []).forEach(v => { map[v.id] = ytxVid(v); });
+        return ids.map(i => map[i]).filter(Boolean);
+    }
+    function ytxStatus(t) { YTX.msg = t; const el = document.getElementById('ytxMsg'); if (el) { el.textContent = t; el.className = 'ytx-msg'; } }
+    async function ytxSearch(more, ff) {
+        const inp = document.getElementById('filterInput');
+        if (more) { if (YTX.loading) return; }
+        else {
+            const q = (inp ? inp.value : '').trim();
+            if (!q) { ytxTrending(ff); return; }
+            YTX.q = q; YTX.items = []; YTX.token = ''; YTX.trending = false; YTX.view = 'results'; YTX.msg = ''; ytxRecent(q);
+        }
+        if (ff) YTX.ff = true;
+        const my = ++YTX.seq; YTX.loading = true; YTX.err = ''; ytxRender();
+        try {
+            if (YTX.type === 'channel') {
+                const p = { part: 'snippet', type: 'channel', q: YTX.q, maxResults: 20, regionCode: 'TR', relevanceLanguage: 'tr' };
+                if (YTX.token) p.pageToken = YTX.token;
+                const d = await ytxApi('search', p); if (my !== YTX.seq) return;
+                const ids = (d.items || []).map(i => i.id && i.id.channelId).filter(x => YTX_ID.test(x || ''));
+                const det = ids.length ? await ytxApi('channels', { part: 'snippet,statistics', id: ids.join(','), maxResults: 50 }) : { items: [] };
+                if (my !== YTX.seq) return;
+                const map = {}; (det.items || []).forEach(c => { map[c.id] = ytxChan(c); });
+                ids.forEach(i => { if (map[i]) YTX.items.push(map[i]); });
+                YTX.token = d.nextPageToken || '';
+            } else {
+                const durSort = YTX.sort === 'durationDesc' || YTX.sort === 'durationAsc';
+                const p = { part: 'snippet', type: 'video', q: YTX.q, maxResults: durSort ? 50 : 25, order: durSort ? 'date' : YTX.sort, regionCode: 'TR', relevanceLanguage: 'tr' };
+                if (YTX.type === 'live') p.eventType = 'live';
+                else if (YTX.dur !== 'any') p.videoDuration = YTX.dur;
+                if (YTX.token) p.pageToken = YTX.token;
+                const d = await ytxApi('search', p); if (my !== YTX.seq) return;
+                const det = await ytxDetails((d.items || []).map(i => i.id && i.id.videoId)); if (my !== YTX.seq) return;
+                const have = new Set(YTX.items.map(x => x.id));
+                YTX.items = YTX.items.concat(det.filter(x => !have.has(x.id)));
+                if (YTX.sort === 'durationDesc') YTX.items.sort((a, b) => b.dur - a.dur);
+                else if (YTX.sort === 'durationAsc') YTX.items.sort((a, b) => a.dur - b.dur);
+                YTX.token = d.nextPageToken || '';
             }
-            const snPage = await sniffFallback(r.pageUrl || r.id);
-            if (snPage) return snPage;
-        }
-        if (res0) return res0;
-        throw err0 || new Error('Video bulunamadı');
+        } catch (e) { if (my !== YTX.seq) return; YTX.err = ytxErrText(e); }
+        YTX.loading = false; ytxRender();
     }
-    async function resolveMovieStreamUrlBase(r, st) {
-        if (r.src === 'direct') return { type: 'stream', url: r.pageUrl || r.id };
-        if (r.src === 'yt') return { type: 'stream', url: 'https://www.youtube.com/watch?v=' + r.id };
-        if (r.src === 'dm') {
-            if (st) { st.style.color = '#f1c40f'; st.innerText = 'Dailymotion video akışı çözülüyor...'; }
-            const dmEmbed = buildDailymotionEmbedUrl(r.id);
-            const dmM3u8 = await resolveDailymotionM3u8(r.id);
-            if (dmM3u8) return { type: 'stream', url: dmM3u8, ref: 'https://www.dailymotion.com/', embedFallback: dmEmbed };
-            return { type: 'embed', url: dmEmbed, embedFallback: dmEmbed };
+    async function ytxTrending(ff) {
+        const my = ++YTX.seq; YTX.loading = true; YTX.q = ''; YTX.view = 'results'; YTX.trending = true; YTX.items = []; YTX.token = ''; YTX.err = ''; YTX.msg = ''; if (ff) YTX.ff = true;
+        ytxRender();
+        try {
+            const d = await ytxApi('videos', { part: 'snippet,contentDetails,statistics', chart: 'mostPopular', regionCode: 'TR', maxResults: 30 });
+            if (my !== YTX.seq) return;
+            YTX.items = (d.items || []).map(ytxVid);
+        } catch (e) { if (my !== YTX.seq) return; YTX.err = ytxErrText(e); }
+        YTX.loading = false; ytxRender();
+    }
+    async function ytxChanLoad(more, my) {
+        const c = YTX.channel; if (!c) return;
+        const ids = []; let tok = '';
+        if (YTX.chTab === 'new') {
+            if (!c.uploads) return;
+            const p = { part: 'contentDetails', playlistId: c.uploads, maxResults: 25 }; if (more && YTX.cToken) p.pageToken = YTX.cToken;
+            const d = await ytxApi('playlistItems', p);
+            (d.items || []).forEach(i => { if (i.contentDetails) ids.push(i.contentDetails.videoId); }); tok = d.nextPageToken || '';
+        } else {
+            const p = { part: 'snippet', type: 'video', channelId: c.id, order: 'viewCount', maxResults: 25 }; if (more && YTX.cToken) p.pageToken = YTX.cToken;
+            const d = await ytxApi('search', p);
+            (d.items || []).forEach(i => { if (i.id) ids.push(i.id.videoId); }); tok = d.nextPageToken || '';
         }
-        if (r.src === 'arc') {
-            if (st) { st.style.color = '#f1c40f'; st.innerText = 'Archive.org film dosyası aranıyor...'; }
-            const m = await (await fetchTO(`https://archive.org/metadata/${encodeURIComponent(r.id)}`, 10000)).json();
-            const files = (m.files || []).filter(f => /\.(mp4|m4v|webm|ogv)$/i.test(f.name || '') && !/_thumb|sample|trailer|_512kb/i.test(f.name || ''));
-            files.sort((a, b) => ((/h\.264|mpeg4/i.test(b.format || '') ? 1 : 0) - (/h\.264|mpeg4/i.test(a.format || '') ? 1 : 0)) || (Number(b.size || 0) - Number(a.size || 0)));
-            const f = files[0] || (m.files || []).find(f => /\.(mp4|m4v|webm|ogv)$/i.test(f.name || ''));
-            if (f && f.length && !r.dur) r.dur = mvParseLen(f.length);
-            if (!f) return { type: 'embed', url: `https://archive.org/embed/${encodeURIComponent(r.id)}?autoplay=1` };
-            return {
-                type: 'stream',
-                url: `https://archive.org/download/${encodeURIComponent(r.id)}/` + String(f.name).split('/').map(encodeURIComponent).join('/'),
-                embedFallback: `https://archive.org/embed/${encodeURIComponent(r.id)}?autoplay=1`
+        const det = await ytxDetails(ids); if (my !== YTX.seq) return;
+        YTX.cItems = more ? YTX.cItems.concat(det) : det; YTX.cToken = tok;
+    }
+    async function ytxOpenChannel(id) {
+        if (!YTX_ID.test(id || '')) return;
+        const my = ++YTX.seq; YTX.view = 'channel'; YTX.channel = { id, title: '…' }; YTX.cItems = []; YTX.cToken = ''; YTX.chTab = 'new'; YTX.err = ''; YTX.loading = true; YTX.ff = true;
+        ytxRender();
+        try {
+            const d = await ytxApi('channels', { part: 'snippet,statistics,contentDetails', id });
+            if (my !== YTX.seq) return;
+            const c = (d.items || [])[0]; if (!c) throw new Error('Kanal bulunamadı');
+            YTX.channel = Object.assign(ytxChan(c), { uploads: (c.contentDetails && c.contentDetails.relatedPlaylists && c.contentDetails.relatedPlaylists.uploads) || '' });
+            await ytxChanLoad(false, my);
+        } catch (e) { if (my !== YTX.seq) return; YTX.err = ytxErrText(e); }
+        YTX.loading = false; ytxRender();
+    }
+    async function ytxChanTab(t) {
+        if (YTX.loading || !YTX.channel || YTX.chTab === t) return;
+        const my = ++YTX.seq; YTX.chTab = t; YTX.cItems = []; YTX.cToken = ''; YTX.err = ''; YTX.loading = true; ytxRender();
+        try { await ytxChanLoad(false, my); } catch (e) { if (my !== YTX.seq) return; YTX.err = ytxErrText(e); }
+        YTX.loading = false; ytxRender();
+    }
+    async function ytxMore() {
+        if (YTX.loading) return;
+        if (YTX.view === 'channel') {
+            const my = ++YTX.seq; YTX.loading = true; ytxRender();
+            try { await ytxChanLoad(true, my); } catch (e) { if (my !== YTX.seq) return; YTX.err = ytxErrText(e); }
+            YTX.loading = false; ytxRender();
+        } else ytxSearch(true);
+    }
+    function ytxBackFromChannel() { YTX.seq++; YTX.view = 'results'; YTX.loading = false; YTX.err = ''; YTX.channel = null; YTX.ff = true; ytxRender(); }
+    function ytxSaveChannel() {
+        const c = YTX.channel; if (!c || !c.uploads) { showOSD('Kaydedilemedi', 'Kanalın yükleme listesi bulunamadı'); return; }
+        if (ytPlaylistsData.some(p => String(p.id).replace(/^ytpl_/, '') === c.uploads)) { showOSD('Zaten kayıtlı', c.title); return; }
+        ytPlaylistsData.push({ id: c.uploads, name: c.title });
+        try { localStorage.setItem('tv_yt_playlists', JSON.stringify(ytPlaylistsData)); } catch (e) {}
+        try { updatePresetDropdown(); } catch (e) {}
+        showOSD('Kanal listeye kaydedildi', '📺 ' + c.title + ' — liste menüsünden açabilirsiniz');
+    }
+    function ytxAddToList(it) {
+        if (!it || it.k !== 'v') return;
+        const url = 'https://www.youtube.com/watch?v=' + it.id;
+        undeleteUrl(currentListContext, url);
+        if (!Array.isArray(extraChannelsDict[currentListContext])) extraChannelsDict[currentListContext] = [];
+        if (extraChannelsDict[currentListContext].some(c => c.url === url)) { showOSD('Zaten listede', it.title); return; }
+        extraChannelsDict[currentListContext].push({ id: 'ch_ex_' + Date.now(), name: it.title, url, logo: it.thumb, isFavorite: false });
+        try { localStorage.setItem('tv_extras_dict', JSON.stringify(extraChannelsDict)); } catch (e) {}
+        if (!isTempChannelList()) { injectExtraChannels(); sortAndRenderList(); }
+        showOSD('Listeye eklendi', it.title);
+    }
+    function rememberVideo(ch) { try { if (ch && ch.url) localStorage.setItem('tv_last_video', JSON.stringify({ name: ch.name, url: ch.url, logo: ch.logo || '' })); } catch (e) {} }
+    function ytxList(scope) { return scope === 'c' ? YTX.cItems : YTX.items; }
+    function ytxPlay(i, scope) {
+        const list = ytxList(scope), it = list[i];
+        if (!it || it.k !== 'v') return;
+        if (it.upcoming) { showOSD('Henüz başlamadı', it.title); return; }
+        const vids = list.filter(x => x.k === 'v' && !x.upcoming), start = vids.indexOf(it);
+        const chs = vids.map((v, n) => { const u = 'https://www.youtube.com/watch?v=' + v.id; return { id: 'ch_' + (globalIdCounter++), originalIndex: n, name: v.title, url: u, logo: v.thumb, broken: false, isFavorite: favUrls.includes(u), _yx: true, _yxIdx: n }; });
+        closeAllDrawers(); tempListActive = true; curIdx = -1; allChannels = chs; sortAndRenderList(true);
+        rememberVideo(chs[start]); play(start, 0);
+    }
+    /* ---- Sesli arama ---- */
+    function ytxVoiceErr(c) {
+        const m = { unsupported: 'Bu cihazda sesli arama desteklenmiyor (APK güncel mi?).', 'not-allowed': 'Mikrofon izni verilmedi.', 'service-not-allowed': 'Mikrofon izni verilmedi.', nospeech: 'Ses algılanmadı, tekrar deneyin.', 'no-speech': 'Ses algılanmadı, tekrar deneyin.', cancel: 'Sesli arama iptal edildi.', network: 'Sesli arama için internet gerekli.' };
+        ytxStatus('🎤 ' + (m[c] || ('Sesli arama hatası: ' + c)));
+    }
+    window.onNativeVoiceResult = function (t) {
+        t = String(t || '').trim(); if (!t) { ytxVoiceErr('nospeech'); return; }
+        const inp = document.getElementById('filterInput'); if (inp) inp.value = t;
+        if (ytxMode) { showOSD('🎤 Aranıyor', t); ytxSearch(false, true); }
+    };
+    window.onNativeVoiceError = function (c) { ytxVoiceErr(c); };
+    function ytxVoice() {
+        ytxStatus('🎤 Dinleniyor… konuşun');
+        try { if (window.Android && typeof window.Android.startVoiceSearch === 'function') { window.Android.startVoiceSearch(); return; } } catch (e) {}
+        const SR = window.SpeechRecognition || window.webkitSpeechRecognition;
+        if (!SR) { ytxVoiceErr('unsupported'); return; }
+        try {
+            if (_ytxRec) { try { _ytxRec.abort(); } catch (e) {} }
+            const r = new SR(); _ytxRec = r; r.lang = 'tr-TR'; r.interimResults = true; r.maxAlternatives = 1;
+            let heard = '', failed = false;
+            r.onresult = ev => {
+                let t = ''; for (let i = 0; i < ev.results.length; i++) t += ev.results[i][0].transcript;
+                heard = t; const inp = document.getElementById('filterInput'); if (inp) inp.value = t;
             };
-        }
-        if (r.src === 'web') {
-            const pageUrl = r.pageUrl || r.id;
-            const ytId = extractYTId(pageUrl);
-            if (ytId) return { type: 'stream', url: 'https://www.youtube.com/watch?v=' + ytId };
-
-            if (st) { st.style.color = '#f1c40f'; st.innerText = 'Web sayfasındaki film akışı ayıklanıyor...'; }
-            try {
-                const html = await fetchHtmlViaProxy(pageUrl, 9000);
-                const ext = extractStreamsFromHtml(html, pageUrl);
-                if (ext.m3u8 && ext.m3u8.length > 0) return { type: 'stream', url: ext.m3u8[0], ref: pageUrl };
-
-                const extraU = mvExtraVideoUrls(html, pageUrl);
-                if (extraU.length) return { type: 'stream', url: extraU[0], ref: pageUrl };
-
-                const fpDirect = await resolveFirePlayerStream(html, pageUrl);
-                if (fpDirect) return { type: 'stream', url: fpDirect, ref: pageUrl };
-
-                if (ext.yt && ext.yt.length > 0) return { type: 'stream', url: ext.yt[0] };
-                if (ext.dm && ext.dm.length > 0) {
-                    const dmEmb = buildDailymotionEmbedUrl(ext.dm[0]);
-                    const dmUrl = await resolveDailymotionM3u8(ext.dm[0]);
-                    if (dmUrl) return { type: 'stream', url: dmUrl, ref: 'https://www.dailymotion.com/', embedFallback: dmEmb };
-                    return { type: 'embed', url: dmEmb, embedFallback: dmEmb };
-                }
-
-                // HDFilmCehennemi, FullHDFilmizlesene, JetFilmizle vb. şifreli player & sekme (data-video) çıkarımı
-                const obf = extractObfuscatedUrlsFromHtml(html, pageUrl);
-                if (obf.streams.length > 0) return { type: 'stream', url: obf.streams[0], ref: pageUrl };
-
-                const candidateIframes = [...obf.iframes, ...(ext.iframes || [])];
-                const seenCand = new Set(candidateIframes);
-                const pushCand = (u) => {
-                    if (!u) return;
-                    try {
-                        const abs = new URL(u, pageUrl).toString();
-                        if (!seenCand.has(abs) && abs !== pageUrl) { seenCand.add(abs); candidateIframes.push(abs); }
-                    } catch (e) {}
-                };
-
-                // HDFilmCehennemi data-video="12345" AJAX player sekmelerini çöz
-                const dvMatches = [...html.matchAll(/data-video=["'](\d+)["']/gi)].map(m => m[1]);
-                if (dvMatches.length > 0) {
-                    const pageOrigin = new URL(pageUrl).origin;
-                    await Promise.all(dvMatches.slice(0, 3).map(async (vidId) => {
-                        for (const ep of [`${pageOrigin}/video/${vidId}/`, `${pageOrigin}/play/${vidId}/`, `${pageOrigin}/?p=${vidId}`]) {
-                            try {
-                                const vTxt = await fetchHtmlViaProxy(ep, 5500);
-                                if (!vTxt) continue;
-                                const unescV = vTxt.replace(/\\\//g, '/').replace(/\\"/g, '"');
-                                const vExtra = mvExtraVideoUrls(unescV, ep);
-                                if (vExtra.length) { obf.streams.push(...vExtra); }
-                                const vExt = extractStreamsFromHtml(unescV, ep);
-                                if (vExt.m3u8.length) obf.streams.push(...vExt.m3u8);
-                                vExt.iframes.forEach(pushCand);
-                                const vObf = extractObfuscatedUrlsFromHtml(unescV, ep);
-                                vObf.streams.forEach(s => obf.streams.push(s));
-                                vObf.iframes.forEach(pushCand);
-                            } catch (e) {}
-                        }
-                    }));
-                    if (obf.streams.length > 0) return { type: 'stream', url: obf.streams[0], ref: pageUrl, embedFallback: candidateIframes[0] || '' };
-                }
-
-                // Alt sayfa sekmeleri (?p=2, /2/ vb.)
-                if (!candidateIframes.length) {
-                    const subPageRe = /href=["']([^"']*?(?:\?p=\d+|part=\d+|alternatif|player)[^"']*)["']/gi;
-                    let sm;
-                    while ((sm = subPageRe.exec(html)) !== null && candidateIframes.length < 4) {
-                        pushCand(sm[1]);
-                    }
-                }
-
-                if (candidateIframes.length > 0) {
-                    for (const ifr of candidateIframes.slice(0, 6)) {
-                        try {
-                            const fpStream = await resolveFirePlayerStream(ifr, pageUrl);
-                            if (fpStream) return { type: 'stream', url: fpStream, ref: ifr, embedFallback: ifr };
-
-                            const ifrHtml = await fetchHtmlViaProxy(ifr, 6500);
-                            const ifrExt = extractStreamsFromHtml(ifrHtml, ifr);
-                            const safeIfr = isSafeEmbedUrl(ifr) ? ifr : (ifrExt.iframes.find(u => isSafeEmbedUrl(u)) || ifr);
-                            if (ifrExt.m3u8 && ifrExt.m3u8.length > 0) return { type: 'stream', url: ifrExt.m3u8[0], ref: ifr, embedFallback: safeIfr };
-                            const ifrExtra = mvExtraVideoUrls(ifrHtml, ifr);
-                            if (ifrExtra.length) return { type: 'stream', url: ifrExtra[0], ref: ifr, embedFallback: safeIfr };
-                            const fpStream2 = await resolveFirePlayerStream(ifrHtml, ifr);
-                            if (fpStream2) return { type: 'stream', url: fpStream2, ref: ifr, embedFallback: safeIfr };
-                            if (ifrExt.yt && ifrExt.yt.length > 0) return { type: 'stream', url: ifrExt.yt[0] };
-                            if (ifrExt.dm && ifrExt.dm.length > 0) {
-                                const dmEmb2 = buildDailymotionEmbedUrl(ifrExt.dm[0]);
-                                const dmUrl2 = await resolveDailymotionM3u8(ifrExt.dm[0]);
-                                if (dmUrl2) return { type: 'stream', url: dmUrl2, ref: 'https://www.dailymotion.com/', embedFallback: dmEmb2 };
-                                return { type: 'embed', url: dmEmb2, embedFallback: dmEmb2 };
-                            }
-                            const ifrObf = extractObfuscatedUrlsFromHtml(ifrHtml, ifr);
-                            if (ifrObf.streams.length > 0) return { type: 'stream', url: ifrObf.streams[0], ref: ifr, embedFallback: safeIfr };
-                            // Iframe içinde ikinci seviye player iframe varsa (örn: film sitesi -> rplayer -> closeload/vidmoly/ok.ru/voe)
-                            const nestedList = [...ifrObf.iframes, ...(ifrExt.iframes || [])];
-                            for (const nestedIfr of nestedList.slice(0, 4)) {
-                                try {
-                                    const fpNested = await resolveFirePlayerStream(nestedIfr, ifr);
-                                    if (fpNested) return { type: 'stream', url: fpNested, ref: nestedIfr, embedFallback: nestedIfr };
-                                    const nHtml = await fetchHtmlViaProxy(nestedIfr, 5500);
-                                    const nExtra = mvExtraVideoUrls(nHtml, nestedIfr);
-                                    const safeNested = isSafeEmbedUrl(nestedIfr) ? nestedIfr : safeIfr;
-                                    if (nExtra.length) return { type: 'stream', url: nExtra[0], ref: nestedIfr, embedFallback: safeNested };
-                                    const fpNested2 = await resolveFirePlayerStream(nHtml, nestedIfr);
-                                    if (fpNested2) return { type: 'stream', url: fpNested2, ref: nestedIfr, embedFallback: safeNested };
-                                } catch (e) {}
-                            }
-                            if (safeIfr && isSafeEmbedUrl(safeIfr)) return { type: 'embed', url: safeIfr, embedFallback: safeIfr };
-                        } catch (e) {}
-                    }
-                    const validEmbedIfr = candidateIframes.find(u => isSafeEmbedUrl(u)) || candidateIframes[0];
-                    if (validEmbedIfr) return { type: 'embed', url: validEmbedIfr, embedFallback: validEmbedIfr };
-                }
-            } catch (e) {}
-            if (r.embedUrl && isSafeEmbedUrl(r.embedUrl)) return { type: 'embed', url: r.embedUrl, embedFallback: r.embedUrl };
-            throw new Error('Bu web sayfasında doğrudan oynatılabilir video akışı bulunamadı');
-        }
-        throw new Error('Desteklenmeyen kaynak');
+            r.onerror = ev => { failed = true; ytxVoiceErr(ev.error); };
+            r.onend = () => { _ytxRec = null; if (failed) return; if (heard.trim()) window.onNativeVoiceResult(heard); else ytxVoiceErr('nospeech'); };
+            r.start();
+        } catch (e) { ytxVoiceErr('unsupported'); }
     }
-
-    function openWebEmbedPlayer(title, embedUrl) {
-        if (!isSafeEmbedUrl(embedUrl)) {
-            showOSD("Bu kaynak doğrudan oynatılamıyor", "Başka bir sonuç deneyin");
-            return;
+    /* ---- Çizim ---- */
+    function ytxChip(group, val, label, cur) { return `<button type="button" class="ytx-chip${cur === val ? ' on' : ''}" data-yx="${group}:${val}" onclick="ytxSet('${group}','${val}')">${label}</button>`; }
+    function ytxSet(g, v) {
+        if (g === 'type') YTX.type = v; else if (g === 'sort') YTX.sort = v; else if (g === 'dur') YTX.dur = v; else return;
+        ytxSavePrefs();
+        const inp = document.getElementById('filterInput');
+        if (YTX.q || (inp && inp.value.trim())) ytxSearch(false, false); else ytxRender();
+    }
+    function ytxRecentGo(i) { const q = YTX.recent[i]; if (!q) return; const inp = document.getElementById('filterInput'); if (inp) inp.value = q; ytxSearch(false, true); }
+    function ytxCard(it, i, scope) {
+        const ac = allChannels[curIdx], playing = ac && ac._yx && ac.url.indexOf(it.id) > 0;
+        const badge = it.live ? '<span class="ytx-badge live">● CANLI</span>' : (it.upcoming ? '<span class="ytx-badge">Yakında</span>' : (it.dur ? `<span class="ytx-badge">${ytsDur(it.dur)}</span>` : ''));
+        const meta = [it.live ? 'Canlı yayında' : ytxWhen(it.pub), it.views != null ? ytxNum(it.views) + ' izlenme' : ''].filter(Boolean).join(' · ');
+        return `<div class="ytx-card${playing ? ' active' : ''}" tabindex="0" data-yx="${scope}${i}" data-i="${i}" data-s="${scope}" data-vid="${esc(it.id)}" onclick="ytxPlay(${i},'${scope}')" oncontextmenu="event.preventDefault();ytxMenu(${i},'${scope}')">` +
+            `<div class="ytx-thumb"><img loading="lazy" src="${esc(it.thumb)}" alt="">${badge}</div>` +
+            `<div class="ytx-title">${esc(it.title)}</div><div class="ytx-sub">${esc(it.channel)}</div><div class="ytx-sub">${esc(meta)}</div>` +
+            `<div class="ytx-btns">${it.channelId ? `<button type="button" class="ytx-mini" tabindex="-1" onclick="event.stopPropagation();ytxOpenChannel('${it.channelId}')">📺 Kanal</button>` : ''}<button type="button" class="ytx-mini" tabindex="-1" onclick="event.stopPropagation();ytxCommentsFor(${i},'${scope}')">💬 Yorumlar</button><button type="button" class="ytx-mini" tabindex="-1" onclick="event.stopPropagation();ytxMenu(${i},'${scope}')">⋯</button></div></div>`;
+    }
+    function ytxChanCard(c, i) {
+        const meta = [c.subs != null ? ytxNum(c.subs) + ' abone' : '', c.vids != null ? ytxNum(c.vids) + ' video' : ''].filter(Boolean).join(' · ');
+        return `<div class="ytx-card ytx-chcard" tabindex="0" data-yx="h${i}" data-cid="${esc(c.id)}" onclick="ytxOpenChannel('${c.id}')">` +
+            `<img class="ytx-avatar" loading="lazy" src="${esc(c.thumb)}" alt=""><div class="ytx-title" style="text-align:center">${esc(c.title)}</div><div class="ytx-sub" style="text-align:center">${esc(meta)}</div><div class="ytx-desc">${esc(c.desc.slice(0, 120))}</div></div>`;
+    }
+    function ytxHtml() {
+        let h = '';
+        const SORTS = { date: 'Güncel önce', relevance: 'Alakalı', viewCount: 'En çok izlenen', durationDesc: 'En uzun', durationAsc: 'En kısa' };
+        if (YTX.view === 'channel') {
+            const c = YTX.channel || {};
+            const meta = [c.subs != null ? ytxNum(c.subs) + ' abone' : '', c.vids != null ? ytxNum(c.vids) + ' video' : ''].filter(Boolean).join(' · ');
+            h += `<div class="ytx-chhead"><button type="button" class="ytx-chip" data-yx="back" onclick="ytxBackFromChannel()">◀ Geri</button>${c.thumb ? `<img class="ytx-avatar sm" src="${esc(c.thumb)}" alt="">` : ''}<div style="min-width:0;flex:1"><div class="ytx-title" style="font-size:1rem">${esc(c.title)}</div><div class="ytx-sub">${esc(meta)}</div></div>${c.uploads ? '<button type="button" class="ytx-chip ytx-go" data-yx="save" onclick="ytxSaveChannel()">➕ Listeye kaydet</button>' : ''}</div>`;
+            h += `<div class="ytx-row">${ytxChip('tab', 'new', '🆕 Yeni yüklenenler', YTX.chTab)}${ytxChip('tab', 'pop', '🔥 En çok izlenenler', YTX.chTab)}</div>`;
+        } else {
+            h += `<div class="ytx-row">${ytxChip('type', 'video', '▶ Video', YTX.type)}${ytxChip('type', 'channel', '📺 Kanal', YTX.type)}${ytxChip('type', 'live', '🔴 Canlı', YTX.type)}<button type="button" class="ytx-chip ytx-mic" data-yx="mic" onclick="ytxVoice()">🎤 Sesli ara</button><button type="button" class="ytx-chip ytx-go" data-yx="go" onclick="ytxSearch(false,true)">🔍 Ara</button></div>`;
+            if (YTX.type !== 'channel') h += `<div class="ytx-row"><span class="ytx-lbl">Sırala</span>${Object.keys(SORTS).map(k => ytxChip('sort', k, SORTS[k], YTX.sort)).join('')}</div>`;
+            if (YTX.type === 'video') h += `<div class="ytx-row"><span class="ytx-lbl">Süre</span>${[['any', 'Hepsi'], ['short', '< 4 dk'], ['medium', '4-20 dk'], ['long', '> 20 dk']].map(a => ytxChip('dur', a[0], a[1], YTX.dur)).join('')}</div>`;
+            if (!YTX.q && !YTX.trending && YTX.recent.length) h += `<div class="ytx-row"><span class="ytx-lbl">Son</span>${YTX.recent.map((q, i) => `<button type="button" class="ytx-chip" data-yx="r${i}" onclick="ytxRecentGo(${i})">🕘 ${esc(q)}</button>`).join('')}</div>`;
+            const lbl = YTX.trending ? '🔥 Gündem — Türkiye\'de popüler' : (YTX.q ? `🔎 “${esc(YTX.q)}” · ${YTX.type === 'channel' ? 'Kanallar' : (YTX.type === 'live' ? 'Canlı yayınlar' : SORTS[YTX.sort])}` : '');
+            if (lbl) h += `<div class="ytx-sec">${lbl}</div>`;
         }
-        const ch = { id: 'ch_' + (globalIdCounter++), originalIndex: 0, name: title || 'Web Video', url: '#web_embed#' + embedUrl, logo: '', broken: false, isFavorite: false };
-        closeAllDrawers();
-        tempListActive = true; curIdx = -1; allChannels = [ch]; sortAndRenderList(true);
-        play(0, 0);
-        showOSD('Film açılıyor', title);
+        const items = YTX.view === 'channel' ? YTX.cItems : YTX.items, scope = YTX.view === 'channel' ? 'c' : 'r';
+        let msg = YTX.loading ? '⏳ Yükleniyor…' : (YTX.err || YTX.msg || '');
+        if (!YTX.loading && !YTX.err && !items.length && (YTX.q || YTX.view === 'channel')) msg = 'Sonuç bulunamadı.';
+        if (!YTX.loading && !YTX.err && !items.length && !YTX.q && YTX.view === 'results' && !YTX.trending) msg = msg || 'Aramak için üstteki kutuya yazın, OK ile klavyeyi açın veya 🎤 ile konuşun.';
+        h += `<div id="ytxMsg" class="ytx-msg${YTX.err ? ' err' : ''}">${esc(msg)}</div>`;
+        if (YTX.err && /API anahtarı/.test(YTX.err)) h += '<div class="ytx-row" style="justify-content:center"><button type="button" class="ytx-chip" data-yx="setk" onclick="requestSettingsOpen()">⚙ Ayarları aç</button></div>';
+        if (items.length) {
+            h += '<div class="ytx-grid">' + items.map((it, i) => it.k === 'c' ? ytxChanCard(it, i) : ytxCard(it, i, scope)).join('') + '</div>';
+            const tok = YTX.view === 'channel' ? YTX.cToken : YTX.token;
+            if (tok && !YTX.loading) h += '<div class="ytx-row" style="justify-content:center;margin-top:14px"><button type="button" class="ytx-chip ytx-more" data-yx="more" onclick="ytxMore()">⬇ Daha fazla yükle</button></div>';
+        }
+        return h;
     }
-
-
-    // Şu an oynayan video zaten bu karta aitse ve düzgün oynuyorsa yeniden başlatma, yalnızca ekrana dön
-    function isMoviePlayingNow(kind, i, rawOrTitle) {
-        const ch = (curIdx >= 0 && allChannels[curIdx]) ? allChannels[curIdx] : null;
-        if (!ch || ch._mvKind !== kind || ch._mvIdx !== i) return false;
-        if (kind === 'res' && ch._mvRaw !== rawOrTitle) return false;
-        if (kind === 'sav' && ch.name !== rawOrTitle) return false;
-        const vid = document.getElementById('localPlayer'), ytc = document.getElementById('ytContainer'), emb = document.getElementById('webEmbedContainer');
-        const st = (document.getElementById('pStatus') || {}).innerText || '';
-        const loaded = (emb && emb.style.display === 'block' && emb.querySelector('iframe')) || (ytc && ytc.style.display === 'block') || (vid && (vid.currentSrc || vid.src) && vid.style.display !== 'none');
-        return !!loaded && !/hata|bağlan|yükleniyor|karantina|deneniyor|hazırlan|çözülüyor|aranıyor|atlanıyor|alınamadı|yenileniyor/i.test(st);
+    function ytxRender() {
+        const el = document.getElementById('ytxPanel'); if (!el) return;
+        const ae = document.activeElement, inside = ae && el.contains(ae), fk = inside ? ae.dataset.yx : null, st = el.scrollTop;
+        el.innerHTML = ytxHtml(); el.scrollTop = st;
+        let tgt = null;
+        if (fk) tgt = el.querySelector(`[data-yx="${fk}"]`);
+        if (!YTX.loading && YTX.ff) { YTX.ff = false; tgt = el.querySelector('.ytx-card') || el.querySelector('[data-yx="go"]') || el.querySelector('[data-yx="back"]'); if (tgt) el.scrollTop = 0; }
+        if (!tgt && inside) tgt = el.querySelector('.ytx-card') || el.querySelector('[data-yx]');
+        if (tgt && ytxMode) { try { tgt.focus({ preventScroll: true }); } catch (e) { tgt.focus(); } if (YTX.ff === false && !fk) { try { tgt.scrollIntoView({ block: 'nearest' }); } catch (e) {} } }
     }
-    async function movieWatch(i) {
-        const r = movieResults[i]; if (!r) return;
-        if (isMoviePlayingNow('res', i, r)) { closeAllDrawers(); return; }
-        const st = document.getElementById('movieStatus');
-        if (st) { st.style.color = '#2ecc71'; st.innerText = 'Açılıyor: ' + r.title + ' (▲ ▼ ile diğer sonuçlara geçebilirsiniz)'; }
-        allChannels = movieResults.map((item, idx) => {
-            const cached = isTokenBoundRaw(item) ? null : item._cachedResolved;
-            const initUrl = cached ? (cached.type === 'embed' ? ('#web_embed#' + cached.url) : cached.url) : ('mv_lazy:' + idx);
-            return {
-                id: 'ch_mv_' + idx + '_' + (globalIdCounter++),
-                originalIndex: idx,
-                name: item.title,
-                url: initUrl,
-                logo: item.thumb || '',
-                broken: false,
-                isFavorite: favUrls.includes(initUrl),
-                _mvRaw: item,
-                _mvResolved: cached || null,
-                _mvKind: 'res',
-                _mvIdx: idx
-            };
+    /* ---- Menü ---- */
+    function ytxMenu(i, scope) {
+        const it = ytxList(scope)[i]; if (!it || it.k !== 'v') return;
+        YTX.menu = { i, scope };
+        document.getElementById('ytxMenuTitle').textContent = it.title;
+        document.getElementById('ytxMenuSub').textContent = it.channel;
+        const b = (lbl, fn) => `<button type="button" class="ytx-mbtn" data-ym="${fn}" onclick="ytxMenuDo('${fn}')">${lbl}</button>`;
+        document.getElementById('ytxMenuBtns').innerHTML = b('▶ Oynat', 'play') + b('💬 Yorumları oku', 'com') + (it.channelId ? b('📺 Kanalı aç', 'chan') : '') + b('➕ Aktif listeye ekle', 'add') + b('✕ Kapat', 'x');
+        modalOpenedAt = Date.now();
+        document.getElementById('ytxMenuModal').classList.add('show');
+        setTimeout(() => { const f = document.querySelector('#ytxMenuBtns [data-ym]'); if (f) f.focus(); }, 30);
+    }
+    function ytxCloseMenu() { document.getElementById('ytxMenuModal').classList.remove('show'); YTX.menu = null; const a = document.querySelector('#ytxPanel .ytx-card.active') || document.querySelector('#ytxPanel [data-yx]'); if (a && ytxMode) try { a.focus({ preventScroll: true }); } catch (e) {} }
+    function ytxMenuDo(a) {
+        const m = YTX.menu; if (!m) return; const it = ytxList(m.scope)[m.i];
+        document.getElementById('ytxMenuModal').classList.remove('show'); YTX.menu = null;
+        if (!it || a === 'x') return;
+        if (a === 'play') ytxPlay(m.i, m.scope);
+        else if (a === 'com') ytxComments(it.id, it.title);
+        else if (a === 'chan') ytxOpenChannel(it.channelId);
+        else if (a === 'add') ytxAddToList(it);
+    }
+    function ytxCardActivate(el) {
+        if (!el) return;
+        if (el.dataset.cid) ytxOpenChannel(el.dataset.cid); else ytxPlay(+el.dataset.i, el.dataset.s);
+    }
+    /* ---- Yorumlar ---- */
+    function ytxCom(c) {
+        const s = (c.snippet && c.snippet.topLevelComment ? c.snippet.topLevelComment.snippet : c.snippet) || {};
+        return { id: c.id, author: s.authorDisplayName || '', text: s.textDisplay || s.textOriginal || '', likes: s.likeCount || 0, when: s.publishedAt || '', total: (c.snippet && c.snippet.totalReplyCount) || 0, replies: ((c.replies && c.replies.comments) || []).map(ytxCom), open: false, full: false };
+    }
+    function ytxCommentsFor(i, scope) { const it = ytxList(scope)[i]; if (it) ytxComments(it.id, it.title); }
+    function ytxCommentsFromBtn(b) { ytxComments(b.dataset.vid, b.dataset.title); }
+    function ytxComments(vid, title) {
+        if (!YTX_ID.test(vid || '')) return;
+        const im = document.getElementById('infoModal'); if (im && im.classList.contains('show')) closeInfoModal();
+        YC.vid = vid; YC.title = title || ''; YC.items = []; YC.token = ''; YC.err = ''; YC.loading = false; YC.seq++;
+        modalOpenedAt = Date.now();
+        document.getElementById('ytxCSub').textContent = YC.title;
+        document.getElementById('ytxCommentsModal').classList.add('show');
+        ytxCLoad(false);
+    }
+    function ytxCloseComments() { YC.seq++; YC.loading = false; document.getElementById('ytxCommentsModal').classList.remove('show'); const a = document.querySelector('#ytxPanel .ytx-card.active'); if (a && ytxMode && document.getElementById('rightSidebar').classList.contains('open')) try { a.focus({ preventScroll: true }); } catch (e) {} }
+    function ytxCOrder(o) { if (YC.order === o && YC.items.length) return; YC.order = o; YC.items = []; YC.token = ''; YC.err = ''; YC.loading = false; YC.seq++; ytxCLoad(false); }
+    async function ytxCLoad(more) {
+        if (YC.loading) return;
+        const my = ++YC.seq; YC.loading = true; YC.err = ''; ytxCRender();
+        try {
+            const p = { part: 'snippet,replies', videoId: YC.vid, order: YC.order, maxResults: 30, textFormat: 'plainText' };
+            if (more && YC.token) p.pageToken = YC.token;
+            const d = await ytxApi('commentThreads', p); if (my !== YC.seq) return;
+            const add = (d.items || []).map(ytxCom);
+            YC.items = more ? YC.items.concat(add) : add; YC.token = d.nextPageToken || '';
+        } catch (e) { if (my !== YC.seq) return; YC.err = ytxErrText(e); }
+        YC.loading = false; ytxCRender();
+    }
+    async function ytxToggleReplies(i) {
+        const c = YC.items[i]; if (!c || !c.total) return;
+        c.open = !c.open; ytxCRender();
+        if (c.open && !c.full && c.replies.length < c.total) {
+            c.full = true;
+            try { const d = await ytxApi('comments', { part: 'snippet', parentId: c.id, maxResults: 50, textFormat: 'plainText' }); c.replies = (d.items || []).map(ytxCom); } catch (e) { c.replyErr = ytxErrText(e); }
+            ytxCRender();
+        }
+    }
+    function ytxComBlock(c, cls) {
+        return `<div class="ytx-ch"><b>${esc(c.author)}</b> · ${esc(ytxWhen(c.when))}${c.likes ? ' · 👍 ' + ytxNum(c.likes) : ''}</div><div class="ytx-ct">${esc(c.text)}</div>`;
+    }
+    function ytxCRender() {
+        const box = document.getElementById('ytxCBody'), top = document.getElementById('ytxCTop'); if (!box) return;
+        top.innerHTML = `<button type="button" class="ytx-chip${YC.order === 'relevance' ? ' on' : ''}" data-ym="o1" onclick="ytxCOrder('relevance')">⭐ En alakalı</button><button type="button" class="ytx-chip${YC.order === 'time' ? ' on' : ''}" data-ym="o2" onclick="ytxCOrder('time')">🕒 En yeni</button><button type="button" class="ytx-chip" data-ym="x" onclick="ytxCloseComments()">✕ Kapat</button>`;
+        const modal = document.getElementById('ytxCommentsModal'), ae = document.activeElement;
+        const fk = ae && box.contains(ae) ? ae.dataset.ym : null, st = box.scrollTop;
+        let h = '';
+        YC.items.forEach((c, i) => {
+            h += `<div class="ytx-com" tabindex="0" data-ym="m${i}" onclick="ytxToggleReplies(${i})">${ytxComBlock(c)}`;
+            if (c.total) h += `<div class="ytx-rep-hint">↳ ${c.total} yanıt ${c.open ? '▲' : '▼ (OK ile aç)'}</div>`;
+            if (c.open) h += '<div class="ytx-reps">' + (c.replies.length ? c.replies.map(r => `<div class="ytx-rep">${ytxComBlock(r)}</div>`).join('') : '<div class="ytx-sub">Yükleniyor…</div>') + (c.replyErr ? `<div class="ytx-sub">${esc(c.replyErr)}</div>` : '') + '</div>';
+            h += '</div>';
         });
-        closeAllDrawers();
-        curIdx = -1;
-        sortAndRenderList(true);
-        play(i, 0);
+        if (YC.loading) h += '<div class="ytx-msg">⏳ Yükleniyor…</div>';
+        else if (YC.err) h += `<div class="ytx-msg err">${esc(YC.err)}</div>`;
+        else if (!YC.items.length) h += '<div class="ytx-msg">Yorum yok.</div>';
+        if (YC.token && !YC.loading) h += '<div class="ytx-row" style="justify-content:center"><button type="button" class="ytx-chip" data-ym="more" onclick="ytxCLoad(true)">⬇ Daha fazla yorum</button></div>';
+        box.innerHTML = h; box.scrollTop = st;
+        if (!modal.classList.contains('show')) return;
+        let tgt = fk ? box.querySelector(`[data-ym="${fk}"]`) : null;
+        if (!tgt && !(ae && modal.contains(ae) && ae !== document.body)) tgt = box.querySelector('[data-ym]') || top.querySelector('[data-ym]');
+        if (tgt) { try { tgt.focus({ preventScroll: true }); } catch (e) { tgt.focus(); } }
+    }
+    /* ---- Klavye / kumanda ---- */
+    function ytxTargets() {
+        const hdr = ['filterInput', 'clearFilterBtn', 'rightCountrySelect', 'rightSettingsBtn'].map(id => document.getElementById(id)).filter(el => el && el.getClientRects().length);
+        return hdr.concat(Array.from(document.querySelectorAll('#ytxPanel [data-yx]')).filter(el => el.getClientRects().length));
+    }
+    function ytxMove(k, ae) {
+        const list = ytxTargets(); if (!list.length) return;
+        if (!ae || list.indexOf(ae) < 0) { (document.querySelector('#ytxPanel .ytx-card.active') || list[0]).focus(); return; }
+        const r = ae.getBoundingClientRect(), cx = r.left + r.width / 2, cy = r.top + r.height / 2; let best = null, bs = 1e12;
+        list.forEach(el => {
+            if (el === ae) return;
+            const q = el.getBoundingClientRect(), dx = q.left + q.width / 2 - cx, dy = q.top + q.height / 2 - cy; let p, s;
+            if (k === 'ArrowRight') { if (dx <= 4) return; p = dx; s = Math.abs(dy); }
+            else if (k === 'ArrowLeft') { if (dx >= -4) return; p = -dx; s = Math.abs(dy); }
+            else if (k === 'ArrowDown') { if (dy <= 4) return; p = dy; s = Math.abs(dx); }
+            else { if (dy >= -4) return; p = -dy; s = Math.abs(dx); }
+            const sc = p + s * ((k === 'ArrowLeft' || k === 'ArrowRight') ? 4 : 2);
+            if (sc < bs) { bs = sc; best = el; }
+        });
+        if (best) { try { best.focus({ preventScroll: true }); } catch (e) { best.focus(); } if (best.closest('#ytxPanel')) { try { best.scrollIntoView({ block: 'nearest' }); } catch (e) {} } }
+        else if (k === 'ArrowDown') { const mb = document.querySelector('#ytxPanel [data-yx="more"]'); if (mb) mb.focus(); }
+    }
+    function ytxHandleKey(e, k, kc, ae) {
+        const isOk = k === 'Enter' || k === ' ' || kc === 23 || kc === 13 || kc === 66;
+        const isMenu = k === 'ContextMenu' || k === 'Menu' || kc === 82;
+        const isDir = ['ArrowUp', 'ArrowDown', 'ArrowLeft', 'ArrowRight'].includes(k);
+        if (!isOk && !isMenu && !isDir) return false;
+        const isCard = !!(ae && ae.classList && ae.classList.contains('ytx-card'));
+        if (isMenu) { if (!isCard || ae.dataset.cid) return false; e.preventDefault(); e.stopImmediatePropagation(); if (!e.repeat) ytxMenu(+ae.dataset.i, ae.dataset.s); return true; }
+        e.preventDefault(); e.stopImmediatePropagation();
+        if (isOk) {
+            if (e.repeat) return true;
+            if (isCard) { if (YTXH) clearTimeout(YTXH.t); const el = ae; YTXH = { el, fired: false, t: setTimeout(() => { if (YTXH) { YTXH.fired = true; if (!el.dataset.cid) ytxMenu(+el.dataset.i, el.dataset.s); } }, 650) }; return true; }
+            if (ae && ae.tagName === 'SELECT') tvOpenPicker(ae);
+            else if (ae && ae.tagName === 'INPUT') unlockInputForTyping(ae);
+            else if (ae && ae.click) ae.click();
+            return true;
+        }
+        ytxMove(k, ae); return true;
+    }
+    window.addEventListener('keyup', function (e) {
+        if (!YTXH) return;
+        const kc = e.keyCode || 0, k = e.key;
+        if (!(k === 'Enter' || k === ' ' || kc === 23 || kc === 13 || kc === 66)) return;
+        const h = YTXH; YTXH = null; clearTimeout(h.t);
+        e.preventDefault(); e.stopImmediatePropagation();
+        if (!h.fired) ytxCardActivate(h.el);
+    }, true);
+    function ytxModalKey(e, k, kc, ae) {
+        const mm = document.getElementById('ytxMenuModal'), cm = document.getElementById('ytxCommentsModal');
+        const m = (mm && mm.classList.contains('show')) ? mm : ((cm && cm.classList.contains('show')) ? cm : null);
+        if (!m) return false;
+        e.preventDefault(); e.stopImmediatePropagation();
+        if (['Escape', 'BrowserBack', 'GoBack'].includes(k) || kc === 4 || kc === 27) { if (!e.repeat) { if (m === mm) ytxCloseMenu(); else ytxCloseComments(); } return true; }
+        const items = Array.from(m.querySelectorAll('[data-ym]')).filter(el => el.getClientRects().length), i = items.indexOf(ae);
+        if (k === 'Enter' || k === ' ' || kc === 23 || kc === 13 || kc === 66) { if (!e.repeat && Date.now() - modalOpenedAt > 350 && i >= 0) items[i].click(); return true; }
+        const fwd = k === 'ArrowDown' || k === 'ArrowRight';
+        if (!['ArrowUp', 'ArrowDown', 'ArrowLeft', 'ArrowRight'].includes(k)) return true;
+        const fo = el => { try { el.focus({ preventScroll: true }); } catch (x) { el.focus(); } try { el.scrollIntoView({ block: 'nearest' }); } catch (x) {} };
+        if (m === mm) { if (items.length) fo(items[Math.max(0, Math.min(items.length - 1, (i < 0 ? 0 : i) + (fwd ? 1 : -1)))]); return true; }
+        const topB = items.filter(el => el.closest('#ytxCTop')), body = items.filter(el => !el.closest('#ytxCTop'));
+        if (i < 0) { fo(body[0] || topB[0]); return true; }
+        if (topB.includes(ae)) {
+            const ti = topB.indexOf(ae);
+            if (k === 'ArrowRight') fo(topB[Math.min(topB.length - 1, ti + 1)]); else if (k === 'ArrowLeft') fo(topB[Math.max(0, ti - 1)]); else if (k === 'ArrowDown' && body[0]) fo(body[0]);
+            return true;
+        }
+        const bi = body.indexOf(ae);
+        if (k === 'ArrowDown') { if (bi < body.length - 1) fo(body[bi + 1]); if (bi >= body.length - 3 && YC.token && !YC.loading) ytxCLoad(true); }
+        else if (k === 'ArrowUp') { if (bi > 0) fo(body[bi - 1]); else fo(topB[0]); }
+        else { const b = document.getElementById('ytxCBody'); if (b) b.scrollTop += (fwd ? 120 : -120); }
+        return true;
+    }
+    /* ---- Mod giriş / çıkış ---- */
+    function enterYtxMode() {
+        ytxMode = true;
+        document.getElementById('rightSidebar').classList.add('ytx-mode');
+        const inp = document.getElementById('filterInput');
+        if (inp) { inp.value = YTX.q || ''; inp.placeholder = "YouTube'da ara… (yazın veya 🎤 ile konuşun)"; inp.setAttribute('readonly', 'readonly'); }
+        ytxRender();
+        if (!YTX.items.length && !YTX.loading && YTX.view === 'results' && !YTX.err) ytxTrending(false);
+        invalidateLeftNav();
+        setTimeout(() => { if (inp) try { inp.focus(); } catch (e) {} }, 60);
+    }
+    function exitYtxMode() {
+        ytxMode = false;
+        document.getElementById('rightSidebar').classList.remove('ytx-mode');
+        const inp = document.getElementById('filterInput');
+        if (inp) { inp.value = ''; inp.placeholder = 'Kanal ara...'; }
+        try { performSearch(); } catch (e) {}
     }
 
 
@@ -8744,34 +7603,16 @@ function playAudioDirect(video, url, token) {
             p = p.parentElement;
         }
     }
-    /* ===== FİLM / VİDEO ARA (kanal listesi açılır menüsü) ===== */
-    var movieMode = false;
-    function enterMovieMode() {
-        movieMode = true;
-        document.getElementById('rightSidebar').classList.add('movie-mode');
-        const inp = document.getElementById('filterInput');
-        if (inp) { inp.value = ''; inp.placeholder = 'Film / video ara... (Örn: Matrix ; hdfilmcehennemi, fullhdfilm)'; inp.setAttribute('readonly', 'readonly'); }
-        renderMovieSourcePrefs(); renderMovieSaved(); renderMovies();
-        invalidateLeftNav();
-        setTimeout(() => { if (inp) try { inp.focus(); } catch (e) {} }, 60);
-    }
-    function exitMovieMode() {
-        movieMode = false;
-        document.getElementById('rightSidebar').classList.remove('movie-mode');
-        const inp = document.getElementById('filterInput');
-        if (inp) { inp.value = ''; inp.placeholder = 'Kanal ara...'; }
-        try { performSearch(); } catch (e) {}
-    }
     function rightListChange(v) {
-        if (v === '__movie__') { enterMovieMode(); return; }
-        if (movieMode) exitMovieMode();
+        if (v === '__ytx__') { enterYtxMode(); return; }
+        if (ytxMode) exitYtxMode();
         syncAndChangeCountry(v);
     }
     (function () {
         const orig = updatePresetDropdown;
         updatePresetDropdown = function () {
             orig.apply(this, arguments);
-            if (movieMode) { const sel = document.getElementById('rightCountrySelect'); if (sel) sel.value = '__movie__'; }
+            if (ytxMode) { const sel = document.getElementById('rightCountrySelect'); if (sel) sel.value = '__ytx__'; }
         };
     })();
     // Telefon/Android Geri düğmesi: açık pencereleri sırayla kapatır. 1 = işlendi.
@@ -8783,6 +7624,8 @@ function playAudioDirect(video, url, token) {
         if (m('bulkNumModal')) { closeBulkNumModal(); return 1; }
         if (m('channelActionModal')) { closeChannelActionModal(); return 1; }
         if (m('subSetModal')) { closeSubSettings(); return 1; }
+        if (m('ytxMenuModal')) { ytxCloseMenu(); return 1; }
+        if (m('ytxCommentsModal')) { ytxCloseComments(); return 1; }
         if (m('infoModal')) { closeInfoModal(); return 1; }
         if (m('smartPreviewModal')) { closeSmartPreview(); return 1; }
         if (drawerBack()) return 1;
@@ -8792,6 +7635,7 @@ function playAudioDirect(video, url, token) {
             if (rightOpen && movingChannelId) { finishChannelMove(true); return 1; }
             if (rightOpen && isBulkOrderMode) { finishBulkOrderMode(true); return 1; }
             if (rightOpen && isMultiSel) { toggleMultiSel(false); return 1; }
+            if (rightOpen && ytxMode && YTX.view === 'channel') { ytxBackFromChannel(); return 1; }
             closeAllDrawers();
             return 1;
         }
@@ -8988,10 +7832,7 @@ function playAudioDirect(video, url, token) {
             if (k === 'Enter' || kc === 13 || kc === 23 || kc === 66) {
                 e.preventDefault();
                 ae.setAttribute('readonly', 'readonly'); ae.classList.remove('kb-unlocked');
-                if (ae.id === 'filterInput' && movieMode) {
-                    movieSearch();
-                    const fr = document.querySelector('#movieSearchBtn'); if (fr) fr.focus();
-                }
+                if (ae.id === 'filterInput' && ytxMode) { ytxSearch(false, true); }
                 else if (ae.id === 'filterInput') {
                     performSearch();
                     const items = getVisibleGridItems();
@@ -9021,6 +7862,7 @@ function playAudioDirect(video, url, token) {
         }
 
 
+        if (ytxModalKey(e, k, kc, ae)) return;
         const confirmModal = document.getElementById('tvConfirmModal');
         if (confirmModal && confirmModal.classList.contains('show')) {
             e.preventDefault(); e.stopImmediatePropagation();
@@ -9138,54 +7980,10 @@ function playAudioDirect(video, url, token) {
                 clearChannelHoldTimers();
                 if (isBulkOrderMode) { finishBulkOrderMode(true); return; }
                 if (isMultiSel) { toggleMultiSel(false); return; }
+                if (ytxMode && YTX.view === 'channel') { ytxBackFromChannel(); return; }
                 closeAllDrawers(); return;
             }
-            if (movieMode && ['ArrowUp', 'ArrowDown', 'ArrowLeft', 'ArrowRight', 'Enter', ' '].includes(k) && !isTypingMode) {
-                const hdrM = ['filterInput', 'clearFilterBtn', 'rightCountrySelect', 'rightSettingsBtn'].map(id => document.getElementById(id)).filter(Boolean);
-                const srcBtnsM = Array.from(document.querySelectorAll('#movieSourcePrefs .mv-src-chip'));
-                const cardsM = Array.from(document.querySelectorAll('#movieSaved .movie-card, #movieResults .movie-card'));
-                const sbM = document.getElementById('movieSearchBtn');
-                const focusM = (el) => { if (el) { try { el.focus({ preventScroll: true }); } catch (err) { el.focus(); } try { el.scrollIntoView({ block: 'nearest' }); } catch (err) {} } };
-                const colsM = Math.max(1, parseInt(getComputedStyle(document.getElementById('moviePanel')).getPropertyValue('--movie-cols'), 10) || 3);
-                e.preventDefault(); e.stopImmediatePropagation();
-                if (k === 'Enter' || k === ' ') {
-                    if (e.repeat) return;
-                    if (ae && ae.classList && ae.classList.contains('movie-card')) { mvHoldStart(ae); return; }
-                    if (ae && ae.tagName === 'SELECT') tvOpenPicker(ae);
-                    else if (ae && ae.tagName === 'INPUT') unlockInputForTyping(ae);
-                    else if (ae && ae.click) ae.click();
-                    return;
-                }
-                const hi = hdrM.indexOf(ae);
-                const si = srcBtnsM.indexOf(ae);
-                const ri = cardsM.indexOf(ae);
-                if (hi >= 0) {
-                    if (k === 'ArrowLeft') focusM(hdrM[Math.max(0, hi - 1)]);
-                    else if (k === 'ArrowRight') focusM(hdrM[Math.min(hdrM.length - 1, hi + 1)]);
-                    else if (k === 'ArrowDown') focusM(srcBtnsM[0] || sbM);
-                } else if (si >= 0) {
-                    if (k === 'ArrowLeft') focusM(srcBtnsM[Math.max(0, si - 1)]);
-                    else if (k === 'ArrowRight') focusM(srcBtnsM[Math.min(srcBtnsM.length - 1, si + 1)]);
-                    else if (k === 'ArrowUp') focusM(hdrM[0]);
-                    else if (k === 'ArrowDown') focusM(sbM);
-                } else if (ae === sbM) {
-                    if (k === 'ArrowUp') focusM(srcBtnsM[0] || hdrM[0]);
-                    else if (k === 'ArrowDown' && cardsM.length) focusM(cardsM[0]);
-                } else if (ri >= 0) {
-                    const grid = ae.closest('.movie-grid');
-                    const loc = Array.from(grid.querySelectorAll('.movie-card'));
-                    const li = loc.indexOf(ae), col = li % colsM;
-                    if (k === 'ArrowLeft') { if (col === 0) focusM(document.getElementById('filterInput')); else focusM(cardsM[ri - 1]); }
-                    else if (k === 'ArrowRight') { if (col === colsM - 1 || li === loc.length - 1) focusM(document.getElementById('rightCountrySelect')); else focusM(cardsM[ri + 1]); }
-                    else if (k === 'ArrowUp') { if (li - colsM >= 0) focusM(loc[li - colsM]); else if (ri - 1 >= 0 && grid.id === 'movieResults' && document.querySelectorAll('#movieSaved .movie-card').length) { const sv = Array.from(document.querySelectorAll('#movieSaved .movie-card')); focusM(sv[Math.min(sv.length - 1, col + Math.floor((sv.length - 1) / colsM) * colsM)] || sv[sv.length - 1]); } else focusM(sbM); }
-                    else if (k === 'ArrowDown') {
-                        if (li + colsM < loc.length) focusM(loc[li + colsM]);
-                        else if (grid.id === 'movieSaved') { const rs = document.querySelectorAll('#movieResults .movie-card'); if (rs.length) focusM(rs[Math.min(col, rs.length - 1)]); }
-                        else if (li + colsM >= loc.length && Math.floor(li / colsM) < Math.floor((loc.length - 1) / colsM)) focusM(loc[loc.length - 1]);
-                    }
-                } else { focusM(hdrM[0]); }
-                return;
-            }
+            if (ytxMode && !isTypingMode && ytxHandleKey(e, k, kc, ae)) return;
             if (['ArrowUp', 'ArrowDown', 'ArrowLeft', 'ArrowRight'].includes(k)) {
                 clearChannelHoldTimers();
                 if (e.repeat) {
@@ -9654,7 +8452,6 @@ function playAudioDirect(video, url, token) {
             try { tvRenderTargets(); tvRemoteInfoRefresh(); } catch (e) {}
             try { initSettingsTabs(); } catch (e) {}
             try { firstRunDefaults(); } catch (e) {}
-            try { renderMovieSaved(); } catch (e) {}
             try { tvLinkPaint(); } catch (e) {}
             try { document.getElementById('cloudBaseInput').value = localStorage.getItem('tv_cloud_base') || ''; } catch (e) {}
             startupSyncCheck();
@@ -9752,5 +8549,20 @@ function playAudioDirect(video, url, token) {
         });
     });
 </script>
+<div id="ytxMenuModal" class="tv-modal-backdrop" onclick="if(Date.now()-modalOpenedAt>400) ytxCloseMenu()">
+    <div class="tv-modal-card" onclick="event.stopPropagation()">
+        <p class="tv-modal-title" id="ytxMenuTitle">Video</p>
+        <p class="tv-modal-sub" id="ytxMenuSub"></p>
+        <div id="ytxMenuBtns" class="ytx-menu"></div>
+    </div>
+</div>
+<div id="ytxCommentsModal" class="tv-modal-backdrop" onclick="if(Date.now()-modalOpenedAt>400) ytxCloseComments()">
+    <div class="tv-modal-card ytx-ccard" onclick="event.stopPropagation()">
+        <p class="tv-modal-title">💬 Yorumlar</p>
+        <p class="tv-modal-sub" id="ytxCSub"></p>
+        <div class="ytx-row" id="ytxCTop" style="margin-top:6px;"></div>
+        <div id="ytxCBody" class="ytx-cbody"></div>
+    </div>
+</div>
 </body>
 </html>
