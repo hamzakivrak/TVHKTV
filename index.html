@@ -247,6 +247,7 @@
         .seek-bubble { display:none; position:absolute; bottom:22px; left:50%; transform:translateX(-50%); background:var(--primary); color:#fff; font-size:.8rem; font-weight:700; padding:3px 9px; border-radius:10px; white-space:nowrap; font-variant-numeric:tabular-nums; box-shadow:0 3px 10px rgba(0,0,0,.6); }
         .seek-bar-wrap.seeking .seek-bubble { display:block; } .seek-bar-wrap.seeking .seek-thumb { width:18px; height:18px; right:-9px; }
         .seek-bar-wrap { overflow:visible; }
+        #ccBtn.loading { animation:ccpulse 1s infinite; } @keyframes ccpulse { 50% { opacity:.4; } }
         .seek-thumb { width:14px; height:14px; border-radius:50%; background:var(--fav); border:2px solid #fff; position:absolute; right:-7px; top:50%; transform:translateY(-50%); box-shadow:0 2px 6px rgba(0,0,0,0.6); }
         .search-box-wrap { display:flex; align-items:center; gap:6px; flex:1.15; min-width:190px; }
         .btn-sweep { min-height:42px; width:44px; padding:0; flex-shrink:0; background:var(--card2); color:#f1c40f; border:2px solid var(--border); border-radius:8px; cursor:pointer; display:flex; align-items:center; justify-content:center; }
@@ -3007,28 +3008,56 @@ async function resetQuarantine() {
             refreshNowPlaying();
         }
     }
+    /* Altyazı: düğme her zaman FİİLİ duruma göre */
+    function subReal() {
+        try {
+            if (SUBE.on && SUBE.cues.length && SUBE.vid) return true;
+            const ytc = document.getElementById('ytContainer');
+            if (ytc && ytc.style.display === 'block' && typeof ytPlayer !== 'undefined' && ytPlayer) {
+                if (typeof ytPlayer.getOptions === 'function') { const o = ytPlayer.getOptions(); if (Array.isArray(o)) return o.indexOf('captions') >= 0 && !!subtitlesActive; }
+                return !!subtitlesActive;
+            }
+            const vd = document.getElementById('localPlayer');
+            if (vd && vd.textTracks) for (let i = 0; i < vd.textTracks.length; i++) if (vd.textTracks[i].mode === 'showing') return true;
+        } catch (e) {}
+        return false;
+    }
+    function subSync() {
+        const on = subReal(), cc = document.getElementById('ccBtn');
+        if (cc && cc.classList.contains('active') !== on) cc.classList.toggle('active', on);
+        const pending = !!(SUBE.vid && !SUBE.cues.length);
+        if (cc) cc.classList.toggle('loading', pending);
+    }
+    function subSetOff() {
+        subtitlesActive = false;
+        if (SUBE.vid && !SUBE.cues.length) subeStop(); else { SUBE.on = false; subeOverlay(''); }
+        const ytc = document.getElementById('ytContainer');
+        if (ytc && ytc.style.display === 'block') { try { ytPlayer.unloadModule('captions'); } catch (e) {} try { pushSubToYt(); } catch (e) {} }
+        const vd = document.getElementById('localPlayer');
+        if (vd && vd.textTracks) for (let i = 0; i < vd.textTracks.length; i++) vd.textTracks[i].mode = 'hidden';
+    }
     function toggleSubtitles() {
-        if (SUBE.vid && SUBE.cues.length && SUBE.vid === subeCurVid()) {
-            SUBE.on = !SUBE.on; subtitlesActive = SUBE.on; subUserToggled = true; if (!SUBE.on) subeOverlay('');
-            const b1 = document.getElementById('ccBtn'); if (b1) b1.classList.toggle('active', SUBE.on); showOSD('Altyazı ' + (SUBE.on ? 'Açık' : 'Kapalı'), SUBE.on ? 'YouTube altyazısı' : ''); return;
-        }
-        subtitlesActive = !subtitlesActive;
         subUserToggled = true;
+        const wasOn = subReal() || !!(SUBE.vid && !SUBE.cues.length);
+        if (wasOn) { subSetOff(); subSync(); showOSD('Altyazı Kapalı', ''); return; }
+        subtitlesActive = true;
+        if (SUBE.vid && SUBE.cues.length && SUBE.vid === subeCurVid()) {
+            SUBE.on = true; subSync(); showOSD('Altyazı Açık', 'YouTube altyazısı'); return;
+        }
         const ytc0 = document.getElementById('ytContainer');
         if (ytc0 && ytc0.style.display === 'block') {
-            try { if (subtitlesActive) ytPlayer.loadModule('captions'); else ytPlayer.unloadModule('captions'); } catch (e) {}
-            if (subtitlesActive && subLang && subLang !== 'off') setTimeout(() => { try { subApplyLang(subLang); } catch (e) {} }, 500);
+            try { ytPlayer.loadModule('captions'); } catch (e) {}
+            if (subLang && subLang !== 'off') setTimeout(() => { try { subApplyLang(subLang); } catch (e) {} }, 500);
             try { pushSubToYt(); } catch (e) {}
-            const b0 = document.getElementById('ccBtn'); if (b0) b0.classList.toggle('active', subtitlesActive);
-            showOSD("Altyazı " + (subtitlesActive ? "Açık" : "Kapalı"), "YouTube");
+            subSync(); showOSD('Altyazı Açık', 'YouTube');
             return;
         }
-        const btn = document.getElementById('ccBtn');
-        if (subtitlesActive) btn.classList.add('active'); else btn.classList.remove('active');
         const video = document.getElementById('localPlayer');
         let foundTrack = false;
-        for (let i = 0; i < video.textTracks.length; i++) { video.textTracks[i].mode = subtitlesActive ? 'showing' : 'hidden'; foundTrack = true; }
-        showOSD("Altyazı " + (subtitlesActive ? "Açık" : "Kapalı"), foundTrack ? "" : "Gömülü altyazı yok");
+        for (let i = 0; i < video.textTracks.length; i++) { video.textTracks[i].mode = 'showing'; foundTrack = true; }
+        if (!foundTrack) subtitlesActive = false;
+        subSync();
+        showOSD(foundTrack ? 'Altyazı Açık' : 'Altyazı yok', foundTrack ? '' : 'Bu yayında gömülü altyazı yok');
     }
 
 
@@ -4281,18 +4310,32 @@ async function resetQuarantine() {
         if (attempts < allChannels.length) play(next, dir);
         else showOSD("Hata", "Çalışan kanal bulunamadı");
     }
+    function muteReal() {
+        try {
+            const ytc = document.getElementById('ytContainer');
+            if (ytc && ytc.style.display === 'block' && typeof ytPlayer !== 'undefined' && ytPlayer && typeof ytPlayer.isMuted === 'function') return !!ytPlayer.isMuted() || (typeof ytPlayer.getVolume === 'function' && ytPlayer.getVolume() === 0);
+            const v = document.getElementById('localPlayer');
+            if (v) return !!v.muted || v.volume === 0;
+        } catch (e) {}
+        return false;
+    }
+    function muteSync() {
+        const ic = document.getElementById('muteIcon'); if (!ic) return;
+        const txt = muteReal() ? 'volume_off' : 'volume_up';
+        if (ic.innerText !== txt) ic.innerText = txt;
+    }
     function toggleMute() {
-        let muted;
+        const was = muteReal();
         if (document.getElementById('ytContainer').style.display === 'block' && ytPlayer) {
-            if (ytPlayer.isMuted()) ytPlayer.unMute(); else ytPlayer.mute();
             ytAutoMuted = false;
-            muted = ytPlayer.isMuted();
+            if (was) { try { ytPlayer.unMute(); if (ytPlayer.getVolume() === 0) ytPlayer.setVolume(50); } catch (e) {} } else { try { ytPlayer.mute(); } catch (e) {} }
         } else {
-            const v = document.getElementById('localPlayer'); v.muted = !v.muted; muted = v.muted;
-            const bgAud = document.getElementById('bgAudioPlayer'); if (bgAud) bgAud.muted = muted;
+            const v = document.getElementById('localPlayer');
+            if (was) { v.muted = false; if (v.volume === 0) v.volume = 0.5; } else v.muted = true;
+            const bgAud = document.getElementById('bgAudioPlayer'); if (bgAud) bgAud.muted = v.muted;
         }
-        document.getElementById('muteIcon').innerText = muted ? 'volume_off' : 'volume_up';
-        showOSD(muted ? 'Ses Kapalı' : 'Ses Açık');
+        muteSync();
+        showOSD(muteReal() ? 'Ses Kapalı' : 'Ses Açık');
     }
     function toggleFullscreen() {
         if (document.fullscreenElement) document.exitFullscreen();
@@ -9213,6 +9256,8 @@ function playAudioDirect(video, url, token) {
         });
         ['timeupdate', 'loadedmetadata', 'durationchange', 'progress'].forEach(ev => vid.addEventListener(ev, () => updateSeekBarUI(false)));
         setInterval(() => updateSeekBarUI(false), 500);
+        setInterval(() => { try { muteSync(); subSync(); } catch (e) {} }, 700);
+        vid.addEventListener('volumechange', () => { try { muteSync(); } catch (e) {} });
         const rwBtn = document.getElementById('rewindBtn');
         const fwBtn = document.getElementById('forwardBtn');
         if (rwBtn) {
