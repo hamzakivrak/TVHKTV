@@ -111,8 +111,11 @@
         .ytx-avatar { width:72px; height:72px; border-radius:50%; object-fit:cover; background:#0c0d12; }
         .ytx-avatar.sm { width:44px; height:44px; }
         .ytx-chhead { display:flex; align-items:center; gap:10px; margin-bottom:10px; flex-wrap:wrap; }
-        .ytx-ccard { width:min(760px,95vw); max-height:90vh; display:flex; flex-direction:column; text-align:left; }
-        .ytx-cbody { overflow-y:auto; flex:1; min-height:140px; margin-top:8px; }
+        .tv-modal-card.ytx-ccard { width:min(900px,97vw) !important; max-width:97vw !important; height:96vh; max-height:96vh; padding:8px 12px 10px !important; text-align:left !important; display:flex; flex-direction:column; text-align:left; }
+        .ytx-ccard .tv-modal-title { font-size:.85rem; margin:0; line-height:1.2; text-align:left; }
+        .ytx-ccard .tv-modal-sub { font-size:.68rem; margin:0; white-space:nowrap; overflow:hidden; text-overflow:ellipsis; opacity:.7; }
+        .ytx-ccard #ytxCTop { margin-top:4px !important; gap:6px; flex-wrap:nowrap; overflow-x:auto; scrollbar-width:none; padding:4px 4px 6px; } .ytx-ccard #ytxCTop .ytx-chip { padding:4px 10px; font-size:.75rem; flex:0 0 auto; white-space:nowrap; }
+        .ytx-cbody { overflow-y:auto; flex:1 1 auto; min-height:0; margin-top:6px; padding:4px; }
         .ytx-com { background:var(--card); border:2px solid rgba(255,255,255,0.07); border-radius:10px; padding:8px 10px; margin-bottom:8px; cursor:pointer; }
         .ytx-ch { font-size:0.74rem; color:#9aa0b4; }
         .ytx-ct { font-size:0.88rem; white-space:pre-wrap; word-break:break-word; margin-top:3px; }
