@@ -156,6 +156,7 @@
         .status-badge::before { content:""; width:8px; height:8px; border-radius:50%; background:var(--accent2); }
         .ch-counter { font-size:.85rem; color:rgba(255,255,255,.85); padding:4px 10px; border-radius:20px; background:rgba(255,255,255,.12); font-variant-numeric:tabular-nums; }
         .ch-counter:empty { display:none; }
+        .ytmeta { background:rgba(255,255,255,.08); letter-spacing:.2px; } .ytmeta b { font-weight:600; color:#fff; } .ytmeta i { opacity:.5; font-style:normal; margin:0 6px; }
         .top-actions { display:flex; gap:10px; flex-shrink:0; }
         .center-buttons { display:flex; justify-content:center; align-items:center; gap:10px; pointer-events:auto; position:absolute; bottom:54px; left:50%; transform:translateX(-50%); background:var(--glass); padding:10px 18px; border-radius:44px; border:1px solid rgba(255,255,255,0.12); transition:bottom 0.2s ease; }
         .ctrl-btn { background:transparent; border:none; color:white; border-radius:50%; cursor:pointer; display:flex; align-items:center; justify-content:center; width:45px; height:45px; flex-shrink:0; }
@@ -328,6 +329,7 @@
                     <span id="pStatus" class="status-badge">Hazır</span>
                     <span id="chCounter" class="ch-counter"></span>
                     <span id="qualityBadge" class="ch-counter"></span>
+                    <span id="ytMetaBadge" class="ch-counter ytmeta"></span>
                 </div>
             </div>
         </div>
@@ -789,9 +791,8 @@
                 <p class="tv-modal-sub" id="infoSub"></p>
             </div>
         </div>
-        <div id="infoBody"></div>
-        <div id="infoDesc"></div>
-        <div class="acc" id="accTools"><button type="button" class="acc-h" onclick="accToggle(this)">▸ Yorumlar ve yapay zekâ özeti</button><div class="acc-b"><div id="infoActions"></div></div></div>
+        <div id="infoActions"></div>
+        <div class="acc" id="accInfo"><button type="button" class="acc-h" onclick="accToggle(this)">▸ Bilgiler</button><div class="acc-b"><div id="infoBody"></div><div id="infoDesc"></div></div></div>
         <div class="acc" id="accQual"><button type="button" class="acc-h" onclick="accToggle(this)">▸ Görüntü kalitesi</button><div class="acc-b"><div id="infoQuality"></div></div></div>
         <div class="btn-group" style="margin-top:16px;">
             <button class="btn" id="infoCloseBtn" onclick="closeInfoModal()" style="background:var(--card);"><i class="material-icons-round" style="margin-right:6px;">close</i> Kapat</button>
@@ -3697,7 +3698,7 @@ async function resetQuarantine() {
         return String(s || '').replace(/<br\s*\/?>/gi, '\n').replace(/<[^>]+>/g, '').replace(/&amp;/g, '&').replace(/&quot;/g, '"').replace(/&#39;/g, "'").replace(/&lt;/g, '<').replace(/&gt;/g, '>');
     }
     function ytAbs(a, u) { return /^https?:/i.test(u) ? u : a + u; }
-    function ytRememberMeta(id, meta) { ytMetaCache[id] = Object.assign(ytMetaCache[id] || {}, meta); }
+    function ytRememberMeta(id, meta) { ytMetaCache[id] = Object.assign(ytMetaCache[id] || {}, meta); try { const c = allChannels[curIdx]; if (c && extractYTId(c.url) === id) updateYtMetaBadge(); } catch (e) {} }
 
 
     function ytPipedTask(a, id, viaProxy) {
@@ -4289,7 +4290,38 @@ async function resetQuarantine() {
     function prevCh() { moveToNextWorking(-1); }
 
 
+    function ytAgoTr(d) {
+        const t = new Date(d); if (isNaN(t.getTime())) return '';
+        const s = (Date.now() - t.getTime()) / 1000, day = Math.floor(s / 86400);
+        const abs = t.toLocaleDateString('tr-TR', { day: 'numeric', month: 'short', year: 'numeric' });
+        let ago = '';
+        if (s < 3600) ago = Math.max(1, Math.floor(s / 60)) + ' dk önce'; else if (s < 86400) ago = Math.floor(s / 3600) + ' sa önce'; else if (day < 30) ago = day + ' gün önce'; else if (day < 365) ago = Math.floor(day / 30) + ' ay önce'; else ago = Math.floor(day / 365) + ' yıl önce';
+        return abs + ' · ' + ago;
+    }
+    let ytMetaTry = {};
+    function updateYtMetaBadge() {
+        const el = document.getElementById('ytMetaBadge'); if (!el) return;
+        const ch = allChannels[curIdx], id = ch && extractYTId(ch.url);
+        if (!id || !/^[\w-]{6,}$/.test(id)) { el.innerHTML = ''; return; }
+        let m = ytMetaCache[id];
+        if (!m && ch._yx) { const yi = (typeof YTX !== 'undefined' ? YTX.items.concat(YTX.cItems || []) : []).find(x => x.id === id); if (yi) m = { date: yi.pub, views: yi.views, likes: yi.likes, live: yi.live }; }
+        const parts = [];
+        if (m && m.date && !m.live) { const a = ytAgoTr(m.date); if (a) parts.push('📅 <b>' + esc(a) + '</b>'); }
+        if (m && m.live) parts.push('🔴 <b>Canlı</b>');
+        if (m && m.likes != null && m.likes !== '' && isFinite(+m.likes) && +m.likes >= 0) parts.push('👍 <b>' + esc(ytxNum(m.likes) || '0') + '</b>');
+        el.innerHTML = parts.join('<i>|</i>');
+        if ((!m || m.likes == null || !m.date) && !ytMetaTry[id]) {
+            const key = typeof getActiveApiKey === 'function' ? getActiveApiKey() : '';
+            if (!key) return; ytMetaTry[id] = 1;
+            fetchTO(`https://www.googleapis.com/youtube/v3/videos?part=snippet,statistics,liveStreamingDetails&id=${encodeURIComponent(id)}&key=${encodeURIComponent(key)}`, 6000).then(r => r.json()).then(d => {
+                const it = d && d.items && d.items[0]; if (!it) return; const sn = it.snippet || {}, st = it.statistics || {}, lv = it.liveStreamingDetails || {};
+                ytRememberMeta(id, { date: lv.actualStartTime || sn.publishedAt, likes: st.likeCount, views: st.viewCount, live: sn.liveBroadcastContent === 'live' });
+                const c2 = allChannels[curIdx]; if (c2 && extractYTId(c2.url) === id) updateYtMetaBadge();
+            }).catch(() => {});
+        }
+    }
     function updateChannelMeta() {
+        try { updateYtMetaBadge(); } catch (e) {}
         const el = document.getElementById('chCounter'); if (!el) return;
         el.textContent = (curIdx >= 0 && allChannels[curIdx]) ? `${curIdx + 1} / ${allChannels.length}` : (allChannels.length ? `${allChannels.length} kanal` : '');
     }
@@ -6636,7 +6668,7 @@ async function resetQuarantine() {
             k: 'v', id: v.id, title: s.title || '', channel: s.channelTitle || '', channelId: YTX_ID.test(s.channelId || '') ? s.channelId : '',
             thumb: (th.medium || th.high || th.default || {}).url || ('https://i.ytimg.com/vi/' + v.id + '/mqdefault.jpg'),
             pub: s.publishedAt || '', dur: ytsIsoSec(v.contentDetails && v.contentDetails.duration),
-            views: st.viewCount != null ? +st.viewCount : null, live: s.liveBroadcastContent === 'live', upcoming: s.liveBroadcastContent === 'upcoming'
+            views: st.viewCount != null ? +st.viewCount : null, likes: st.likeCount != null ? +st.likeCount : null, live: s.liveBroadcastContent === 'live', upcoming: s.liveBroadcastContent === 'upcoming'
         };
     }
     function ytxChan(c) {
@@ -7445,9 +7477,9 @@ async function resetQuarantine() {
         root.querySelectorAll('.acc').forEach((a, i) => { const h = a.querySelector('.acc-h'), b = a.querySelector('.acc-b'); if (!h || !b) return; const o = i === openIdx; b.style.display = o ? 'block' : 'none'; h.textContent = h.textContent.replace(/^[▸▾]/, o ? '▾' : '▸'); });
     }
     function accSync() {
-        [['infoActions', 'accTools'], ['infoQuality', 'accQual']].forEach(p => { const c = document.getElementById(p[0]), a = document.getElementById(p[1]); if (c && a) a.style.display = c.children.length ? '' : 'none'; });
+        [['infoQuality', 'accQual']].forEach(p => { const c = document.getElementById(p[0]), a = document.getElementById(p[1]); if (c && a) a.style.display = c.children.length ? '' : 'none'; });
     }
-    (function () { ['infoActions', 'infoQuality'].forEach(id => { const el = document.getElementById(id); if (el) new MutationObserver(accSync).observe(el, { childList: true, subtree: true }); }); accSync(); })();
+    (function () { ['infoQuality'].forEach(id => { const el = document.getElementById(id); if (el) new MutationObserver(accSync).observe(el, { childList: true, subtree: true }); }); accSync(); })();
     function subIsYtPlaying() { try { const c = allChannels[curIdx]; return !!(c && c.url && extractYTId(c.url)); } catch (e) { return false; } }
     function subRenderLangs() {
         const box = document.getElementById('subLangBox'); if (!box) return;
