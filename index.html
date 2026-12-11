@@ -244,6 +244,9 @@
         .seek-step-badge:empty { display:none; }
         .seek-track { flex:1; height:8px; background:rgba(255,255,255,0.18); border-radius:99px; position:relative; outline:none; display:flex; align-items:center; pointer-events:none; }
         .seek-fill { height:100%; background:linear-gradient(90deg, var(--primary), var(--accent2)); border-radius:99px; width:0%; position:relative; pointer-events:none; }
+        .seek-bubble { display:none; position:absolute; bottom:22px; left:50%; transform:translateX(-50%); background:var(--primary); color:#fff; font-size:.8rem; font-weight:700; padding:3px 9px; border-radius:10px; white-space:nowrap; font-variant-numeric:tabular-nums; box-shadow:0 3px 10px rgba(0,0,0,.6); }
+        .seek-bar-wrap.seeking .seek-bubble { display:block; } .seek-bar-wrap.seeking .seek-thumb { width:18px; height:18px; right:-9px; }
+        .seek-bar-wrap { overflow:visible; }
         .seek-thumb { width:14px; height:14px; border-radius:50%; background:var(--fav); border:2px solid #fff; position:absolute; right:-7px; top:50%; transform:translateY(-50%); box-shadow:0 2px 6px rgba(0,0,0,0.6); }
         .search-box-wrap { display:flex; align-items:center; gap:6px; flex:1.15; min-width:190px; }
         .btn-sweep { min-height:42px; width:44px; padding:0; flex-shrink:0; background:var(--card2); color:#f1c40f; border:2px solid var(--border); border-radius:8px; cursor:pointer; display:flex; align-items:center; justify-content:center; }
@@ -357,7 +360,7 @@
     <div class="seek-bar-wrap" id="seekBarWrap">
         <span class="seek-time" id="seekCurTime">00:00</span>
         <div class="seek-track" id="seekTrack">
-            <div class="seek-fill" id="seekFill"><div class="seek-thumb"></div></div>
+            <div class="seek-fill" id="seekFill"><div class="seek-thumb"><span class="seek-bubble" id="seekBubble"></span></div></div>
         </div>
         <span class="seek-time" id="seekDurTime">00:00</span>
         <span class="seek-step-badge" id="seekStepBadge"></span>
@@ -3076,6 +3079,8 @@ async function resetQuarantine() {
         }
         return { seekable: false, isVod: false, current: 0, start: 0, end: 0, duration: 0, engine: 'none' };
     }
+    let seekPend = null;
+    function seekEffCur(st) { if (seekPend && Date.now() < seekPend.until && st.engine === seekPend.engine) return seekPend.t; seekPend = null; return st.current; }
     function updateSeekBarUI(reveal = false, stepBadgeText = null) {
         const wrap = document.getElementById('seekBarWrap');
         if (!wrap) return;
@@ -3099,7 +3104,10 @@ async function resetQuarantine() {
         const st = getMediaTimeState();
         if (!st.seekable) { wrap.classList.remove('show'); return; }
         const total = Math.max(1, st.end - st.start);
-        const relCur = Math.max(0, Math.min(total, st.current - st.start));
+        const effCur = seekEffCur(st), seeking = !!seekPend;
+        wrap.classList.toggle('seeking', seeking);
+        const relCur = Math.max(0, Math.min(total, effCur - st.start));
+        const bub = document.getElementById('seekBubble'); if (bub) bub.innerText = formatMediaTime(relCur);
         const pct = Math.max(0, Math.min(100, (relCur / total) * 100));
         document.getElementById('seekFill').style.width = pct.toFixed(2) + '%';
         document.getElementById('seekCurTime').innerText = formatMediaTime(relCur);
@@ -3118,7 +3126,9 @@ async function resetQuarantine() {
         if (ctrl && !ctrl.classList.contains('hide')) resetControlsTimer();
         const st = getMediaTimeState();
         if (!st.seekable) { stopAcceleratingSeek(); showOSD("Bu Yayın İleri/Geri Sarılamıyor", "Canlı yayının geçmiş kaydı (DVR) bulunmuyor"); return; }
-        const target = Math.max(st.start, Math.min(st.end, st.current + deltaSec));
+        const base = seekEffCur(st);
+        const target = Math.max(st.start, Math.min(st.end, base + deltaSec));
+        seekPend = { t: target, until: Date.now() + (seekHoldActive ? 1600 : 1400), engine: st.engine };
         if (st.engine === 'yt' && ytPlayer && typeof ytPlayer.seekTo === 'function') { try { ytPlayer.seekTo(target, true); } catch (e) {} }
         else { const vid = document.getElementById('localPlayer'); if (vid) { try { vid.currentTime = target; } catch (e) {} } }
         const relCur = Math.max(0, target - st.start);
