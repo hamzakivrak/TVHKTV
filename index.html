@@ -45,6 +45,10 @@
         #subPreviewTxt { position:absolute; left:50%; transform:translateX(-50%); bottom:calc(var(--sub-bottom,12%) * 0.9); padding:4px 10px; border-radius:4px; font-size:var(--sub-size,18px); color:var(--sub-fg,#fff); background:var(--sub-bg,rgba(0,0,0,.85)); text-shadow:var(--sub-sh,none); white-space:nowrap; max-width:96%; overflow:hidden; }
         #subLangList { display:grid; grid-template-columns:repeat(2,1fr); gap:8px; margin:8px 0; max-height:30vh; overflow-y:auto; }
         .sub-lang.on { border-color:var(--primary) !important; background:var(--primary) !important; color:#fff; }
+        .acc { margin-top:10px; border:1px solid rgba(255,255,255,0.12); border-radius:10px; overflow:hidden; text-align:left; }
+        .acc-h { width:100%; text-align:left; background:var(--card); color:#fff; border:0; padding:12px 14px; font-size:0.92rem; font-weight:600; cursor:pointer; }
+        .acc-h:focus { outline:none; box-shadow:inset 0 0 0 3px var(--accent2); }
+        .acc-b { display:none; padding:8px 10px; }
         .ai-key-row { display:flex; align-items:center; gap:8px; margin:6px 0; font-family:monospace; font-size:0.82rem; }
         .ai-key-row span { flex:1; text-align:left; }
         .sub-hint { font-size:0.8rem; color:#9aa0b4; margin:6px 0; text-align:left; }
@@ -758,12 +762,16 @@
     <div class="tv-modal-card" onclick="event.stopPropagation()">
         <p class="tv-modal-title">Altyazı Ayarları</p>
         <div id="subPreviewBox"><span id="subPreviewTxt">Örnek altyazı metni</span></div>
-        <div id="subLangBox"></div>
+        <div class="acc"><button type="button" class="acc-h" onclick="accToggle(this)">▾ Altyazı dili</button><div class="acc-b" style="display:block"><div id="subLangBox"></div></div></div>
+        <div class="acc"><button type="button" class="acc-h" onclick="accToggle(this)">▸ Senkron (gecikme ayarı)</button><div class="acc-b">
+        <div class="sub-row"><b>Senkron (+ erkene alır)</b><button type="button" class="tv-modal-btn" onclick="subeAdj(-0.5)">−</button><span id="subOffVal">0.0 sn</span><button type="button" class="tv-modal-btn" onclick="subeAdj(0.5)">+</button></div>
+        </div></div>
+        <div class="acc"><button type="button" class="acc-h" onclick="accToggle(this)">▸ Boyut, konum ve tema</button><div class="acc-b">
         <div class="sub-row"><b>Boyut</b><button type="button" class="tv-modal-btn" onclick="subAdj('size',-10)">−</button><span id="subSizeVal">100%</span><button type="button" class="tv-modal-btn" onclick="subAdj('size',10)">+</button></div>
         <div class="sub-row"><b>Konum (alttan)</b><button type="button" class="tv-modal-btn" onclick="subAdj('pos',-4)">▼</button><span id="subPosVal">12%</span><button type="button" class="tv-modal-btn" onclick="subAdj('pos',4)">▲</button></div>
-        <div class="sub-row"><b>Senkron (+ erkene alır)</b><button type="button" class="tv-modal-btn" onclick="subeAdj(-0.5)">−</button><span id="subOffVal">0.0 sn</span><button type="button" class="tv-modal-btn" onclick="subeAdj(0.5)">+</button></div>
         <div class="sub-row" style="margin-bottom:0;"><b>Tema</b></div>
         <div id="subThemes"></div>
+        </div></div>
         <div class="btn-group" style="margin-top:12px;">
             <button class="btn" onclick="subReset()" style="background:#2a2d3a;">Sıfırla</button>
             <button class="btn" id="subCloseBtn" onclick="closeSubSettings()" style="background:var(--card);"><i class="material-icons-round" style="margin-right:6px;">close</i> Kapat</button>
@@ -783,8 +791,8 @@
         </div>
         <div id="infoBody"></div>
         <div id="infoDesc"></div>
-        <div id="infoActions"></div>
-        <div id="infoQuality"></div>
+        <div class="acc" id="accTools"><button type="button" class="acc-h" onclick="accToggle(this)">▸ Yorumlar ve yapay zekâ özeti</button><div class="acc-b"><div id="infoActions"></div></div></div>
+        <div class="acc" id="accQual"><button type="button" class="acc-h" onclick="accToggle(this)">▸ Görüntü kalitesi</button><div class="acc-b"><div id="infoQuality"></div></div></div>
         <div class="btn-group" style="margin-top:16px;">
             <button class="btn" id="infoCloseBtn" onclick="closeInfoModal()" style="background:var(--card);"><i class="material-icons-round" style="margin-right:6px;">close</i> Kapat</button>
         </div>
@@ -5216,6 +5224,7 @@ async function resetQuarantine() {
         document.getElementById('infoQuality').innerHTML = '';
         document.getElementById('infoDesc').innerHTML = '';
         { const ia = document.getElementById('infoActions'); if (ia) ia.innerHTML = ''; }
+        accReset(document.getElementById('infoModal'), -1); accSync();
         infoOpen('<div class="info-row"><span style="text-align:left">Bilgiler alınıyor...</span></div>', ch.logo, ch.name, '');
         modal.classList.add('show');
         setTimeout(() => { const b = document.getElementById('infoCloseBtn'); if (b) try { b.focus({ preventScroll: true }); } catch (e) { b.focus(); } }, 40);
@@ -6563,7 +6572,7 @@ async function resetQuarantine() {
 
     /* ===== YOUTUBE ARA / KEŞFET (sesli arama, güncel sıralama, kanal görünümü, yorumlar) ===== */
     var ytxMode = false;
-    var YTX = { type: 'video', sort: 'date', dur: 'any', q: '', items: [], token: '', loading: false, view: 'results', channel: null, cItems: [], cToken: '', chTab: 'new', trending: false, recent: [], err: '', msg: '', seq: 0, ff: false, menu: null };
+    var YTX = { type: 'video', sort: 'date', dur: 'any', q: '', items: [], token: '', loading: false, view: 'results', channel: null, cItems: [], cToken: '', chTab: 'new', trending: false, recent: [], recentOpen: false, err: '', msg: '', seq: 0, ff: false, menu: null };
     var YC = { vid: '', title: '', order: 'relevance', items: [], token: '', loading: false, err: '', seq: 0 };
     var _ytxCache = new Map(), _ytxRec = null, YTXH = null;
     (function () {
@@ -6883,7 +6892,8 @@ async function resetQuarantine() {
         const inp = document.getElementById('filterInput');
         if (YTX.q || (inp && inp.value.trim())) ytxSearch(false, false); else ytxRender();
     }
-    function ytxRecentGo(i) { const q = YTX.recent[i]; if (!q) return; const inp = document.getElementById('filterInput'); if (inp) inp.value = q; ytxSearch(false, true); }
+    function ytxRecentToggle() { YTX.recentOpen = !YTX.recentOpen; ytxRender(); }
+    function ytxRecentGo(i) { const q = YTX.recent[i]; if (!q) return; YTX.recentOpen = false; const inp = document.getElementById('filterInput'); if (inp) inp.value = q; ytxSearch(false, true); }
     function ytxCard(it, i, scope) {
         const ac = allChannels[curIdx], playing = ac && ac._yx && ac.url.indexOf(it.id) > 0;
         const badge = it.live ? '<span class="ytx-badge live">● CANLI</span>' : (it.upcoming ? '<span class="ytx-badge">Yakında</span>' : (it.dur ? `<span class="ytx-badge">${ytsDur(it.dur)}</span>` : ''));
@@ -6908,8 +6918,8 @@ async function resetQuarantine() {
             h += `<div class="ytx-chhead"><button type="button" class="ytx-chip" data-yx="back" onclick="ytxBackFromChannel()">◀ Geri</button>${c.thumb ? `<img class="ytx-avatar sm" src="${esc(c.thumb)}" alt="">` : ''}<div style="min-width:0;flex:1"><div class="ytx-title" style="font-size:1rem">${esc(c.title)}</div><div class="ytx-sub">${esc(meta)}</div></div>${c.uploads ? '<button type="button" class="ytx-chip ytx-go" data-yx="save" onclick="ytxSaveChannel()">➕ Listeye kaydet</button>' : ''}</div>`;
             h += `<div class="ytx-row">${ytxChip('tab', 'new', '🆕 Yeni yüklenenler', YTX.chTab)}${ytxChip('tab', 'pop', '🔥 En çok izlenenler', YTX.chTab)}</div>`;
         } else {
-            h += `<div class="ytx-row">${ytxChip('type', 'video', '▶ Video', YTX.type)}${ytxChip('type', 'channel', '📺 Kanal', YTX.type)}${ytxChip('type', 'live', '🔴 Canlı', YTX.type)}${YTX.type === 'video' ? `<button type="button" class="ytx-chip" data-yx="flt" onclick="ytxFilterOpen()">⚙ ${SORTS[YTX.sort]}${YTX.dur !== 'any' ? ' · ' + DURS[YTX.dur] : ''}</button>` : (YTX.type === 'live' ? '' : '')}</div>`;
-            if (!YTX.q && YTX.recent.length) h += `<div class="ytx-row">${YTX.recent.slice(0, 5).map((q, i) => `<button type="button" class="ytx-chip ytx-soft" data-yx="r${i}" onclick="ytxRecentGo(${i})">🕘 ${esc(q)}</button>`).join('')}</div>`;
+            h += `<div class="ytx-row">${ytxChip('type', 'video', '▶ Video', YTX.type)}${ytxChip('type', 'channel', '📺 Kanal', YTX.type)}${ytxChip('type', 'live', '🔴 Canlı', YTX.type)}${YTX.type === 'video' ? `<button type="button" class="ytx-chip" data-yx="flt" onclick="ytxFilterOpen()">⚙ ${SORTS[YTX.sort]}${YTX.dur !== 'any' ? ' · ' + DURS[YTX.dur] : ''}</button>` : (YTX.type === 'live' ? '' : '')}${YTX.recent.length ? `<button type="button" class="ytx-chip ytx-soft${YTX.recentOpen ? ' on' : ''}" data-yx="rcb" onclick="ytxRecentToggle()">🕘 Önceki aramalar ${YTX.recentOpen ? '▾' : '▸'}</button>` : ''}</div>`;
+            if (YTX.recentOpen && YTX.recent.length) h += `<div class="ytx-row">${YTX.recent.slice(0, 8).map((q, i) => `<button type="button" class="ytx-chip ytx-soft" data-yx="r${i}" onclick="ytxRecentGo(${i})">🕘 ${esc(q)}</button>`).join('')}</div>`;
             const lbl = YTX.trending ? '🔥 Gündem — Türkiye\'de popüler' : (YTX.q ? `🔎 “${esc(YTX.q)}” · ${YTX.type === 'channel' ? 'Kanallar' : (YTX.type === 'live' ? 'Canlı yayınlar' : SORTS[YTX.sort])}` : '');
             if (lbl) h += `<div class="ytx-sec">${lbl}</div>`;
         }
@@ -7424,10 +7434,24 @@ async function resetQuarantine() {
             cb(tl, tr);
         }, 600);
     }
+    function accToggle(btn) {
+        const body = btn.nextElementSibling; if (!body) return;
+        const open = body.style.display !== 'block'; body.style.display = open ? 'block' : 'none';
+        btn.textContent = btn.textContent.replace(/^[▸▾]/, open ? '▾' : '▸');
+        try { invalidateLeftNav(); } catch (e) {}
+    }
+    function accReset(root, openIdx) {
+        if (!root) return;
+        root.querySelectorAll('.acc').forEach((a, i) => { const h = a.querySelector('.acc-h'), b = a.querySelector('.acc-b'); if (!h || !b) return; const o = i === openIdx; b.style.display = o ? 'block' : 'none'; h.textContent = h.textContent.replace(/^[▸▾]/, o ? '▾' : '▸'); });
+    }
+    function accSync() {
+        [['infoActions', 'accTools'], ['infoQuality', 'accQual']].forEach(p => { const c = document.getElementById(p[0]), a = document.getElementById(p[1]); if (c && a) a.style.display = c.children.length ? '' : 'none'; });
+    }
+    (function () { ['infoActions', 'infoQuality'].forEach(id => { const el = document.getElementById(id); if (el) new MutationObserver(accSync).observe(el, { childList: true, subtree: true }); }); accSync(); })();
     function subIsYtPlaying() { try { const c = allChannels[curIdx]; return !!(c && c.url && extractYTId(c.url)); } catch (e) { return false; } }
     function subRenderLangs() {
         const box = document.getElementById('subLangBox'); if (!box) return;
-        const head = '<div class="sub-row" style="margin-bottom:0;"><b>Altyazı dili</b></div>';
+        const head = '';
         const btn = (lbl, v, on, fn) => `<button type="button" class="tv-modal-btn sub-lang${on ? ' on' : ''}" data-v="${esc(v)}" onclick="${fn}(this.dataset.v)">${lbl}</button>`;
         const focusSel = () => { const m = document.getElementById('subSetModal'); if (!m || !m.classList.contains('show')) return; const f = box.querySelector('.sub-lang.on') || box.querySelector('.sub-lang'); if (f) { try { f.focus({ preventScroll: true }); } catch (e) { f.focus(); } } };
         const ownList = () => {
@@ -7639,7 +7663,7 @@ async function resetQuarantine() {
         if (box && !box.children.length) box.innerHTML = SUB_THEMES.map(t => `<button type="button" class="tv-modal-btn sub-theme" data-t="${t.id}" onclick="subSetTheme('${t.id}')" style="background:${t.bg === 'transparent' ? '#333' : t.bg}; color:${t.fg}; text-shadow:${t.sh};">${t.name}</button>`).join('');
         applySubCfg();
         document.getElementById('subSetModal').classList.add('show');
-        subeShowOff(); subRenderLangs();
+        subeShowOff(); accReset(document.getElementById('subSetModal'), 0); subRenderLangs();
         setTimeout(() => { const b = document.getElementById('subCloseBtn'); if (b) try { b.focus({ preventScroll: true }); } catch (e) { b.focus(); } }, 40);
     }
     function closeSubSettings() {
