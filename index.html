@@ -3882,6 +3882,7 @@ async function resetQuarantine() {
         document.getElementById('pStatus').innerText = "Bağlanıyor...";
         const osdSub = ch._yx ? `▶ YouTube (${curIdx + 1} / ${allChannels.length}) · ▲ ▼ ile diğer sonuçlara geçebilirsiniz` : "";
         showOSD((curIdx + 1) + ". " + ch.name, osdSub);
+        try { ytHistAdd(ch); } catch (e) {}
         try { refreshNowPlaying(); } catch (e) {}
         hideControlsNow();
         // Dailymotion/web akışları imzalı (token'lı) ve kısa ömürlü: 3 dakikadan eskiyse yeniden çöz (403 Forbidden önlemi)
@@ -4298,6 +4299,25 @@ async function resetQuarantine() {
         if (s < 3600) ago = Math.max(1, Math.floor(s / 60)) + ' dk önce'; else if (s < 86400) ago = Math.floor(s / 3600) + ' sa önce'; else if (day < 30) ago = day + ' gün önce'; else if (day < 365) ago = Math.floor(day / 30) + ' ay önce'; else ago = Math.floor(day / 365) + ' yıl önce';
         return abs + ' · ' + ago;
     }
+    /* ---- İzleme geçmişi (yalnızca bu cihazda) ---- */
+    function ytHistGet() { try { const a = JSON.parse(localStorage.getItem('tv_yt_hist') || '[]'); return Array.isArray(a) ? a : []; } catch (e) { return []; } }
+    function ytHistSet(a) { try { localStorage.setItem('tv_yt_hist', JSON.stringify(a.slice(0, 80))); } catch (e) {} }
+    function ytHistAdd(ch) {
+        try {
+            const id = ch && extractYTId(ch.url); if (!id || !/^[\w-]{11}$/.test(id)) return;
+            const yi = (typeof YTX !== 'undefined' ? YTX.items.concat(YTX.cItems || []) : []).find(x => x.id === id) || {};
+            const m = ytMetaCache[id] || {};
+            if (yi.live || m.live) return;
+            const a = ytHistGet(), old = a.find(x => x.id === id);
+            const e = Object.assign({}, old || {}, { id, title: ch.name || yi.title || '', thumb: yi.thumb || ch.logo || ('https://i.ytimg.com/vi/' + id + '/mqdefault.jpg'), t: Date.now() });
+            if (yi.channel) e.channel = yi.channel; else if (m.channel && !e.channel) e.channel = m.channel;
+            if (yi.channelId) e.channelId = yi.channelId;
+            if (yi.pub) e.pub = yi.pub; else if (m.date && !e.pub) e.pub = m.date;
+            if (yi.dur) e.dur = yi.dur; if (yi.views != null) e.views = yi.views;
+            ytHistSet([e].concat(a.filter(x => x.id !== id)));
+        } catch (er) {}
+    }
+    function ytHistPatch(id, p) { try { const a = ytHistGet(), e = a.find(x => x.id === id); if (!e) return; Object.assign(e, p); ytHistSet(a); } catch (er) {} }
     let ytMetaTry = {};
     function updateYtMetaBadge() {
         const el = document.getElementById('ytMetaBadge'); if (!el) return;
@@ -4316,6 +4336,7 @@ async function resetQuarantine() {
             fetchTO(`https://www.googleapis.com/youtube/v3/videos?part=snippet,statistics,liveStreamingDetails&id=${encodeURIComponent(id)}&key=${encodeURIComponent(key)}`, 6000).then(r => r.json()).then(d => {
                 const it = d && d.items && d.items[0]; if (!it) return; const sn = it.snippet || {}, st = it.statistics || {}, lv = it.liveStreamingDetails || {};
                 ytRememberMeta(id, { date: lv.actualStartTime || sn.publishedAt, likes: st.likeCount, views: st.viewCount, live: sn.liveBroadcastContent === 'live' });
+                ytHistPatch(id, { channel: sn.channelTitle, channelId: sn.channelId, pub: sn.publishedAt });
                 const c2 = allChannels[curIdx]; if (c2 && extractYTId(c2.url) === id) updateYtMetaBadge();
             }).catch(() => {});
         }
@@ -6604,7 +6625,7 @@ async function resetQuarantine() {
 
     /* ===== YOUTUBE ARA / KEŞFET (sesli arama, güncel sıralama, kanal görünümü, yorumlar) ===== */
     var ytxMode = false;
-    var YTX = { type: 'video', sort: 'date', dur: 'any', q: '', items: [], token: '', loading: false, view: 'results', channel: null, cItems: [], cToken: '', chTab: 'new', trending: false, recent: [], recentOpen: false, err: '', msg: '', seq: 0, ff: false, menu: null };
+    var YTX = { type: 'video', sort: 'date', dur: 'any', q: '', items: [], token: '', loading: false, view: 'results', channel: null, cItems: [], cToken: '', chTab: 'new', trending: false, recent: [], recentOpen: false, home: '', clr: false, err: '', msg: '', seq: 0, ff: false, menu: null };
     var YC = { vid: '', title: '', order: 'relevance', items: [], token: '', loading: false, err: '', seq: 0 };
     var _ytxCache = new Map(), _ytxRec = null, YTXH = null;
     (function () {
@@ -6689,7 +6710,7 @@ async function resetQuarantine() {
         else {
             const q = (inp ? inp.value : '').trim();
             if (!q) { ytxTrending(ff); return; }
-            YTX.q = q; YTX.items = []; YTX.token = ''; YTX.trending = false; YTX.view = 'results'; YTX.msg = ''; ytxRecent(q);
+            YTX.q = q; YTX.items = []; YTX.token = ''; YTX.trending = false; YTX.home = ''; YTX.view = 'results'; YTX.msg = ''; ytxRecent(q);
         }
         if (ff) YTX.ff = true;
         const my = ++YTX.seq; YTX.loading = true; YTX.err = ''; ytxRender();
@@ -6722,7 +6743,7 @@ async function resetQuarantine() {
         YTX.loading = false; ytxRender();
     }
     async function ytxTrending(ff) {
-        const my = ++YTX.seq; YTX.loading = true; YTX.q = ''; YTX.view = 'results'; YTX.trending = true; YTX.items = []; YTX.token = ''; YTX.err = ''; YTX.msg = ''; if (ff) YTX.ff = true;
+        const my = ++YTX.seq; YTX.loading = true; YTX.q = ''; YTX.view = 'results'; YTX.trending = true; YTX.home = 'trend'; YTX.items = []; YTX.token = ''; YTX.err = ''; YTX.msg = ''; if (ff) YTX.ff = true;
         ytxRender();
         try {
             const d = await ytxApi('videos', { part: 'snippet,contentDetails,statistics', chart: 'mostPopular', regionCode: 'TR', maxResults: 30 });
@@ -6924,6 +6945,35 @@ async function resetQuarantine() {
         const inp = document.getElementById('filterInput');
         if (YTX.q || (inp && inp.value.trim())) ytxSearch(false, false); else ytxRender();
     }
+    function ytxHistItems() { return ytHistGet().map(h => ({ k: 'v', id: h.id, title: h.title, channel: h.channel || '', channelId: h.channelId || '', thumb: h.thumb, pub: h.pub || '', dur: h.dur || 0, views: h.views != null ? h.views : null, live: false, upcoming: false })); }
+    async function ytxHome(kind) {
+        if (YTX.loading) return;
+        if (kind === 'trend') { YTX.home = 'trend'; return ytxTrending(false); }
+        const my = ++YTX.seq; YTX.home = kind; YTX.view = 'results'; YTX.q = ''; YTX.trending = false; YTX.items = []; YTX.token = ''; YTX.err = ''; YTX.msg = ''; YTX.ff = true; YTX.recentOpen = false; YTX.clr = false;
+        if (kind === 'hist') { YTX.items = ytxHistItems(); if (!YTX.items.length) YTX.msg = 'Henüz izlediğin video yok. Oynattıkça burada görünür.'; ytxRender(); return; }
+        YTX.loading = true; ytxRender();
+        try {
+            const hist = ytHistGet(), score = {};
+            hist.slice(0, 40).forEach((h, i) => { if (h.channelId && /^UC[\w-]{22}$/.test(h.channelId)) score[h.channelId] = (score[h.channelId] || 0) + 1 + (40 - i) / 40; });
+            const top = Object.keys(score).sort((a, b) => score[b] - score[a]).slice(0, 6);
+            if (!top.length) { YTX.msg = hist.length ? 'Kanal bilgisi henüz toplanmadı; birkaç video daha izleyince burası dolar.' : 'Birkaç video izleyince burada senin için yeni videolar çıkar.'; }
+            else {
+                const seen = new Set(hist.map(h => h.id)), ids = [];
+                const res = await Promise.all(top.map(c => ytxApi('playlistItems', { part: 'contentDetails', playlistId: 'UU' + c.slice(2), maxResults: 6 }).catch(() => null)));
+                if (my !== YTX.seq) return;
+                if (res.every(r => !r)) throw new Error('NET');
+                res.forEach(r => ((r && r.items) || []).forEach(i => { const v = i.contentDetails && i.contentDetails.videoId; if (v && !seen.has(v) && ids.indexOf(v) < 0) ids.push(v); }));
+                const det = await ytxDetails(ids); if (my !== YTX.seq) return;
+                YTX.items = det.filter(x => !x.live).sort((a, b) => Date.parse(b.pub) - Date.parse(a.pub)).slice(0, 30);
+                if (!YTX.items.length) YTX.msg = 'İzlediğin kanallarda yeni video yok.';
+            }
+        } catch (e) { if (my !== YTX.seq) return; YTX.err = ytxErrText(e); }
+        YTX.loading = false; ytxRender();
+    }
+    function ytxHistClear() {
+        if (!YTX.clr) { YTX.clr = true; ytxRender(); setTimeout(() => { if (YTX.clr) { YTX.clr = false; ytxRender(); } }, 4000); return; }
+        YTX.clr = false; ytHistSet([]); ytxHome('hist'); showOSD('Geçmiş temizlendi', '');
+    }
     function ytxRecentToggle() { YTX.recentOpen = !YTX.recentOpen; ytxRender(); }
     function ytxRecentGo(i) { const q = YTX.recent[i]; if (!q) return; YTX.recentOpen = false; const inp = document.getElementById('filterInput'); if (inp) inp.value = q; ytxSearch(false, true); }
     function ytxCard(it, i, scope) {
@@ -6950,9 +7000,11 @@ async function resetQuarantine() {
             h += `<div class="ytx-chhead"><button type="button" class="ytx-chip" data-yx="back" onclick="ytxBackFromChannel()">◀ Geri</button>${c.thumb ? `<img class="ytx-avatar sm" src="${esc(c.thumb)}" alt="">` : ''}<div style="min-width:0;flex:1"><div class="ytx-title" style="font-size:1rem">${esc(c.title)}</div><div class="ytx-sub">${esc(meta)}</div></div>${c.uploads ? '<button type="button" class="ytx-chip ytx-go" data-yx="save" onclick="ytxSaveChannel()">➕ Listeye kaydet</button>' : ''}</div>`;
             h += `<div class="ytx-row">${ytxChip('tab', 'new', '🆕 Yeni yüklenenler', YTX.chTab)}${ytxChip('tab', 'pop', '🔥 En çok izlenenler', YTX.chTab)}</div>`;
         } else {
-            h += `<div class="ytx-row">${ytxChip('type', 'video', '▶ Video', YTX.type)}${ytxChip('type', 'channel', '📺 Kanal', YTX.type)}${ytxChip('type', 'live', '🔴 Canlı', YTX.type)}${YTX.type === 'video' ? `<button type="button" class="ytx-chip" data-yx="flt" onclick="ytxFilterOpen()">⚙ ${SORTS[YTX.sort]}${YTX.dur !== 'any' ? ' · ' + DURS[YTX.dur] : ''}</button>` : (YTX.type === 'live' ? '' : '')}${YTX.recent.length ? `<button type="button" class="ytx-chip ytx-soft${YTX.recentOpen ? ' on' : ''}" data-yx="rcb" onclick="ytxRecentToggle()">🕘 Önceki aramalar ${YTX.recentOpen ? '▾' : '▸'}</button>` : ''}</div>`;
+            h += `<div class="ytx-row">${ytxChip('type', 'video', '▶ Video', YTX.type)}${ytxChip('type', 'channel', '📺 Kanal', YTX.type)}${ytxChip('type', 'live', '🔴 Canlı', YTX.type)}${YTX.type === 'video' ? `<button type="button" class="ytx-chip" data-yx="flt" onclick="ytxFilterOpen()">⚙ ${SORTS[YTX.sort]}${YTX.dur !== 'any' ? ' · ' + DURS[YTX.dur] : ''}</button>` : (YTX.type === 'live' ? '' : '')}</div>`;
+            const hb = (k, l) => `<button type="button" class="ytx-chip ytx-soft${YTX.home === k && !YTX.q ? ' on' : ''}" data-yx="hm:${k}" onclick="ytxHome('${k}')">${l}</button>`;
+            h += `<div class="ytx-row">${hb('trend', '🔥 Gündem')}${hb('hist', '⏱ Son izlenenler')}${hb('for', '✨ Sana özel')}${YTX.recent.length ? `<button type="button" class="ytx-chip ytx-soft${YTX.recentOpen ? ' on' : ''}" data-yx="rcb" onclick="ytxRecentToggle()">🕘 Aramalar ${YTX.recentOpen ? '▾' : '▸'}</button>` : ''}${YTX.home === 'hist' && !YTX.q && YTX.items.length ? `<button type="button" class="ytx-chip ytx-soft" data-yx="hclr" onclick="ytxHistClear()">${YTX.clr ? '❗ Emin misin? Tekrar OK' : '🗑 Temizle'}</button>` : ''}</div>`;
             if (YTX.recentOpen && YTX.recent.length) h += `<div class="ytx-row">${YTX.recent.slice(0, 8).map((q, i) => `<button type="button" class="ytx-chip ytx-soft" data-yx="r${i}" onclick="ytxRecentGo(${i})">🕘 ${esc(q)}</button>`).join('')}</div>`;
-            const lbl = YTX.trending ? '🔥 Gündem — Türkiye\'de popüler' : (YTX.q ? `🔎 “${esc(YTX.q)}” · ${YTX.type === 'channel' ? 'Kanallar' : (YTX.type === 'live' ? 'Canlı yayınlar' : SORTS[YTX.sort])}` : '');
+            const lbl = (!YTX.q && YTX.home === 'hist') ? '⏱ Son izlenenler' : ((!YTX.q && YTX.home === 'for') ? '✨ Sana özel — izlediğin kanallardan yeni videolar' : (YTX.trending ? '🔥 Gündem — Türkiye\'de popüler' : (YTX.q ? `🔎 “${esc(YTX.q)}” · ${YTX.type === 'channel' ? 'Kanallar' : (YTX.type === 'live' ? 'Canlı yayınlar' : SORTS[YTX.sort])}` : '')));
             if (lbl) h += `<div class="ytx-sec">${lbl}</div>`;
         }
         const items = YTX.view === 'channel' ? YTX.cItems : YTX.items, scope = YTX.view === 'channel' ? 'c' : 'r';
