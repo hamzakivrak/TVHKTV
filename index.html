@@ -34,7 +34,7 @@
         video#localPlayer { position:absolute; top:0; left:0; width:100%; height:100%; object-fit:contain; background:#000; z-index:2; }
         video::cue { background-color:rgba(0,0,0,0.85); color:white; font-size:1.2rem; }
         body.easy-mode #controlsOverlay, body.easy-mode #seekBarWrap { display:none !important; }
-        @media (max-width:520px) { #bottomControlBar.center-buttons { gap:4px; padding:8px 12px; } .center-buttons .ctrl-btn { width:38px; height:38px; } .center-buttons .ctrl-btn.small { width:36px; height:36px; } .center-buttons .ctrl-btn.main { width:48px; height:48px; } .center-buttons .ctrl-btn i { font-size:24px; } }
+        @media (max-width:520px) { .ctrl-hint-pill { display:none !important; } #bottomControlBar.center-buttons { flex-wrap:wrap; gap:6px 4px; padding:8px 10px; width:max-content; max-width:96vw; border-radius:26px; } .bar-br { display:block !important; flex:0 0 100%; height:0; } .center-buttons .ctrl-btn { width:38px; height:38px; } .center-buttons .ctrl-btn.small { width:36px; height:36px; } .center-buttons .ctrl-btn.main { width:48px; height:48px; } .center-buttons .ctrl-btn i { font-size:24px; } }
         #castBtn.active i { color:var(--accent2); }
         #liveSubtitleOverlay { font-size:var(--sub-size,18px) !important; bottom:var(--sub-bottom,10%) !important; color:var(--sub-fg,#fff) !important; background:var(--sub-bg,rgba(0,0,0,0.8)) !important; text-shadow:var(--sub-sh,none); }
         .sub-row { display:flex; align-items:center; gap:8px; margin:10px 0; }
@@ -349,6 +349,7 @@
             <button class="ctrl-btn main" id="playPauseBtn" onclick="togglePlayPause()" title="Oynat / Duraklat"><i class="material-icons-round" id="playIcon">play_arrow</i></button>
             <button class="ctrl-btn" id="forwardBtn" onclick="triggerSingleSeek(1)" title="10 Saniye İleri Sar"><i class="material-icons-round">forward_10</i></button>
             <button class="ctrl-btn small" id="muteBtn" onclick="toggleMute()" title="Sesi Kapat / Aç"><i class="material-icons-round" id="muteIcon">volume_up</i></button>
+            <span class="bar-br" style="display:none"></span>
             <div class="speed-ctrl-wrap" id="speedCtrlWrap">
                 <button class="ctrl-btn small speed-btn" id="speedBtn" onclick="toggleSpeedMenu(event)" title="Oynatma Hızı (0.5x / 1.0x / 1.5x / 2x)"><span id="speedBtnTxt">1.0x</span></button>
                 <div class="speed-popup" id="speedPopup">
