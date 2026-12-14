@@ -250,6 +250,7 @@
         .seek-bubble { display:none; position:absolute; bottom:22px; left:50%; transform:translateX(-50%); background:var(--primary); color:#fff; font-size:.8rem; font-weight:700; padding:3px 9px; border-radius:10px; white-space:nowrap; font-variant-numeric:tabular-nums; box-shadow:0 3px 10px rgba(0,0,0,.6); }
         .seek-bar-wrap.seeking .seek-bubble { display:block; } .seek-bar-wrap.seeking .seek-thumb { width:18px; height:18px; right:-9px; }
         .seek-bar-wrap { overflow:visible; }
+        .ytchan { cursor:pointer; text-decoration:underline; text-decoration-color:rgba(255,255,255,.35); } .ytchan b { max-width:46vw; display:inline-block; vertical-align:bottom; overflow:hidden; text-overflow:ellipsis; white-space:nowrap; }
         .ctrl-btn.on { background:var(--primary) !important; color:#fff; } .ytx-fav { color:#ffd54f; }
         #ccBtn.loading { animation:ccpulse 1s infinite; } @keyframes ccpulse { 50% { opacity:.4; } }
         .seek-thumb { width:14px; height:14px; border-radius:50%; background:var(--fav); border:2px solid #fff; position:absolute; right:-7px; top:50%; transform:translateY(-50%); box-shadow:0 2px 6px rgba(0,0,0,0.6); }
@@ -344,6 +345,7 @@
         </div>
         <div class="ctrl-hint-pill" id="ctrlHintPill">◀ ▶ Buton Seç · OK: Çalıştır · ▼ / Çift OK: Kanal Listesi · Geri: Gizle</div>
         <div class="center-buttons" id="bottomControlBar">
+            <button class="ctrl-btn small" id="ytChanBtn" onclick="ytOpenCurChannel()" title="Kanalı aç" style="display:none"><i class="material-icons-round">person</i></button>
             <button class="ctrl-btn small" id="ccBtn" onclick="ccClick()" title="Altyazı Aç/Kapat (4 sn basılı tut: ayarlar)"><i class="material-icons-round">closed_caption</i></button>
             <button class="ctrl-btn" id="rewindBtn" onclick="triggerSingleSeek(-1)" title="10 Saniye Geri Sar"><i class="material-icons-round">replay_10</i></button>
             <button class="ctrl-btn main" id="playPauseBtn" onclick="togglePlayPause()" title="Oynat / Duraklat"><i class="material-icons-round" id="playIcon">play_arrow</i></button>
@@ -3162,7 +3164,7 @@ async function resetQuarantine() {
         if (ctrl && !ctrl.classList.contains('hide')) resetControlsTimer();
         const st = getMediaTimeState();
         if (!st.seekable) { stopAcceleratingSeek(); showOSD("Bu Yayın İleri/Geri Sarılamıyor", "Canlı yayının geçmiş kaydı (DVR) bulunmuyor"); return; }
-        const base = seekEffCur(st);
+        ytResume = null; const base = seekEffCur(st);
         const target = Math.max(st.start, Math.min(st.end, base + deltaSec));
         seekPend = { t: target, until: Date.now() + (seekHoldActive ? 1600 : 1400), engine: st.engine };
         if (st.engine === 'yt' && ytPlayer && typeof ytPlayer.seekTo === 'function') { try { ytPlayer.seekTo(target, true); } catch (e) {} }
@@ -3930,6 +3932,7 @@ async function resetQuarantine() {
         const osdSub = ch._yx ? `▶ YouTube (${curIdx + 1} / ${allChannels.length}) · ▲ ▼ ile diğer sonuçlara geçebilirsiniz` : "";
         showOSD((curIdx + 1) + ". " + ch.name, osdSub);
         try { ytLoopOnPlay(ch); } catch (e) {}
+        try { ytResumeOnPlay(ch); } catch (e) {}
         try { ytHistAdd(ch); } catch (e) {}
         try { refreshNowPlaying(); } catch (e) {}
         hideControlsNow();
@@ -4408,6 +4411,50 @@ async function resetQuarantine() {
         if (ch && ch._yx && ytLoopMode !== 'all' && curIdx >= allChannels.length - 1) { showOSD('Liste bitti', '🔁 düğmesiyle döngüye alabilirsin'); return; }
         nextCh();
     }
+    async function ytOpenCurChannel() {
+        const id = ytCurVid(); if (!id) return;
+        const yi = YTX.items.concat(YTX.cItems || []).find(x => x.id === id && x.channelId), hh = ytHistGet().find(x => x.id === id && x.channelId);
+        let cid = (yi && yi.channelId) || (hh && hh.channelId) || '';
+        if (!cid) {
+            try { const d = await ytxApi('videos', { part: 'snippet', id }); const s = d.items && d.items[0] && d.items[0].snippet; cid = s ? s.channelId : ''; if (cid) ytHistPatch(id, { channelId: cid, channel: s.channelTitle }); }
+            catch (e) { showOSD('Kanal açılamadı', ytxErrText(e)); return; }
+        }
+        if (!cid) { showOSD('Kanal bulunamadı', ''); return; }
+        try { hideControlsNow(); } catch (e) {}
+        openRightSidebar(); rightListChange('__ytx__'); try { updatePresetDropdown(); } catch (e) {}
+        ytxOpenChannel(cid);
+    }
+    /* ---- YouTube videosunda kaldığın yerden devam (yalnızca YouTube bölümünden açılanlar) ---- */
+    let ytResume = null, ytPosSaved = 0;
+    function ytPosGet() { try { return JSON.parse(localStorage.getItem('tv_yt_pos') || '{}') || {}; } catch (e) { return {}; } }
+    function ytPosSet(o) { try { const k = Object.keys(o); if (k.length > 60) k.sort((a, b) => o[a].ts - o[b].ts).slice(0, k.length - 60).forEach(x => delete o[x]); localStorage.setItem('tv_yt_pos', JSON.stringify(o)); } catch (e) {} }
+    function ytResumeOnPlay(ch) {
+        ytResume = null;
+        const id = ytCurVid(); if (!id || !ch._yx) return;
+        const s = ytPosGet()[id];
+        if (s && s.t > 40 && s.d && s.t < s.d - 30 && Date.now() - s.ts < 14 * 86400000) ytResume = { id, t: Math.max(0, s.t - 15), until: Date.now() + 30000 };
+    }
+    function ytPosTick() {
+        const ch = allChannels[curIdx]; if (!ch || !ch._yx) return;
+        const id = ytCurVid(); if (!id) return;
+        const st = getMediaTimeState(); if (!st.seekable || st.duration < 60) return;
+        if (ytResume && ytResume.id === id) {
+            if (Date.now() > ytResume.until) { ytResume = null; }
+            else {
+                if (st.current < ytResume.t - 5) {
+                    try { if (st.engine === 'yt') ytPlayer.seekTo(ytResume.t, true); else document.getElementById('localPlayer').currentTime = ytResume.t; } catch (e) {}
+                    showOSD('▶ Kaldığın yerden devam', formatMediaTime(ytResume.t));
+                }
+                ytResume = null; return;
+            }
+        }
+        if (Date.now() - ytPosSaved < 4000) return;
+        if (st.current <= 8 && st.current <= st.duration - 20) return;
+        ytPosSaved = Date.now();
+        const o = ytPosGet();
+        if (st.current > st.duration - 20) delete o[id]; else o[id] = { t: Math.floor(st.current), d: Math.floor(st.duration), ts: Date.now() };
+        ytPosSet(o);
+    }
     function ytFavVideoObj() {
         const id = ytCurVid(), ch = allChannels[curIdx]; if (!id) return null;
         const yi = (typeof YTX !== 'undefined' ? YTX.items.concat(YTX.cItems || []) : []).find(x => x.id === id && x.k === 'v');
@@ -4420,6 +4467,7 @@ async function resetQuarantine() {
         const on = ytFavToggle(o); favSync(); showOSD(on ? '⭐ Favorilere eklendi' : 'Favorilerden çıkarıldı', o.title);
     }
     function favSync() {
+        const cb = document.getElementById('ytChanBtn'); if (cb) { const sh = ytCurVid() ? '' : 'none'; if (cb.style.display !== sh) cb.style.display = sh; }
         const ic = document.getElementById('favIcon'), b = document.getElementById('favBtn'); if (!ic) return;
         const ch = allChannels[curIdx], id = ytCurVid(); const on = id ? ytFavHas('v', id) : !!(ch && ch.isFavorite);
         const txt = on ? 'star' : 'star_border'; if (ic.innerText !== txt) ic.innerText = txt; if (b) b.classList.toggle('on', on);
@@ -4449,19 +4497,22 @@ async function resetQuarantine() {
         const ch = allChannels[curIdx], id = ch && extractYTId(ch.url);
         if (!id || !/^[\w-]{6,}$/.test(id)) { el.innerHTML = ''; return; }
         let m = ytMetaCache[id];
-        if (!m && ch._yx) { const yi = (typeof YTX !== 'undefined' ? YTX.items.concat(YTX.cItems || []) : []).find(x => x.id === id); if (yi) m = { date: yi.pub, views: yi.views, likes: yi.likes, live: yi.live }; }
+        const yi0 = (typeof YTX !== 'undefined' ? YTX.items.concat(YTX.cItems || []) : []).find(x => x.id === id);
+        if (!m && ch._yx) { const yi = yi0; if (yi) m = { date: yi.pub, views: yi.views, likes: yi.likes, live: yi.live }; }
         const parts = [];
+        const hh = ytHistGet().find(x => x.id === id), cname = (yi0 && yi0.channel) || (hh && hh.channel) || (m && m.channel) || '';
+        if (cname) parts.push('<span class="ytchan" onclick="ytOpenCurChannel()" title="Kanalı aç">📺 <b>' + esc(cname) + '</b></span>');
         if (m && m.date && !m.live) { const a = ytAgoTr(m.date); if (a) parts.push('📅 <b>' + esc(a) + '</b>'); }
         if (m && m.live) parts.push('🔴 <b>Canlı</b>');
         if (m && m.likes != null && m.likes !== '' && isFinite(+m.likes) && +m.likes >= 0) parts.push('👍 <b>' + esc(ytxNum(m.likes) || '0') + '</b>');
         el.innerHTML = parts.join('<i>|</i>');
-        if ((!m || m.likes == null || !m.date) && !ytMetaTry[id]) {
+        if ((!m || m.likes == null || !m.date || !cname) && !ytMetaTry[id]) {
             const key = typeof getActiveApiKey === 'function' ? getActiveApiKey() : '';
             if (!key) return; ytMetaTry[id] = 1;
             fetchTO(`https://www.googleapis.com/youtube/v3/videos?part=snippet,statistics,liveStreamingDetails&id=${encodeURIComponent(id)}&key=${encodeURIComponent(key)}`, 6000).then(r => r.json()).then(d => {
                 const it = d && d.items && d.items[0]; if (!it) return; const sn = it.snippet || {}, st = it.statistics || {}, lv = it.liveStreamingDetails || {};
-                ytRememberMeta(id, { date: lv.actualStartTime || sn.publishedAt, likes: st.likeCount, views: st.viewCount, live: sn.liveBroadcastContent === 'live' });
                 ytHistPatch(id, { channel: sn.channelTitle, channelId: sn.channelId, pub: sn.publishedAt, cat: sn.categoryId });
+                ytRememberMeta(id, { date: lv.actualStartTime || sn.publishedAt, likes: st.likeCount, views: st.viewCount, live: sn.liveBroadcastContent === 'live', channel: sn.channelTitle });
                 const c2 = allChannels[curIdx]; if (c2 && extractYTId(c2.url) === id) updateYtMetaBadge();
             }).catch(() => {});
         }
@@ -9148,10 +9199,10 @@ function playAudioDirect(video, url, token) {
             }
         }
         const bottomBtns = [
-            document.getElementById('ccBtn'), document.getElementById('rewindBtn'), document.getElementById('playPauseBtn'),
+            document.getElementById('ytChanBtn'), document.getElementById('ccBtn'), document.getElementById('rewindBtn'), document.getElementById('playPauseBtn'),
             document.getElementById('forwardBtn'), document.getElementById('muteBtn'),
             document.getElementById('speedBtn'), document.getElementById('loopBtn'), document.getElementById('favBtn'), document.getElementById('infoBtn'), document.getElementById('castBtn')
-        ].filter(Boolean);
+        ].filter(b => b && b.getClientRects().length);
         const inBottomIdx = bottomBtns.indexOf(ae);
 
         if (ctrlVisible) {
@@ -9423,7 +9474,7 @@ function playAudioDirect(video, url, token) {
         });
         ['timeupdate', 'loadedmetadata', 'durationchange', 'progress'].forEach(ev => vid.addEventListener(ev, () => updateSeekBarUI(false)));
         setInterval(() => updateSeekBarUI(false), 500);
-        setInterval(() => { try { muteSync(); subSync(); favSync(); ytLoopApply(); } catch (e) {} }, 700);
+        setInterval(() => { try { muteSync(); subSync(); favSync(); ytLoopApply(); ytPosTick(); } catch (e) {} }, 700);
         vid.addEventListener('volumechange', () => { try { muteSync(); } catch (e) {} });
         const rwBtn = document.getElementById('rewindBtn');
         const fwBtn = document.getElementById('forwardBtn');
