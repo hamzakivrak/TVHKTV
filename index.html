@@ -1210,7 +1210,7 @@
             custom: toSaveCustom.length ? toSaveCustom : customChannelsData,
             presets: personalPresets,
             extras: extraChannelsDict,
-            ytPlaylists: ytPlaylistsData,
+            ytPlaylists: ytPlaylistsData, ytFavs: ytFavGet(),
             customOrders: customOrdersDict,
             deletedUrls: deletedUrlsDict,
             lastContext: currentListContext,
@@ -1222,7 +1222,7 @@
         const tiers = [
             ['tam', payload],
             ['hafif', Object.assign({}, payload, { custom: customChannelsData, extras: slimExtras })],
-            ['mini', { favorites: favUrls, broken: brokenUrls, custom: customChannelsData, presets: personalPresets, extras: slimExtras, ytPlaylists: ytPlaylistsData, lastContext: currentListContext, localLists: payload.localLists, customOrders: customOrdersDict, deletedUrls: deletedUrlsDict }]
+            ['mini', { favorites: favUrls, broken: brokenUrls, custom: customChannelsData, presets: personalPresets, extras: slimExtras, ytPlaylists: ytPlaylistsData, ytFavs: ytFavGet(), lastContext: currentListContext, localLists: payload.localLists, customOrders: customOrdersDict, deletedUrls: deletedUrlsDict }]
         ];
         try {
             const workerBaseUrl = MY_CLOUD_PROXY.split('?url=')[0];
@@ -1288,6 +1288,13 @@
         }
 
 
+        try {
+            const yf = d.ytFavs;
+            if (yf && typeof yf === 'object') {
+                const cur = ytFavGet(), mg = (a, b) => { const r = (a || []).slice(); (Array.isArray(b) ? b : []).forEach(x => { if (x && x.id && !r.some(y => y.id === x.id)) r.push(x); }); return r; };
+                ytFavSet({ v: mg(cur.v, yf.v), c: mg(cur.c, yf.c), p: mg(cur.p, yf.p) });
+            }
+        } catch (e) {}
         const cloudLocalLists = rawExtras['__local_lists__'] || d.localLists;
         if (cloudLocalLists && typeof cloudLocalLists === 'object') {
             Object.keys(cloudLocalLists).forEach(k => {
@@ -1328,7 +1335,7 @@
 
     function exportBackup() {
         const keyToSave = reconcileStateBeforeSync();
-        const payload = { favorites: favUrls, broken: brokenUrls, custom: customChannelsData, presets: personalPresets, extras: extraChannelsDict, ytPlaylists: ytPlaylistsData, customOrders: customOrdersDict, deletedUrls: deletedUrlsDict, lastContext: currentListContext, localLists: collectLocalLists(), apiKey: keyToSave };
+        const payload = { favorites: favUrls, broken: brokenUrls, custom: customChannelsData, presets: personalPresets, extras: extraChannelsDict, ytPlaylists: ytPlaylistsData, ytFavs: ytFavGet(), customOrders: customOrdersDict, deletedUrls: deletedUrlsDict, lastContext: currentListContext, localLists: collectLocalLists(), apiKey: keyToSave };
         const jsonText = JSON.stringify(payload, null, 1);
         if (window.Android && typeof Android.saveFile === 'function') {
             const where = Android.saveFile('tvcast-yedek.json', jsonText);
