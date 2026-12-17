@@ -1005,7 +1005,7 @@
     document.addEventListener('click', (e) => {
         if (ignoreKeyUntilRelease || Date.now() < suppressClicksUntil) { e.preventDefault(); e.stopPropagation(); return; }
         const inp = e.target.closest('input[type="text"], input[type="password"], textarea');
-        if (inp && inp.hasAttribute('readonly')) unlockInputForTyping(inp);
+        if (inp && inp.hasAttribute('readonly')) { if (inp.id === 'filterInput' && ytxMode) { e.preventDefault(); ytxVoice(); } else unlockInputForTyping(inp); }
     }, true);
 
 
@@ -7138,6 +7138,7 @@ async function resetQuarantine() {
         const m = { unsupported: inApp ? upd : 'Bu tarayıcı sesli aramayı desteklemiyor (Chrome kullanın).', 'not-allowed': inApp ? upd : 'Mikrofon izni verilmedi. Adres çubuğundaki kilit simgesinden mikrofona izin verin.', 'service-not-allowed': inApp ? upd : 'Mikrofon izni verilmedi.', nospeech: 'Ses algılanmadı, tekrar deneyin.', 'no-speech': 'Ses algılanmadı, tekrar deneyin.', cancel: 'Sesli arama iptal edildi.', network: 'Sesli arama için internet gerekli.' };
         const txt = '🎤 ' + (m[c] || ('Sesli arama hatası: ' + c));
         ytxStatus(txt); showOSD('Sesli arama', txt.slice(2));
+        if (c === 'unsupported' || c === 'not-allowed' || c === 'service-not-allowed') setTimeout(() => { try { ytxType(); } catch (e) {} }, 1500);
     }
     window.onNativeVoiceResult = function (t) {
         ytxDuck(false); t = String(t || '').trim(); if (!t) { ytxVoiceErr('nospeech'); return; }
@@ -7149,6 +7150,7 @@ async function resetQuarantine() {
     function ytxType() { const inp = document.getElementById('filterInput'); if (inp) unlockInputForTyping(inp); }
     function ytxVoice() {
         if (_ytxRec) { try { _ytxRec.abort(); } catch (e) {} _ytxRec = null; ytxDuck(false); showOSD('Sesli arama', 'İptal edildi'); return; }
+        try { const a0 = document.activeElement; if (a0 && a0.id === 'filterInput') a0.blur(); } catch (e) {}
         ytxDuck(true);
         ytxStatus('🎤 Dinleniyor… konuşun');
         try { if (window.Android && typeof window.Android.startVoiceSearch === 'function') { window.Android.startVoiceSearch(); return; } } catch (e) {}
