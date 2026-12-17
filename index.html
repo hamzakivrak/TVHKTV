@@ -7958,7 +7958,7 @@ async function resetQuarantine() {
         const inp = document.getElementById('filterInput');
         if (inp) { inp.value = YTX.q || ''; inp.placeholder = "YouTube'da ara… (yazın veya 🎤 ile konuşun)"; inp.setAttribute('readonly', 'readonly'); }
         ytxRender();
-        if (!YTX.items.length && !YTX.loading && YTX.view === 'results' && !YTX.err) ytxTrending(false);
+        if (!YTX.items.length && !YTX.loading && YTX.view === 'results' && !YTX.err) { let own = false; try { own = ytFavGet().c.length > 0 || ytHistGet().length > 0; } catch (e) {} if (own && userYTApiKey) ytxHome('for'); else ytxTrending(false); }
         invalidateLeftNav();
         setTimeout(() => { if (inp) try { inp.focus(); } catch (e) {} }, 60);
     }
