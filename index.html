@@ -7707,7 +7707,7 @@ async function resetQuarantine() {
             if (pb) best = pb;
         }
         { const isC = el => el && el.classList && el.classList.contains('ytx-card');
-          if (k === 'ArrowUp' && isC(ae) && best && !isC(best)) YTX.lastCard = ae.getAttribute('data-yx');
+          if (k === 'ArrowUp' && isC(ae) && best && !isC(best)) { best = null; const pn = document.getElementById('ytxPanel'); if (pn) pn.scrollTop = Math.max(0, pn.scrollTop - 160); }
           else if (k === 'ArrowDown' && !isC(ae) && isC(best) && YTX.lastCard) { const lc = document.querySelector('#ytxPanel .ytx-card[data-yx="' + YTX.lastCard + '"]'); if (lc && lc.getClientRects().length) best = lc; } }
         if (best) {
             try { best.focus({ preventScroll: true }); } catch (e) { best.focus(); }
