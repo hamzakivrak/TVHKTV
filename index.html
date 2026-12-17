@@ -88,6 +88,8 @@
         .ytx-chip.ytx-soft { font-weight:500; font-size:0.78rem; padding:5px 12px; min-height:32px; color:#9aa0b4; }
         .ytx-chip.on { background:var(--primary); border-color:var(--primary); color:#fff; }
         .ytx-chip.ytx-go { background:#e74c3c; border-color:#e74c3c; color:#fff; }
+        #rightSidebar.ytx-mode #kbBtn { display:flex !important; }
+        #ytxPanel .ytx-card { scroll-margin-top:110px; scroll-margin-bottom:20px; }
         #voiceBtn.rec { background:#e74c3c !important; border-color:#e74c3c !important; animation:ytxPulse 1s infinite; }
         @keyframes ytxPulse { 50% { opacity:0.55; } }
         .ytx-chip:focus, .ytx-card:focus, .ytx-com:focus, .ytx-mbtn:focus { outline:none; border-color:var(--accent2) !important; box-shadow:0 0 0 3px var(--accent2); }
@@ -345,6 +347,7 @@
         </div>
         <div class="ctrl-hint-pill" id="ctrlHintPill">◀ ▶ Buton Seç · OK: Çalıştır · ▼ / Çift OK: Kanal Listesi · Geri: Gizle</div>
         <div class="center-buttons" id="bottomControlBar">
+            <button class="ctrl-btn small" id="ytSearchBtn" onclick="openYtSearch()" title="YouTube'da ara"><i class="material-icons-round">search</i></button>
             <button class="ctrl-btn small" id="ytChanBtn" onclick="ytOpenCurChannel()" title="Kanalı aç" style="display:none"><i class="material-icons-round">person</i></button>
             <button class="ctrl-btn small" id="ccBtn" onclick="ccClick()" title="Altyazı Aç/Kapat (4 sn basılı tut: ayarlar)"><i class="material-icons-round">closed_caption</i></button>
             <button class="ctrl-btn" id="rewindBtn" onclick="triggerSingleSeek(-1)" title="10 Saniye Geri Sar"><i class="material-icons-round">replay_10</i></button>
@@ -634,6 +637,9 @@
         <div style="display:flex; gap:8px; flex:1; width:100%; align-items:center;">
             <div class="search-box-wrap">
                 <input type="text" id="filterInput" readonly placeholder="Kanal ara..." oninput="performSearch()" onkeyup="performSearch()" style="flex:1; min-width:110px; padding:10px 12px; font-size:0.95rem; margin:0;">
+                <button class="btn-sweep" id="kbBtn" onclick="ytxType()" title="Klavyeyle yaz" style="display:none">
+                    <i class="material-icons-round" style="font-size:22px;">keyboard</i>
+                </button>
                 <button class="btn-sweep" id="voiceBtn" onclick="ytxVoice()" title="Sesli Ara">
                     <i class="material-icons-round" style="font-size:22px;">mic</i>
                 </button>
@@ -4411,6 +4417,15 @@ async function resetQuarantine() {
         if (ch && ch._yx && ytLoopMode !== 'all' && curIdx >= allChannels.length - 1) { showOSD('Liste bitti', '🔁 düğmesiyle döngüye alabilirsin'); return; }
         nextCh();
     }
+    function openYtSearch() {
+        try { hideControlsNow(); } catch (e) {}
+        openRightSidebar(); rightListChange('__ytx__'); try { updatePresetDropdown(); } catch (e) {}
+        setTimeout(() => { const v = document.getElementById('voiceBtn'); if (v) try { v.focus(); } catch (e) {} }, 200);
+    }
+    window.addEventListener('keydown', e => {
+        const kc = e.keyCode || 0;
+        if ((kc === 185 || kc === 405) && !e.repeat && !document.querySelector('.tv-modal-backdrop.show')) { e.preventDefault(); e.stopImmediatePropagation(); openYtSearch(); }
+    }, true);
     async function ytOpenCurChannel() {
         const id = ytCurVid(); if (!id) return;
         const yi = YTX.items.concat(YTX.cItems || []).find(x => x.id === id && x.channelId), hh = ytHistGet().find(x => x.id === id && x.channelId);
@@ -7131,6 +7146,7 @@ async function resetQuarantine() {
         else { try { performSearch(); } catch (e) {} showOSD('🎤 Aranıyor', t); }
     };
     window.onNativeVoiceError = function (c) { ytxVoiceErr(c); };
+    function ytxType() { const inp = document.getElementById('filterInput'); if (inp) unlockInputForTyping(inp); }
     function ytxVoice() {
         if (_ytxRec) { try { _ytxRec.abort(); } catch (e) {} _ytxRec = null; ytxDuck(false); showOSD('Sesli arama', 'İptal edildi'); return; }
         ytxDuck(true);
@@ -7560,7 +7576,7 @@ async function resetQuarantine() {
     }
     /* ---- Klavye / kumanda ---- */
     function ytxTargets() {
-        const hdr = ['filterInput', 'voiceBtn', 'clearFilterBtn', 'rightCountrySelect', 'rightSettingsBtn'].map(id => document.getElementById(id)).filter(el => el && el.getClientRects().length);
+        const hdr = ['filterInput', 'voiceBtn', 'kbBtn', 'clearFilterBtn', 'rightCountrySelect', 'rightSettingsBtn'].map(id => document.getElementById(id)).filter(el => el && el.getClientRects().length);
         return hdr.concat(Array.from(document.querySelectorAll('#ytxPanel [data-yx]')).filter(el => el.getClientRects().length));
     }
     function ytxMove(k, ae) {
@@ -7578,10 +7594,20 @@ async function resetQuarantine() {
             const sc = p + s * ((k === 'ArrowLeft' || k === 'ArrowRight') ? 4 : 2);
             if (sc < bs) { bs = sc; best = el; }
         });
+        if ((k === 'ArrowUp' || k === 'ArrowDown') && ae.classList && ae.classList.contains('ytx-card')) {
+            let pb = null, ps = 1e12;
+            list.forEach(el => {
+                if (el === ae || !el.classList || !el.classList.contains('ytx-card')) return;
+                const q = el.getBoundingClientRect(), dx = q.left + q.width / 2 - cx, dy = q.top + q.height / 2 - cy;
+                if (k === 'ArrowDown' ? dy <= 4 : dy >= -4) return;
+                const sc = Math.abs(dy) + Math.abs(dx) * 2; if (sc < ps) { ps = sc; pb = el; }
+            });
+            if (pb) best = pb;
+        }
         if (best) { try { best.focus({ preventScroll: true }); } catch (e) { best.focus(); } if (best.closest('#ytxPanel')) { try { best.scrollIntoView({ block: 'nearest' }); } catch (e) {} } }
         else if (k === 'ArrowDown') { const mb = document.querySelector('#ytxPanel [data-yx="more"]'); if (mb) mb.focus(); }
         else if ((k === 'ArrowLeft' || k === 'ArrowRight') && ae.closest && ae.closest('#ytxPanel')) {
-            const hd = ['filterInput', 'voiceBtn', 'clearFilterBtn', 'rightCountrySelect', 'rightSettingsBtn'].map(id => document.getElementById(id)).filter(el => el && el.getClientRects().length);
+            const hd = ['filterInput', 'voiceBtn', 'kbBtn', 'clearFilterBtn', 'rightCountrySelect', 'rightSettingsBtn'].map(id => document.getElementById(id)).filter(el => el && el.getClientRects().length);
             const tg = k === 'ArrowLeft' ? hd[0] : hd[hd.length - 1]; if (tg) tg.focus();
         }
     }
@@ -7597,7 +7623,7 @@ async function resetQuarantine() {
             if (e.repeat) return true;
             if (isCard) { if (YTXH) clearTimeout(YTXH.t); const el = ae; YTXH = { el, fired: false, t: setTimeout(() => { if (YTXH) { YTXH.fired = true; ytxMenu(+el.dataset.i, el.dataset.s); } }, 650) }; return true; }
             if (ae && ae.tagName === 'SELECT') tvOpenPicker(ae);
-            else if (ae && ae.tagName === 'INPUT') unlockInputForTyping(ae);
+            else if (ae && ae.tagName === 'INPUT') { if (ae.id === 'filterInput' && ytxMode) ytxVoice(); else unlockInputForTyping(ae); }
             else if (ae && ae.click) ae.click();
             return true;
         }
@@ -8932,6 +8958,7 @@ function playAudioDirect(video, url, token) {
             const headerControls = [
                 document.getElementById('filterInput'),
                 document.getElementById('voiceBtn'),
+                document.getElementById('kbBtn'),
                 document.getElementById('clearFilterBtn'),
                 document.getElementById('rightCountrySelect'),
                 document.getElementById('rightSettingsBtn'),
@@ -9199,7 +9226,7 @@ function playAudioDirect(video, url, token) {
             }
         }
         const bottomBtns = [
-            document.getElementById('ytChanBtn'), document.getElementById('ccBtn'), document.getElementById('rewindBtn'), document.getElementById('playPauseBtn'),
+            document.getElementById('ytSearchBtn'), document.getElementById('ytChanBtn'), document.getElementById('ccBtn'), document.getElementById('rewindBtn'), document.getElementById('playPauseBtn'),
             document.getElementById('forwardBtn'), document.getElementById('muteBtn'),
             document.getElementById('speedBtn'), document.getElementById('loopBtn'), document.getElementById('favBtn'), document.getElementById('infoBtn'), document.getElementById('castBtn')
         ].filter(b => b && b.getClientRects().length);
@@ -9207,6 +9234,9 @@ function playAudioDirect(video, url, token) {
 
         if (ctrlVisible) {
             resetControlsTimer();
+            if ((k === 'ContextMenu' || k === 'Menu' || kc === 82) && ae && ae.id === 'ccBtn') {
+                e.preventDefault(); e.stopImmediatePropagation(); clearTimeout(ccKeyTimer); ccKeyTimer = null; okPressContext = null; ccLongFired = true; openSubSettings(); return;
+            }
             if (k === 'ArrowLeft') {
                 e.preventDefault(); e.stopImmediatePropagation();
                 clearPendingSingleOk();
@@ -9259,7 +9289,7 @@ function playAudioDirect(video, url, token) {
             }
             if (k === 'Enter' || k === ' ' || kc === 23 || kc === 13 || kc === 66) {
                 e.preventDefault(); e.stopImmediatePropagation();
-                if (e.repeat) return;
+                if (e.repeat) { if (ae && ae.id === 'ccBtn' && okPressContext === 'cc' && !ccLongFired) { clearTimeout(ccKeyTimer); ccKeyTimer = null; okPressContext = null; ccLongFired = true; openSubSettings(); } return; }
                 if (mainOkClickTimer) {
                     clearPendingSingleOk();
                     clearOkTimers();
@@ -9291,7 +9321,7 @@ function playAudioDirect(video, url, token) {
                 }
                 if (focusedBtn && focusedBtn.id === 'ccBtn') {
                     okPressContext = 'cc'; ccLongFired = false; clearTimeout(ccKeyTimer);
-                    ccKeyTimer = setTimeout(() => { ccKeyTimer = null; if (okPressContext === 'cc') { okPressContext = null; ccLongFired = true; openSubSettings(); } }, 1200);
+                    ccKeyTimer = setTimeout(() => { ccKeyTimer = null; if (okPressContext === 'cc') { okPressContext = null; ccLongFired = true; openSubSettings(); } }, 800);
                     resetControlsTimer();
                     return;
                 }
