@@ -199,8 +199,12 @@
         #moreMenu .speed-opt { text-align:left; display:flex; align-items:center; gap:9px; }
         #moreMenu .speed-opt i { font-size:19px; }
         #moreBtn.on { color:var(--accent2); }
-        #rightSidebar { background:var(--drawer); background:color-mix(in srgb, var(--drawer) calc(var(--dop,88) * 1%), transparent); }
-        #rightSidebar .drawer-header { background:var(--drawerhead); background:color-mix(in srgb, var(--drawerhead) calc(var(--dop,88) * 1% + (100 - var(--dop,88)) * 0.35%), transparent); }
+        .drawer.drawer { background:var(--drawer); background:color-mix(in srgb, var(--drawer) calc(var(--dop,88) * 1%), transparent); }
+        .drawer .drawer-header { background:var(--drawerhead); background:color-mix(in srgb, var(--drawerhead) calc(var(--dop,88) * 1% + (100 - var(--dop,88)) * 0.35%), transparent); }
+        .drawer .channel-item:not(.active):not(:focus):not(.multi-picked):not(.bulk-picked):not(.moving),
+        .drawer .ytx-card:not(.active):not(:focus) { background:var(--card); background:color-mix(in srgb, var(--card) calc(var(--cop,80) * 1%), transparent); }
+        .drawer .btn:not(:focus):not(.on):not(.active), .drawer .btn-icon:not(:focus):not(.on):not(.active) { background:#32343e; background:color-mix(in srgb, #32343e calc(var(--cop,80) * 1%), transparent); }
+        .drawer .ytx-chip:not(:focus):not(.on):not(.active) { background:var(--card2); background:color-mix(in srgb, var(--card2) calc(var(--cop,80) * 1%), transparent); }
         .speed-opt { background:#222533; border:2px solid rgba(255,255,255,0.12); color:#ddd; border-radius:10px; padding:7px 11px; font-size:0.82rem; font-weight:700; cursor:pointer; white-space:nowrap; transition:all 0.15s ease; }
         .speed-opt.active { background:rgba(253,203,110,0.22); border-color:#fdcb6e; color:#fdcb6e; }
         .speed-opt:focus, .speed-opt:focus-visible { outline:3px solid var(--accent2) !important; background:#163638 !important; color:#fff; transform:scale(1.06); }
@@ -538,8 +542,10 @@
                 <div class="sub-module" data-stab="sys">
                     <span class="sub-module-title" style="color:var(--accent2);">Görünüm Renkleri</span>
                     <button class="btn" id="uiColorsToggle" style="width:100%;" onclick="toggleUiColors()">▸ Görünüm renklerini düzenle</button>
-                    <div style="margin:10px 0 4px; font-size:0.82rem; color:#aaa;">Liste arka plan şeffaflığı: <b id="dopVal">88%</b></div>
-                    <input type="range" id="dopRange" min="40" max="100" step="2" value="88" style="width:100%; position:static;" oninput="setDrawerOp(this.value)">
+                    <div style="margin:10px 0 4px; font-size:0.82rem; color:#aaa;">Liste arka planı şeffaflığı: <b id="dopVal">88%</b></div>
+                    <div style="display:flex; gap:10px; align-items:center; flex-wrap:wrap;"><input type="text" inputmode="numeric" id="dopNum" readonly value="88" style="width:90px; position:static; text-align:center;" onchange="setDrawerOp(this.value)"><span style="font-size:0.78rem;color:#888;">% (40-100) · OK ile yaz</span></div>
+                    <div style="margin:10px 0 4px; font-size:0.82rem; color:#aaa;">Kart ve buton şeffaflığı: <b id="copVal">80%</b></div>
+                    <div style="display:flex; gap:10px; align-items:center; flex-wrap:wrap;"><input type="text" inputmode="numeric" id="copNum" readonly value="80" style="width:90px; position:static; text-align:center;" onchange="setCardOp(this.value)"><span style="font-size:0.78rem;color:#888;">% (40-100) · OK ile yaz</span></div>
                     <div id="uiColorsBox" style="display:none;">
                     <div class="ui-sec">Arkaplan</div><div id="swBg" class="cs-col"></div>
                     <div class="ui-sec">Menü</div><div id="swPanel" class="cs-col"></div>
@@ -883,6 +889,7 @@
     let isErrorHandling = false;
     let currentPlaySession = 0;
     let globalIdCounter = Date.now();
+    var __resume = null; try { __resume = JSON.parse(localStorage.getItem('tv_resume') || 'null'); } catch (e) {}
     let currentListContext = 'tr'; try { localStorage.setItem('tv_last_context', 'tr'); localStorage.removeItem('tv_last_channel'); localStorage.removeItem('tv_last_video'); } catch (e) {}
     let isDataSaver = localStorage.getItem('tv_data_saver') === 'true';
     let favUrls = JSON.parse(localStorage.getItem('tv_favorites')) || [];
@@ -3977,7 +3984,7 @@ async function resetQuarantine() {
         currentPlaySession++; let mySession = currentPlaySession; curIdx = idx; let ch = allChannels[curIdx]; bgUserPaused = false;
         ytRetry = {}; window.ytCurrentSource = null;
         if (typeof castShown !== 'undefined' && castShown && !ch._mvRaw) { castLoad(ch).catch(e => showOSD('Cast başarısız', String(e && e.message || e).slice(0, 90))); return; }
-        try { if (ch.url && !ch.url.startsWith('mv_lazy:') && !ch.url.startsWith('#web_embed#')) localStorage.setItem('tv_last_channel', ch.url); } catch(e) {}
+        try { if (ch.url && !ch.url.startsWith('mv_lazy:') && !ch.url.startsWith('#web_embed#')) { localStorage.setItem('tv_last_channel', ch.url); localStorage.setItem('tv_resume', JSON.stringify({ u: ch.url, n: ch.name, l: ch.logo || '' })); } } catch(e) {}
         autoPlayDirection = dir || 1;
         if (dir === 0 && ch.broken) {
             markChannelHealthy(ch);
@@ -7187,10 +7194,17 @@ async function resetQuarantine() {
         v = Math.max(40, Math.min(100, parseInt(v, 10) || 88));
         document.documentElement.style.setProperty('--dop', v);
         const l = document.getElementById('dopVal'); if (l) l.textContent = v + '%';
-        const r = document.getElementById('dopRange'); if (r && +r.value !== v) r.value = v;
+        const r = document.getElementById('dopNum'); if (r) r.value = v;
         if (!nosave) try { localStorage.setItem('tv_drawer_op', String(v)); } catch (e) {}
     }
-    (function () { let v = 88; try { const s = localStorage.getItem('tv_drawer_op'); if (s) v = +s; } catch (e) {} setDrawerOp(v, true); })();
+    function setCardOp(v, nosave) {
+        v = Math.max(40, Math.min(100, parseInt(v, 10) || 80));
+        document.documentElement.style.setProperty('--cop', v);
+        const l = document.getElementById('copVal'); if (l) l.textContent = v + '%';
+        const r = document.getElementById('copNum'); if (r) r.value = v;
+        if (!nosave) try { localStorage.setItem('tv_card_op', String(v)); } catch (e) {}
+    }
+    (function () { let v = 88, c = 80; try { const s = localStorage.getItem('tv_drawer_op'); if (s) v = +s; const s2 = localStorage.getItem('tv_card_op'); if (s2) c = +s2; } catch (e) {} setDrawerOp(v, true); setCardOp(c, true); })();
     function toggleUiColors() { const b = document.getElementById('uiColorsBox'); if (!b) return; const open = b.style.display === 'none'; b.style.display = open ? 'block' : 'none'; const bt = document.getElementById('uiColorsToggle'); if (bt) bt.textContent = (open ? '▾' : '▸') + ' Görünüm renklerini düzenle'; invalidateLeftNav(); }
     function toggleThemeList() { const el = document.getElementById('themeBtns'); if (!el) return; el.style.display = el.style.display === 'none' ? 'grid' : 'none'; invalidateLeftNav(); }
     function applyUiColors() {
@@ -7826,6 +7840,38 @@ async function resetQuarantine() {
         return true;
     }
     /* ---- Mod giriş / çıkış ---- */
+    var _lastListVal = 'tr', _drawerOpenedAt = 0, _drawerRestored = false;
+    (function () {
+        const o = openRightSidebar;
+        openRightSidebar = function () {
+            o.apply(this, arguments);
+            const rs = document.getElementById('rightSidebar');
+            if (rs && rs.classList.contains('open')) {
+                _drawerOpenedAt = Date.now();
+                if (!_drawerRestored) { _drawerRestored = true; try { if (localStorage.getItem('tv_last_drawer') === '__ytx__' && !ytxMode) setTimeout(() => rightListChange('__ytx__'), 0); } catch (e) {} }
+            }
+        };
+    })();
+    function toggleDrawerMode() {
+        if (ytxMode) { rightListChange(_lastListVal || 'tr'); showOSD('📺 TV kanalları', ''); }
+        else { rightListChange('__ytx__'); showOSD('▶ YouTube arama', ''); }
+    }
+    window.addEventListener('keydown', function (e) {
+        const kc = e.keyCode || e.which || 0;
+        if (!(e.key === 'Enter' || e.key === ' ' || kc === 23 || kc === 13 || kc === 66) || e.repeat) return;
+        const rs = document.getElementById('rightSidebar');
+        if (!rs || !rs.classList.contains('open') || !_drawerOpenedAt || Date.now() - _drawerOpenedAt > 800) return;
+        _drawerOpenedAt = 0; e.preventDefault(); e.stopImmediatePropagation(); toggleDrawerMode();
+    }, true);
+    function resumeLast() {
+        const r = __resume; if (!r || !r.u || tempListActive) return;
+        const m = String(r.u).match(/[?&]v=([\w-]{11})/);
+        if (m && /youtube\.com|youtu\.be/.test(r.u)) {
+            const chs = [{ id: 'ch_' + (globalIdCounter++), originalIndex: 0, name: r.n || 'YouTube', url: r.u, logo: r.l || '', broken: false, isFavorite: favUrls.includes(r.u), _yx: true, _yxIdx: 0 }];
+            tempListActive = true; curIdx = -1; allChannels = chs; sortAndRenderList(true); play(0, 0); return;
+        }
+        const i = allChannels.findIndex(c => c.url === r.u); if (i >= 0) play(i, 0);
+    }
     function enterYtxMode() {
         ytxMode = true;
         document.getElementById('rightSidebar').classList.add('ytx-mode');
@@ -8725,6 +8771,7 @@ function playAudioDirect(video, url, token) {
         }
     }
     function rightListChange(v) {
+        try { localStorage.setItem('tv_last_drawer', v); if (v !== '__ytx__') _lastListVal = v; } catch (e) {}
         if (v === '__ytx__') { enterYtxMode(); return; }
         if (ytxMode) exitYtxMode();
         syncAndChangeCountry(v);
@@ -9611,6 +9658,7 @@ function playAudioDirect(video, url, token) {
         try { localStorage.setItem('tv_last_context', 'tr'); localStorage.removeItem('tv_last_channel'); localStorage.removeItem('tv_last_video'); } catch (e) {}
         updatePresetDropdown();
         changeCountry('tr');
+        setTimeout(() => { try { resumeLast(); } catch (e) {} }, 2200);
         resetControlsTimer();
         const vid = document.getElementById('localPlayer');
         const sp = document.getElementById('bufSpinner');
