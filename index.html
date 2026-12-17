@@ -543,9 +543,9 @@
                     <span class="sub-module-title" style="color:var(--accent2);">Görünüm Renkleri</span>
                     <button class="btn" id="uiColorsToggle" style="width:100%;" onclick="toggleUiColors()">▸ Görünüm renklerini düzenle</button>
                     <div style="margin:10px 0 4px; font-size:0.82rem; color:#aaa;">Liste arka planı şeffaflığı: <b id="dopVal">88%</b></div>
-                    <div style="display:flex; gap:10px; align-items:center; flex-wrap:wrap;"><input type="text" inputmode="numeric" id="dopNum" readonly value="88" style="width:90px; position:static; text-align:center;" onchange="setDrawerOp(this.value)"><span style="font-size:0.78rem;color:#888;">% (40-100) · OK ile yaz</span></div>
+                    <div style="display:flex; gap:10px; align-items:center; flex-wrap:wrap;"><input type="text" inputmode="numeric" id="dopNum" readonly value="88" style="width:90px; position:static; text-align:center;" onchange="setDrawerOp(this.value)"><span style="font-size:0.78rem;color:#888;">% (0 = tamamen şeffaf, 100 = opak) · OK ile yaz</span></div>
                     <div style="margin:10px 0 4px; font-size:0.82rem; color:#aaa;">Kart ve buton şeffaflığı: <b id="copVal">80%</b></div>
-                    <div style="display:flex; gap:10px; align-items:center; flex-wrap:wrap;"><input type="text" inputmode="numeric" id="copNum" readonly value="80" style="width:90px; position:static; text-align:center;" onchange="setCardOp(this.value)"><span style="font-size:0.78rem;color:#888;">% (40-100) · OK ile yaz</span></div>
+                    <div style="display:flex; gap:10px; align-items:center; flex-wrap:wrap;"><input type="text" inputmode="numeric" id="copNum" readonly value="80" style="width:90px; position:static; text-align:center;" onchange="setCardOp(this.value)"><span style="font-size:0.78rem;color:#888;">% (0 = tamamen şeffaf, 100 = opak) · OK ile yaz</span></div>
                     <div id="uiColorsBox" style="display:none;">
                     <div class="ui-sec">Arkaplan</div><div id="swBg" class="cs-col"></div>
                     <div class="ui-sec">Menü</div><div id="swPanel" class="cs-col"></div>
@@ -7191,14 +7191,14 @@ async function resetQuarantine() {
     function uiPtr(e, key) { const r = e.currentTarget.getBoundingClientRect(); setUiPos(key, (e.clientX - r.left) / r.width); }
     function resetUiColors() { try { localStorage.removeItem('tv_ui'); } catch (e) {} applyUiColors(); uiPaint(); showOSD('Renkler', 'Varsayılana döndü'); }
     function setDrawerOp(v, nosave) {
-        v = Math.max(40, Math.min(100, parseInt(v, 10) || 88));
+        v = parseInt(v, 10); if (isNaN(v)) v = 88; v = Math.max(0, Math.min(100, v));
         document.documentElement.style.setProperty('--dop', v);
         const l = document.getElementById('dopVal'); if (l) l.textContent = v + '%';
         const r = document.getElementById('dopNum'); if (r) r.value = v;
         if (!nosave) try { localStorage.setItem('tv_drawer_op', String(v)); } catch (e) {}
     }
     function setCardOp(v, nosave) {
-        v = Math.max(40, Math.min(100, parseInt(v, 10) || 80));
+        v = parseInt(v, 10); if (isNaN(v)) v = 80; v = Math.max(0, Math.min(100, v));
         document.documentElement.style.setProperty('--cop', v);
         const l = document.getElementById('copVal'); if (l) l.textContent = v + '%';
         const r = document.getElementById('copNum'); if (r) r.value = v;
