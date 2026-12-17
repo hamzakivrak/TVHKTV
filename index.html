@@ -199,6 +199,11 @@
         #moreMenu .speed-opt { text-align:left; display:flex; align-items:center; gap:9px; }
         #moreMenu .speed-opt i { font-size:19px; }
         #moreBtn.on { color:var(--accent2); }
+        .tv-modal-card.guide-card { max-width:760px; width:94vw; max-height:92vh; overflow-y:auto; text-align:left; }
+        .guide-body { text-align:left; font-size:0.88rem; line-height:1.45; color:#dfe3f0; }
+        .guide-body h4 { margin:14px 0 6px; color:var(--accent2); font-size:1rem; }
+        .guide-body ul { margin:4px 0 8px 18px; padding:0; }
+        .guide-body li { margin:3px 0; }
         .drawer.drawer { background:var(--drawer); background:color-mix(in srgb, var(--drawer) calc(var(--dop,88) * 1%), transparent); }
         .drawer .drawer-header { background:var(--drawerhead); background:color-mix(in srgb, var(--drawerhead) calc(var(--dop,88) * 1% + (100 - var(--dop,88)) * 0.35%), transparent); }
         .drawer .channel-item:not(.active):not(:focus):not(.multi-picked):not(.bulk-picked):not(.moving),
@@ -406,6 +411,7 @@
                     <button type="button" class="speed-opt" onclick="moreDo('search',event)"><i class="material-icons-round">search</i>YouTube'da ara</button>
                     <button type="button" class="speed-opt" onclick="moreDo('loop',event)"><i class="material-icons-round" id="moreLoopIcon">repeat</i><span id="moreLoopTxt">Döngü: kapalı</span></button>
                     <button type="button" class="speed-opt" onclick="moreDo('cast',event)"><i class="material-icons-round">cast</i>TV'ye gönder</button>
+                    <button type="button" class="speed-opt" onclick="moreDo('guide',event)"><i class="material-icons-round">help_outline</i>Kullanım rehberi</button>
                 </div>
             </div>
         </div>
@@ -846,6 +852,61 @@
 </div>
 
 
+<div id="guideModal" class="tv-modal-backdrop" onclick="if(Date.now()-modalOpenedAt>400) closeGuide()">
+    <div class="tv-modal-card info-card guide-card" onclick="event.stopPropagation()">
+        <p class="tv-modal-title">❓ Kullanım Rehberi</p>
+        <div class="guide-body">
+            <h4>📺 Mi Stick kumanda</h4>
+            <b>Ana ekran (video oynarken)</b>
+            <ul>
+                <li><b>OK (1 kez)</b>: alt kontrol çubuğunu aç / kapat</li>
+                <li><b>OK (2 kez hızlı)</b>: kanal / video listesini aç</li>
+                <li><b>OK basılı tut</b>: 2x hız (bırakınca normale döner)</li>
+                <li><b>▲ / ▼</b>: sonraki / önceki kanal (YouTube listesinde sonraki / önceki video)</li>
+                <li><b>◀ / ▶</b>: geri / ileri sar (basılı tutunca hızlanır)</li>
+                <li><b>Geri</b>: kontrolleri gizle, açık pencereyi kapat</li>
+                <li><b>Menü</b>: kontrolleri göster</li>
+                <li><b>Sarı tuş</b>: YouTube'da ara</li>
+            </ul>
+            <b>Alt kontrol çubuğu</b>
+            <ul>
+                <li><b>◀ ▶</b>: düğme seç, <b>OK</b>: çalıştır, <b>▼</b>: kanal listesi</li>
+                <li><b>Altyazı düğmesi</b>: OK aç / kapat; 4 sn basılı tut ya da Menü tuşu: altyazı ayarları</li>
+                <li><b>⋯ düğmesi</b>: YouTube'da ara, döngü (kapalı / video / liste), TV'ye gönder, bu rehber</li>
+                <li><b>👤 düğmesi</b> (YouTube videosunda): videonun kanalını aç</li>
+            </ul>
+            <b>Listeler ve YouTube arama</b>
+            <ul>
+                <li><b>▲▼◀▶</b>: kartlar arasında gez; en baştaki satırdan ▲ ile filtre satırına ve üst çubuğa çık, ▼ ile son kartına dön</li>
+                <li>Satırın en sağında ▶ ya da en solunda ◀: üst çubuğa atlar (arama, ülke, Ayarlar)</li>
+                <li><b>OK</b>: oynat / aç. YouTube kartında <b>OK basılı tut</b> ya da <b>Menü</b>: kart menüsü (favori, döngü, oynatma listesi, kanal)</li>
+                <li>Kanal listesinde <b>Menü</b>: kanal işlemleri; <b>Sayfa Yukarı / Aşağı</b> (varsa): hızlı kaydırma</li>
+                <li>Arama kutusunda <b>OK</b>: sesli arama; <b>⌨</b> düğmesi: klavyeyle yazma</li>
+                <li><b>Liste açıkken 3 kez OK</b>: YouTube arama ile TV kanalları arasında geçiş</li>
+            </ul>
+            <h4>📱 Mobil (dokunma)</h4>
+            <ul>
+                <li><b>Tek dokunuş</b>: kontrolleri göster / gizle</li>
+                <li><b>Çift dokunuş</b>: listeyi aç (kontroller açıkken kaydırıp düğme seçtiysen o düğmeyi çalıştırır)</li>
+                <li><b>Basılı tut</b>: 2x hız</li>
+                <li><b>Kaydırma</b>: yukarı / aşağı = sonraki / önceki kanal, sağa / sola = ileri / geri sar (kumandadaki ok tuşlarının karşılığı)</li>
+                <li>Listede kart ya da kanala dokun: oynat. Karta <b>uzun bas</b> ya da kartın <b>⋯ Menü</b> düğmesi: menü</li>
+                <li>YouTube arama kutusuna dokun: sesli arama; <b>⌨</b>: yazarak arama</li>
+                <li>Altyazı düğmesine 4 sn bas: altyazı ayarları</li>
+            </ul>
+            <h4>💻 Bilgisayar (klavye / fare)</h4>
+            <ul>
+                <li><b>Enter / Boşluk</b>: OK ile aynı (1 kez, 2 kez, basılı tutma aynı davranış)</li>
+                <li><b>Ok tuşları</b>: kumandadaki yön tuşları gibi; <b>Esc</b>: Geri</li>
+                <li><b>Page Up / Page Down</b>: listede hızlı kaydırma</li>
+                <li><b>Menü tuşu ya da sağ tık</b>: kart / kanal menüsü</li>
+                <li>Fare ile tüm düğmelere tıklanır; karta gelince 📺 Kanal ve ⋯ Menü düğmeleri görünür</li>
+                <li>Sarı tuşun karşılığı yok: YouTube aramayı alt çubuktaki <b>⋯</b> menüsünden aç</li>
+            </ul>
+        </div>
+        <div class="tv-modal-actions"><button type="button" class="btn" onclick="closeGuide()">Kapat</button></div>
+    </div>
+</div>
 <div id="infoModal" class="tv-modal-backdrop" onclick="if(Date.now()-modalOpenedAt>400) closeInfoModal()">
     <div class="tv-modal-card info-card" onclick="event.stopPropagation()">
         <div class="info-head">
@@ -1488,6 +1549,8 @@
         if (camModal && camModal.classList.contains('show')) { closeChannelActionModal(); pushDrawerHistoryState(); return; }
         const subModalH = document.getElementById('subSetModal');
         if (subModalH && subModalH.classList.contains('show')) { closeSubSettings(); pushDrawerHistoryState(); return; }
+        const guideH = document.getElementById('guideModal');
+        if (guideH && guideH.classList.contains('show')) { closeGuide(); pushDrawerHistoryState(); return; }
         const infoModalH = document.getElementById('infoModal');
         if (infoModalH && infoModalH.classList.contains('show')) { closeInfoModal(); pushDrawerHistoryState(); return; }
         const previewModal = document.getElementById('smartPreviewModal');
@@ -1586,6 +1649,7 @@
         const mb = document.getElementById('moreBtn');
         if (a === 'search') { try { openYtSearch(); } catch (e) {} return; }
         if (a === 'loop') { try { ytLoopCycle(); } catch (e) {} if (mb) try { mb.focus({ preventScroll: true }); } catch (e) {} resetControlsTimer(); return; }
+        if (a === 'guide') { openGuide(); return; }
         if (a === 'cast') { try { castStart(); } catch (e) {} }
     }
     function hideControlsNow() {
@@ -5549,6 +5613,8 @@ async function resetQuarantine() {
             if (my === infoSeq) infoOpen(infoRow('Kanal', ch.name) + infoRow('Hata', 'Bilgi alınamadı'), ch.logo, ch.name, '');
         }
     }
+    function openGuide() { modalOpenedAt = Date.now(); hideControlsNow(); const m = document.getElementById('guideModal'); m.classList.add('show'); const c = m.querySelector('.guide-card'); if (c) c.scrollTop = 0; setTimeout(() => { const b = m.querySelector('button'); if (b) try { b.focus({ preventScroll: true }); } catch (e) {} }, 30); }
+    function closeGuide() { const m = document.getElementById('guideModal'); if (m) m.classList.remove('show'); const pw = document.getElementById('playerWrapper'); if (pw) { try { pw.focus({ preventScroll: true }); } catch (e) {} } }
     function closeInfoModal() {
         infoSeq++;
         const modal = document.getElementById('infoModal');
@@ -6967,8 +7033,11 @@ async function resetQuarantine() {
     async function ytxDetails(ids) {
         ids = Array.from(new Set(ids.filter(i => YTX_ID.test(i || ''))));
         if (!ids.length) return [];
-        const d = await ytxApi('videos', { part: 'snippet,contentDetails,statistics', id: ids.join(','), maxResults: 50 });
-        const map = {}; (d.items || []).forEach(v => { map[v.id] = ytxVid(v); });
+        const map = {};
+        for (let o = 0; o < ids.length; o += 50) {
+            const d = await ytxApi('videos', { part: 'snippet,contentDetails,statistics', id: ids.slice(o, o + 50).join(','), maxResults: 50 });
+            (d.items || []).forEach(v => { map[v.id] = ytxVid(v); });
+        }
         return ids.map(i => map[i]).filter(Boolean);
     }
     function ytxStatus(t) { if (!ytxMode) { showOSD('🎤 Sesli arama', t.replace(/^🎤\s*/, '')); return; } YTX.msg = t; const el = document.getElementById('ytxMsg'); if (el) { el.textContent = t; el.className = 'ytx-msg'; } }
@@ -8800,6 +8869,7 @@ function playAudioDirect(video, url, token) {
         if (m('ytxFilterModal')) { ytxFilterClose(); return 1; }
         if (m('ytxSumModal')) { ytxSumClose(); return 1; }
         if (m('ytxCommentsModal')) { ytxCloseComments(); return 1; }
+        if (m('guideModal')) { closeGuide(); return 1; }
         if (m('infoModal')) { closeInfoModal(); return 1; }
         if (m('smartPreviewModal')) { closeSmartPreview(); return 1; }
         if (drawerBack()) return 1;
@@ -9094,6 +9164,16 @@ function playAudioDirect(video, url, token) {
             if (k === 'ArrowDown' || k === 'ArrowRight') sb[Math.min(sb.length - 1, si + 1)].focus();
             else if (k === 'ArrowUp' || k === 'ArrowLeft') sb[Math.max(0, si - 1)].focus();
             else if (!e.repeat && (Date.now() - modalOpenedAt > 700) && (k === 'Enter' || k === ' ' || kc === 23 || kc === 13 || kc === 66)) { if (sb[si]) sb[si].click(); }
+            return;
+        }
+        const guideEl = document.getElementById('guideModal');
+        if (guideEl && guideEl.classList.contains('show')) {
+            e.preventDefault(); e.stopImmediatePropagation();
+            if (['Escape', 'BrowserBack', 'GoBack'].includes(k) || kc === 4 || kc === 27) { if (!e.repeat) closeGuide(); return; }
+            const gc = guideEl.querySelector('.guide-card');
+            if (k === 'ArrowDown' || k === 'ArrowRight' || k === 'PageDown') { if (gc) gc.scrollTop += (k === 'PageDown' ? 360 : 110); }
+            else if (k === 'ArrowUp' || k === 'ArrowLeft' || k === 'PageUp') { if (gc) gc.scrollTop -= (k === 'PageUp' ? 360 : 110); }
+            else if (!e.repeat && (Date.now() - modalOpenedAt > 350) && (k === 'Enter' || k === ' ' || kc === 23 || kc === 13 || kc === 66)) closeGuide();
             return;
         }
         const infoModalEl = document.getElementById('infoModal');
