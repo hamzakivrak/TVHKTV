@@ -1337,8 +1337,10 @@
                 ytAutoMuted = false; document.getElementById('muteIcon').innerText = 'volume_up';
             }
         } else if (st === 2 && !ytUserPaused) {
+            if (bgAudioActive || bgSwitchLock) return;   // arka plan ses köprüsü açıkken iframe'i yeniden başlatma (çift ses oluyordu)
             try { ytPlayer.playVideo(); } catch (e) {}   // reklam sonrası takılı kalan duraklatmayı kaldır
         }
+        if (st === 1 && bgAudioActive) { try { ytPlayer.pauseVideo(); } catch (e) {} }   // köprü sesi çalarken iframe sesi susturulur
     }
 
 
@@ -6083,6 +6085,8 @@ async function resetQuarantine() {
             if (ytId) {
                 const ytAud = await resolveYtBgAudioUrl(ytId);
                 if (!ytAud || !ytAud.url) { bgSwitchLock = false; return; }
+                let ytCur = 0;
+                try { if (ytPlayer && typeof ytPlayer.getCurrentTime === 'function' && Number(ytPlayer.getDuration() || 0) > 30) ytCur = Number(ytPlayer.getCurrentTime() || 0); } catch (e) {}
                 bgAudioActive = true;
                 try { if (ytPlayer && typeof ytPlayer.pauseVideo === 'function') ytPlayer.pauseVideo(); } catch (e) {}
                 if (ytAud.type === 'hls' && Hls.isSupported()) {
@@ -6091,10 +6095,12 @@ async function resetQuarantine() {
                     bgHls.loadSource(ytAud.url);
                     bgHls.attachMedia(bgAud);
                     bgHls.on(Hls.Events.MANIFEST_PARSED, () => {
+                        if (ytCur > 2) { try { bgAud.currentTime = ytCur; } catch (e) {} }
                         bgAud.play().then(() => refreshNowPlaying()).catch(() => {});
                     });
                 } else {
                     bgAud.src = ytAud.url;
+                    if (ytCur > 2) bgAud.addEventListener('loadedmetadata', function onYm() { bgAud.removeEventListener('loadedmetadata', onYm); try { bgAud.currentTime = ytCur; } catch (e) {} });
                     bgAud.play().then(() => refreshNowPlaying()).catch(() => {});
                 }
                 bgSwitchLock = false;
@@ -6170,7 +6176,7 @@ async function resetQuarantine() {
             return;
         }
         if (ytc && ytc.style.display === 'block' && ytPlayer && typeof ytPlayer.playVideo === 'function') {
-            try { ytPlayer.playVideo(); } catch (e) {}
+            try { if (bgTime > 2) ytPlayer.seekTo(bgTime, true); ytPlayer.playVideo(); } catch (e) {}
         } else if (vid && vid.style.display !== 'none') {
             if (hls) {
                 try { hls.startLoad(); } catch (e) {}
