@@ -7673,7 +7673,7 @@ async function resetQuarantine() {
     }
     /* ---- Klavye / kumanda ---- */
     function ytxTargets() {
-        const hdr = ['filterInput', 'voiceBtn', 'kbBtn', 'clearFilterBtn', 'rightCountrySelect', 'rightSettingsBtn'].map(id => document.getElementById(id)).filter(el => el && el.getClientRects().length);
+        const hdr = ['filterInput', 'kbBtn', 'voiceBtn', 'clearFilterBtn', 'rightCountrySelect', 'rightSettingsBtn'].map(id => document.getElementById(id)).filter(el => el && el.getClientRects().length);
         return hdr.concat(Array.from(document.querySelectorAll('#ytxPanel [data-yx]')).filter(el => el.getClientRects().length));
     }
     function ytxMove(k, ae) {
@@ -7701,11 +7701,16 @@ async function resetQuarantine() {
             });
             if (pb) best = pb;
         }
-        if (best) { try { best.focus({ preventScroll: true }); } catch (e) { best.focus(); } if (best.closest('#ytxPanel')) { try { best.scrollIntoView({ block: 'nearest' }); } catch (e) {} } }
+        if (best) {
+            try { best.focus({ preventScroll: true }); } catch (e) { best.focus(); }
+            if (best.closest('#ytxPanel')) {
+                try { best.scrollIntoView({ block: 'nearest', inline: 'center' }); } catch (e) {}
+                const pn = document.getElementById('ytxPanel'); if (pn && best.closest('.ytx-row') && !best.classList.contains('ytx-card')) { const rr = best.closest('.ytx-row'); if (rr.offsetTop < pn.scrollTop + 8) pn.scrollTop = Math.max(0, rr.offsetTop - 8); }
+            }
+        }
         else if (k === 'ArrowDown') { const mb = document.querySelector('#ytxPanel [data-yx="more"]'); if (mb) mb.focus(); }
         else if ((k === 'ArrowLeft' || k === 'ArrowRight') && ae.closest && ae.closest('#ytxPanel')) {
-            const hd = ['filterInput', 'voiceBtn', 'kbBtn', 'clearFilterBtn', 'rightCountrySelect', 'rightSettingsBtn'].map(id => document.getElementById(id)).filter(el => el && el.getClientRects().length);
-            const tg = k === 'ArrowLeft' ? hd[0] : hd[hd.length - 1]; if (tg) tg.focus();
+            const rw = ae.closest('.ytx-row.ytx-top'); if (rw) rw.scrollLeft += k === 'ArrowRight' ? 120 : -120;
         }
     }
     function ytxHandleKey(e, k, kc, ae) {
@@ -9054,13 +9059,13 @@ function playAudioDirect(video, url, token) {
             const cols = gridColumns;
             const headerControls = [
                 document.getElementById('filterInput'),
-                document.getElementById('voiceBtn'),
                 document.getElementById('kbBtn'),
+                document.getElementById('voiceBtn'),
                 document.getElementById('clearFilterBtn'),
                 document.getElementById('rightCountrySelect'),
                 document.getElementById('rightSettingsBtn'),
                 ...(isMultiSel ? ['multiAllBtn', 'multiFavBtn', 'multiUnfavBtn', 'multiDelBtn', 'multiExitBtn'].map(i => document.getElementById(i)) : [])
-            ].filter(Boolean);
+            ].filter(el => el && el.getClientRects().length);
             const bulkControls = isBulkOrderMode ? [
                 document.getElementById('bulkModeSwitchBtn'),
                 document.getElementById('bulkUndoBtn'),
