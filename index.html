@@ -4419,14 +4419,16 @@ async function resetQuarantine() {
         if (ch && ch._yx && ytLoopMode !== 'all' && curIdx >= allChannels.length - 1) { showOSD('Liste bitti', '🔁 düğmesiyle döngüye alabilirsin'); return; }
         nextCh();
     }
-    function openYtSearch() {
+    function openYtSearch(listen) {
         try { hideControlsNow(); } catch (e) {}
         openRightSidebar(); rightListChange('__ytx__'); try { updatePresetDropdown(); } catch (e) {}
-        setTimeout(() => { const v = document.getElementById('voiceBtn'); if (v) try { v.focus(); } catch (e) {} }, 200);
+        setTimeout(() => { const v = document.getElementById('voiceBtn'); if (v) try { v.focus(); } catch (e) {} if (listen === true && !_ytxRec) try { ytxVoice(); } catch (e) {} }, 250);
     }
     window.addEventListener('keydown', e => {
         const kc = e.keyCode || 0;
         if ((kc === 185 || kc === 405) && !e.repeat && !document.querySelector('.tv-modal-backdrop.show')) { e.preventDefault(); e.stopImmediatePropagation(); openYtSearch(); }
+        // Kumandanın mikrofon / arama tuşu uygulamaya iletilirse (cihaza bağlı): YouTube aramayı açıp dinlemeye başla
+        if ((kc === 84 || kc === 219 || kc === 231 || e.key === 'Search' || e.key === 'VoiceAssist') && !e.repeat && !document.querySelector('.tv-modal-backdrop.show')) { e.preventDefault(); e.stopImmediatePropagation(); openYtSearch(true); }
     }, true);
     async function ytOpenCurChannel() {
         const id = ytCurVid(); if (!id) return;
