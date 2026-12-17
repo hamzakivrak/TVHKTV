@@ -7364,7 +7364,8 @@ async function resetQuarantine() {
             await ytHistEnrich(); if (my !== YTX.seq) return;
             const hist = ytHistGet(), score = {};
             hist.slice(0, 60).forEach((h, i) => { if (YTX.cat && ytCatGroup(h.cat) !== YTX.cat) return; if (h.channelId && /^UC[\w-]{22}$/.test(h.channelId)) score[h.channelId] = (score[h.channelId] || 0) + 1 + (60 - i) / 60; });
-            const top = Object.keys(score).sort((a, b) => score[b] - score[a]).slice(0, 6);
+            const favC = []; try { ytFavGet().c.forEach(c => { if (c && /^UC[\w-]{22}$/.test(c.id)) favC.push(c.id); }); } catch (e) {}
+            const top = favC.slice(0, 8).concat(Object.keys(score).sort((a, b) => score[b] - score[a]).filter(c => favC.indexOf(c) < 0).slice(0, 6));
             if (!top.length) { YTX.msg = YTX.cat ? 'Bu kategoride henüz öneri çıkaracak kadar izlemedin.' : (hist.length ? 'Kanal bilgisi henüz toplanmadı; birkaç video daha izleyince burası dolar.' : 'Birkaç video izleyince burada senin için yeni videolar çıkar.'); }
             else {
                 const seen = new Set(hist.map(h => h.id)), ids = [];
@@ -7374,7 +7375,7 @@ async function resetQuarantine() {
                 res.forEach(r => ((r && r.items) || []).forEach(i => { const v = i.contentDetails && i.contentDetails.videoId; if (v && !seen.has(v) && ids.indexOf(v) < 0) ids.push(v); }));
                 const det = await ytxDetails(ids); if (my !== YTX.seq) return;
                 YTX.items = det.filter(x => !x.live && (!YTX.cat || ytCatGroup(x.cat) === YTX.cat)).sort((a, b) => Date.parse(b.pub) - Date.parse(a.pub)).slice(0, 30);
-                if (!YTX.items.length) YTX.msg = YTX.cat ? 'Bu kategoride yeni video yok.' : 'İzlediğin kanallarda yeni video yok.';
+                if (!YTX.items.length) YTX.msg = YTX.cat ? 'Bu kategoride yeni video yok.' : 'Favori ve izlediğin kanallarda yeni video yok.';
             }
         } catch (e) { if (my !== YTX.seq) return; YTX.err = ytxErrText(e); }
         YTX.loading = false; ytxRender();
