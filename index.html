@@ -7754,7 +7754,10 @@ async function resetQuarantine() {
         if (k === 'ArrowUp' || k === 'ArrowDown') {
             const c = []; let md = 1e12;
             list.forEach(el => { if (el === ae) return; const q = el.getBoundingClientRect(), dy = q.top - r.top, dx = q.left + q.width / 2 - cx; if (k === 'ArrowDown' ? dy <= r.height * 0.4 || dy <= 12 : dy >= -12) return; c.push({ el, ady: Math.abs(dy), adx: Math.abs(dx) }); md = Math.min(md, Math.abs(dy)); });
-            let bb = null, bd = 1e12; c.forEach(x => { if (x.ady < md + 24 && x.adx < bd) { bd = x.adx; bb = x.el; } }); best = bb;
+            let pool = c;
+            if (k === 'ArrowUp' && ae.classList && ae.classList.contains('ytx-card')) { const cc = c.filter(x => x.el.classList && x.el.classList.contains('ytx-card')); if (cc.length) pool = cc; }
+            if (pool !== c) { md = 1e12; pool.forEach(x => { md = Math.min(md, x.ady); }); }
+            let bb = null, bd = 1e12; pool.forEach(x => { if (x.ady < md + 24 && x.adx < bd) { bd = x.adx; bb = x.el; } }); best = bb;
         }
         if (false && (k === 'ArrowUp' || k === 'ArrowDown') && ae.classList && ae.classList.contains('ytx-card')) {
             let pb = null, ps = 1e12;
