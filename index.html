@@ -194,6 +194,13 @@
         .ctrl-btn.speed-btn { width:auto !important; min-width:44px; padding:0 10px; border-radius:22px; font-size:0.82rem; font-weight:800; color:#fdcb6e; background:rgba(253,203,110,0.14); border:1px solid rgba(253,203,110,0.4); letter-spacing:0.2px; }
         .speed-popup { position:absolute; bottom:56px; left:50%; transform:translateX(-50%); background:rgba(16,18,26,0.98); border:2px solid var(--accent2); border-radius:14px; padding:6px; display:none; flex-direction:row; gap:6px; z-index:30; box-shadow:0 8px 26px rgba(0,0,0,0.85); pointer-events:auto; }
         .speed-popup.show { display:flex; }
+        .more-wrap { position:relative; display:flex; align-items:center; justify-content:center; }
+        #moreMenu { left:auto; right:-6px; transform:none; flex-direction:column; min-width:190px; }
+        #moreMenu .speed-opt { text-align:left; display:flex; align-items:center; gap:9px; }
+        #moreMenu .speed-opt i { font-size:19px; }
+        #moreBtn.on { color:var(--accent2); }
+        #rightSidebar { background:var(--drawer); background:color-mix(in srgb, var(--drawer) calc(var(--dop,88) * 1%), transparent); }
+        #rightSidebar .drawer-header { background:var(--drawerhead); background:color-mix(in srgb, var(--drawerhead) calc(var(--dop,88) * 1% + (100 - var(--dop,88)) * 0.35%), transparent); }
         .speed-opt { background:#222533; border:2px solid rgba(255,255,255,0.12); color:#ddd; border-radius:10px; padding:7px 11px; font-size:0.82rem; font-weight:700; cursor:pointer; white-space:nowrap; transition:all 0.15s ease; }
         .speed-opt.active { background:rgba(253,203,110,0.22); border-color:#fdcb6e; color:#fdcb6e; }
         .speed-opt:focus, .speed-opt:focus-visible { outline:3px solid var(--accent2) !important; background:#163638 !important; color:#fff; transform:scale(1.06); }
@@ -368,7 +375,7 @@
         </div>
         <div class="ctrl-hint-pill" id="ctrlHintPill">◀ ▶ Buton Seç · OK: Çalıştır · ▼ / Çift OK: Kanal Listesi · Geri: Gizle</div>
         <div class="center-buttons" id="bottomControlBar">
-            <button class="ctrl-btn small" id="ytSearchBtn" onclick="openYtSearch()" title="YouTube'da ara"><i class="material-icons-round">search</i></button>
+            <button class="ctrl-btn small" id="ytSearchBtn" onclick="openYtSearch()" title="YouTube'da ara" style="display:none"><i class="material-icons-round">search</i></button>
             <button class="ctrl-btn small" id="ytChanBtn" onclick="ytOpenCurChannel()" title="Kanalı aç" style="display:none"><i class="material-icons-round">person</i></button>
             <button class="ctrl-btn small" id="ccBtn" onclick="ccClick()" title="Altyazı Aç/Kapat (4 sn basılı tut: ayarlar)"><i class="material-icons-round">closed_caption</i></button>
             <button class="ctrl-btn" id="rewindBtn" onclick="triggerSingleSeek(-1)" title="10 Saniye Geri Sar"><i class="material-icons-round">replay_10</i></button>
@@ -385,10 +392,18 @@
                     <button type="button" class="speed-opt" data-rate="2" onclick="selectPlaybackSpeed(2.0, event)">2x</button>
                 </div>
             </div>
-            <button class="ctrl-btn small" id="loopBtn" onclick="ytLoopCycle()" title="Döngü: kapalı / video / liste"><i class="material-icons-round" id="loopIcon">repeat</i></button>
+            <button class="ctrl-btn small" id="loopBtn" onclick="ytLoopCycle()" title="Döngü: kapalı / video / liste" style="display:none"><i class="material-icons-round" id="loopIcon">repeat</i></button>
             <button class="ctrl-btn small" id="favBtn" onclick="ytMainFav()" title="Favori"><i class="material-icons-round" id="favIcon">star_border</i></button>
             <button class="ctrl-btn small" id="infoBtn" onclick="openInfoModal()" title="Bilgi"><i class="material-icons-round">info</i></button>
-            <button class="ctrl-btn small" id="castBtn" onclick="castStart()" title="Yayını TV'ye gönder (Cast)"><i class="material-icons-round">cast</i></button>
+            <button class="ctrl-btn small" id="castBtn" onclick="castStart()" title="Yayını TV'ye gönder (Cast)" style="display:none"><i class="material-icons-round">cast</i></button>
+            <div class="more-wrap" id="moreWrap">
+                <button class="ctrl-btn small" id="moreBtn" onclick="toggleMoreMenu(event)" title="Diğer: YouTube'da ara, döngü, TV'ye gönder"><i class="material-icons-round">more_horiz</i></button>
+                <div class="speed-popup" id="moreMenu">
+                    <button type="button" class="speed-opt" onclick="moreDo('search',event)"><i class="material-icons-round">search</i>YouTube'da ara</button>
+                    <button type="button" class="speed-opt" onclick="moreDo('loop',event)"><i class="material-icons-round" id="moreLoopIcon">repeat</i><span id="moreLoopTxt">Döngü: kapalı</span></button>
+                    <button type="button" class="speed-opt" onclick="moreDo('cast',event)"><i class="material-icons-round">cast</i>TV'ye gönder</button>
+                </div>
+            </div>
         </div>
     </div>
     <div class="seek-bar-wrap" id="seekBarWrap">
@@ -523,6 +538,8 @@
                 <div class="sub-module" data-stab="sys">
                     <span class="sub-module-title" style="color:var(--accent2);">Görünüm Renkleri</span>
                     <button class="btn" id="uiColorsToggle" style="width:100%;" onclick="toggleUiColors()">▸ Görünüm renklerini düzenle</button>
+                    <div style="margin:10px 0 4px; font-size:0.82rem; color:#aaa;">Liste arka plan şeffaflığı: <b id="dopVal">88%</b></div>
+                    <input type="range" id="dopRange" min="40" max="100" step="2" value="88" style="width:100%; position:static;" oninput="setDrawerOp(this.value)">
                     <div id="uiColorsBox" style="display:none;">
                     <div class="ui-sec">Arkaplan</div><div id="swBg" class="cs-col"></div>
                     <div class="ui-sec">Menü</div><div id="swPanel" class="cs-col"></div>
@@ -1544,6 +1561,25 @@
     function closeSpeedMenu() {
         const sp = document.getElementById('speedPopup');
         if (sp) sp.classList.remove('show');
+        const mm = document.getElementById('moreMenu'); if (mm) mm.classList.remove('show');
+        const mb = document.getElementById('moreBtn'); if (mb) mb.classList.remove('on');
+    }
+    function toggleMoreMenu(ev) {
+        if (ev) ev.stopPropagation();
+        const mm = document.getElementById('moreMenu'); if (!mm) return;
+        const open = !mm.classList.contains('show');
+        closeSpeedMenu();
+        if (open) { mm.classList.add('show'); const mb = document.getElementById('moreBtn'); if (mb) mb.classList.add('on'); const f = mm.querySelector('.speed-opt'); if (f) try { f.focus({ preventScroll: true }); } catch (e) { f.focus(); } }
+        else { const mb = document.getElementById('moreBtn'); if (mb) try { mb.focus({ preventScroll: true }); } catch (e) { mb.focus(); } }
+        resetControlsTimer();
+    }
+    function moreDo(a, ev) {
+        if (ev) ev.stopPropagation();
+        closeSpeedMenu();
+        const mb = document.getElementById('moreBtn');
+        if (a === 'search') { try { openYtSearch(); } catch (e) {} return; }
+        if (a === 'loop') { try { ytLoopCycle(); } catch (e) {} if (mb) try { mb.focus({ preventScroll: true }); } catch (e) {} resetControlsTimer(); return; }
+        if (a === 'cast') { try { castStart(); } catch (e) {} }
     }
     function hideControlsNow() {
         clearTimeout(controlsTimer);
@@ -4414,6 +4450,8 @@ async function resetQuarantine() {
         try { const vd = document.getElementById('localPlayer'); if (vd) vd.loop = (ytLoopMode === 'one'); } catch (e) {}
         const b = document.getElementById('loopBtn'), ic = document.getElementById('loopIcon'); if (!b || !ic) return;
         b.classList.toggle('on', ytLoopMode !== 'off'); const txt = ytLoopMode === 'one' ? 'repeat_one' : 'repeat'; if (ic.innerText !== txt) ic.innerText = txt;
+        const mi = document.getElementById('moreLoopIcon'), mt = document.getElementById('moreLoopTxt'); if (mi && mi.innerText !== txt) mi.innerText = txt; if (mt) { const l = 'Döngü: ' + (ytLoopMode === 'one' ? 'video' : ytLoopMode === 'all' ? 'liste' : 'kapalı'); if (mt.innerText !== l) mt.innerText = l; }
+        const mbb = document.getElementById('moreBtn'); if (mbb) mbb.classList.toggle('on', ytLoopMode !== 'off' || (document.getElementById('moreMenu') && document.getElementById('moreMenu').classList.contains('show')));
     }
     function ytLoopCycle() {
         const ch = allChannels[curIdx]; if (!ch) return;
@@ -7145,6 +7183,14 @@ async function resetQuarantine() {
     function uiSlide(key, dir, big) { const base = key.replace(/L$/, ''), o = getUi(); const cur = o[key] != null ? o[key] : (key === base ? 0.5 : UI_KINDS[base].q0); setUiPos(key, cur + dir * (big ? 0.05 : 0.025)); }
     function uiPtr(e, key) { const r = e.currentTarget.getBoundingClientRect(); setUiPos(key, (e.clientX - r.left) / r.width); }
     function resetUiColors() { try { localStorage.removeItem('tv_ui'); } catch (e) {} applyUiColors(); uiPaint(); showOSD('Renkler', 'Varsayılana döndü'); }
+    function setDrawerOp(v, nosave) {
+        v = Math.max(40, Math.min(100, parseInt(v, 10) || 88));
+        document.documentElement.style.setProperty('--dop', v);
+        const l = document.getElementById('dopVal'); if (l) l.textContent = v + '%';
+        const r = document.getElementById('dopRange'); if (r && +r.value !== v) r.value = v;
+        if (!nosave) try { localStorage.setItem('tv_drawer_op', String(v)); } catch (e) {}
+    }
+    (function () { let v = 88; try { const s = localStorage.getItem('tv_drawer_op'); if (s) v = +s; } catch (e) {} setDrawerOp(v, true); })();
     function toggleUiColors() { const b = document.getElementById('uiColorsBox'); if (!b) return; const open = b.style.display === 'none'; b.style.display = open ? 'block' : 'none'; const bt = document.getElementById('uiColorsToggle'); if (bt) bt.textContent = (open ? '▾' : '▸') + ' Görünüm renklerini düzenle'; invalidateLeftNav(); }
     function toggleThemeList() { const el = document.getElementById('themeBtns'); if (!el) return; el.style.display = el.style.display === 'none' ? 'grid' : 'none'; invalidateLeftNav(); }
     function applyUiColors() {
@@ -9308,8 +9354,9 @@ function playAudioDirect(video, url, token) {
             return;
         }
 
-        if (ctrlVisible && speedPopupEl && speedPopupEl.classList.contains('show')) {
-            const spOpts = Array.from(speedPopupEl.querySelectorAll('.speed-opt'));
+        const popOpen = [speedPopupEl, document.getElementById('moreMenu')].find(x => x && x.classList.contains('show'));
+        if (ctrlVisible && popOpen) {
+            const spOpts = Array.from(popOpen.querySelectorAll('.speed-opt'));
             const spIdx = spOpts.indexOf(ae);
             resetControlsTimer();
             if (k === 'ArrowLeft' || k === 'ArrowUp') {
@@ -9341,9 +9388,9 @@ function playAudioDirect(video, url, token) {
             }
         }
         const bottomBtns = [
-            document.getElementById('ytSearchBtn'), document.getElementById('ytChanBtn'), document.getElementById('ccBtn'), document.getElementById('rewindBtn'), document.getElementById('playPauseBtn'),
+            document.getElementById('ytChanBtn'), document.getElementById('ccBtn'), document.getElementById('rewindBtn'), document.getElementById('playPauseBtn'),
             document.getElementById('forwardBtn'), document.getElementById('muteBtn'),
-            document.getElementById('speedBtn'), document.getElementById('loopBtn'), document.getElementById('favBtn'), document.getElementById('infoBtn'), document.getElementById('castBtn')
+            document.getElementById('speedBtn'), document.getElementById('favBtn'), document.getElementById('infoBtn'), document.getElementById('moreBtn')
         ].filter(b => b && b.getClientRects().length);
         const inBottomIdx = bottomBtns.indexOf(ae);
 
