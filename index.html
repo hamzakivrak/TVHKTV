@@ -7693,8 +7693,8 @@ async function resetQuarantine() {
         });
         if (k === 'ArrowUp' || k === 'ArrowDown') {
             const c = []; let md = 1e12;
-            list.forEach(el => { if (el === ae) return; const q = el.getBoundingClientRect(), dy = q.top + q.height / 2 - cy, dx = q.left + q.width / 2 - cx; if (k === 'ArrowDown' ? dy <= 4 : dy >= -4) return; c.push({ el, ady: Math.abs(dy), adx: Math.abs(dx) }); md = Math.min(md, Math.abs(dy)); });
-            let bb = null, bd = 1e12; c.forEach(x => { if (x.ady < md + 14 && x.adx < bd) { bd = x.adx; bb = x.el; } }); best = bb;
+            list.forEach(el => { if (el === ae) return; const q = el.getBoundingClientRect(), dy = q.top - r.top, dx = q.left + q.width / 2 - cx; if (k === 'ArrowDown' ? dy <= r.height * 0.4 || dy <= 12 : dy >= -12) return; c.push({ el, ady: Math.abs(dy), adx: Math.abs(dx) }); md = Math.min(md, Math.abs(dy)); });
+            let bb = null, bd = 1e12; c.forEach(x => { if (x.ady < md + 24 && x.adx < bd) { bd = x.adx; bb = x.el; } }); best = bb;
         }
         if (false && (k === 'ArrowUp' || k === 'ArrowDown') && ae.classList && ae.classList.contains('ytx-card')) {
             let pb = null, ps = 1e12;
@@ -7718,7 +7718,12 @@ async function resetQuarantine() {
         }
         else if (k === 'ArrowDown') { const mb = document.querySelector('#ytxPanel [data-yx="more"]'); if (mb) mb.focus(); }
         else if ((k === 'ArrowLeft' || k === 'ArrowRight') && ae.closest && ae.closest('#ytxPanel')) {
-            const rw = ae.closest('.ytx-row.ytx-top'); if (rw) rw.scrollLeft += k === 'ArrowRight' ? 120 : -120;
+            const rw = ae.closest('.ytx-row.ytx-top');
+            if (rw) rw.scrollLeft += k === 'ArrowRight' ? 120 : -120;
+            else {
+                const hd = ['filterInput', 'kbBtn', 'voiceBtn', 'clearFilterBtn', 'rightCountrySelect', 'rightSettingsBtn'].map(id => document.getElementById(id)).filter(el => el && el.getClientRects().length);
+                const tg = k === 'ArrowLeft' ? hd[0] : hd[hd.length - 1]; if (tg) { if (ae.classList.contains('ytx-card')) YTX.lastCard = ae.getAttribute('data-yx'); tg.focus(); const pn = document.getElementById('ytxPanel'); if (pn) pn.scrollTop = 0; }
+            }
         }
     }
     function ytxHandleKey(e, k, kc, ae) {
