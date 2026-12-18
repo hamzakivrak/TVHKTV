@@ -8326,7 +8326,6 @@ async function resetQuarantine() {
     }
     function ytHoldSwitch(k) {
         const rs = document.getElementById('rightSidebar'); if (!rs || rs.classList.contains('open')) return;
-        try { if (k === 'ArrowUp') prevCh(); else nextCh(); } catch (x) {}
         const wantYt = k === 'ArrowUp';
         openRightSidebar();
         if (rs.classList.contains('open')) {
@@ -8337,7 +8336,7 @@ async function resetQuarantine() {
             setTimeout(() => { rs.style.transition = ''; }, 260);
         }
     }
-    window.addEventListener('keyup', function (e) { if ((e.key === 'ArrowUp' || e.key === 'ArrowDown') && _dblK.h) { clearTimeout(_dblK.h); _dblK.h = null; } }, true);
+    window.addEventListener('keyup', function (e) { if ((e.key === 'ArrowUp' || e.key === 'ArrowDown') && _dblK.h) { clearTimeout(_dblK.h); _dblK.h = null; e.preventDefault(); e.stopImmediatePropagation(); try { if (e.key === 'ArrowUp') nextCh(); else prevCh(); } catch (x) {} } }, true);
     window.addEventListener('keydown', function (e) {
         const k = e.key; if ((k !== 'ArrowUp' && k !== 'ArrowDown') || e.repeat) return;
         const rs = document.getElementById('rightSidebar');
@@ -8345,7 +8344,7 @@ async function resetQuarantine() {
             /* ana ekran: ▲ basılı tut = YouTube, ▼ basılı tut = TV kanalları çekmecesi (kayarak açılır) */
             const co = document.getElementById('controlsOverlay'), ls = document.getElementById('leftSidebar'), ae = document.activeElement, t0 = Date.now();
             if (easyMode || document.querySelector('.tv-modal-backdrop.show') || (ls && ls.classList.contains('open')) || (co && !co.classList.contains('hide')) || (document.getElementById('relStrip') || {}).classList && document.getElementById('relStrip').classList.contains('show') || (ae && /^(INPUT|SELECT|TEXTAREA)$/.test(ae.tagName))) { clearTimeout(_dblK.h); return; }
-            clearTimeout(_dblK.h); _dblK.hk = k;
+            clearTimeout(_dblK.h); _dblK.hk = k; e.preventDefault(); e.stopImmediatePropagation();
             _dblK.h = setTimeout(() => { _dblK.h = null; ytHoldSwitch(k); }, 550);
             return;
         }
