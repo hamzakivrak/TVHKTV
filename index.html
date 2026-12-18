@@ -427,6 +427,7 @@
                 <div class="speed-popup" id="moreMenu">
                     <button type="button" class="speed-opt" onclick="moreDo('search',event)"><i class="material-icons-round">search</i>YouTube'da ara</button>
                     <button type="button" class="speed-opt" onclick="moreDo('cast',event)"><i class="material-icons-round">cast</i>TV'ye gönder</button>
+                    <button type="button" class="speed-opt" onclick="moreDo('q',event)"><i class="material-icons-round">hd</i><span id="qPrefTxt">Kalite: Otomatik</span></button>
                     <button type="button" class="speed-opt" onclick="moreDo('rel',event)"><i class="material-icons-round">playlist_play</i>Önerilen videolar</button>
                     <button type="button" class="speed-opt" onclick="moreDo('auto',event)"><i class="material-icons-round">skip_next</i><span id="relAutoTxt">Otomatik oynat: kapalı</span></button>
                     <button type="button" class="speed-opt" onclick="moreDo('guide',event)"><i class="material-icons-round">help_outline</i>Kullanım rehberi</button>
@@ -893,7 +894,7 @@
                 <li><b>Otomatik oynat</b> (varsayılan kapalı): ⋯ menüsünden açarsan video bitince önerilen sıradaki video açılır</li>
                 <li><b>Altyazı düğmesi</b>: OK aç / kapat; 4 sn basılı tut ya da Menü tuşu: altyazı ayarları</li>
                 <li><b>🔁 düğmesi</b>: döngü (kapalı / video / liste)</li>
-                <li><b>⋯ düğmesi</b>: YouTube'da ara, önerilen videolar, otomatik oynat, TV'ye gönder, bu rehber</li>
+                <li><b>⋯ düğmesi</b>: YouTube'da ara, kalite (otomatik / en düşük / orta / en yüksek), önerilen videolar, otomatik oynat, TV'ye gönder, bu rehber</li>
                 <li><b>👤 düğmesi</b> (YouTube videosunda): videonun kanalını aç</li>
             </ul>
             <b>Listeler ve YouTube arama</b>
@@ -1673,6 +1674,7 @@
     }
     function moreDo(a, ev) {
         if (ev) ev.stopPropagation();
+        if (a === 'q') { qCycle(); return; }
         closeSpeedMenu();
         const mb = document.getElementById('moreBtn');
         if (a === 'search') { try { openYtSearch(); } catch (e) {} return; }
@@ -2974,7 +2976,9 @@
                 } catch (e) {}
             };
         }
-        return new Hls(baseCfg);
+        const _h = new Hls(baseCfg);
+        try { _h.on(Hls.Events.MANIFEST_PARSED, () => { if (_h === hls) qApplyHls(_h); }); } catch (e) {}
+        return _h;
     }
 
 
@@ -3928,7 +3932,7 @@ async function resetQuarantine() {
             let c = null;
             if (d.livestream && d.hls) c = { url: d.hls, mime: 'application/x-mpegurl', type: 'hls' };
             else {
-                const v = (d.videoStreams || []).filter(x => !x.videoOnly && /mp4/.test(x.mimeType || '') && x.url).sort((x, y) => (y.height || 0) - (x.height || 0))[0];
+                const v = ytPickQ((d.videoStreams || []).filter(x => !x.videoOnly && /mp4/.test(x.mimeType || '') && x.url).sort((x, y) => (y.height || 0) - (x.height || 0)), x => x.height);
                 if (v) c = { url: v.url, mime: 'video/mp4', type: 'mp4', height: v.height || 0 };
                 else if (d.hls) c = { url: d.hls, mime: 'application/x-mpegurl', type: 'hls' };
             }
@@ -3948,7 +3952,7 @@ async function resetQuarantine() {
             let c = null;
             if (d.liveNow && d.hlsUrl) c = { url: ytAbs(a, d.hlsUrl), mime: 'application/x-mpegurl', type: 'hls' };
             else {
-                const v = (d.formatStreams || []).filter(x => /mp4/.test(x.type || '') && x.url).sort((x, y) => (parseInt(y.resolution || y.qualityLabel || '0', 10) || 0) - (parseInt(x.resolution || x.qualityLabel || '0', 10) || 0))[0];
+                const v = ytPickQ((d.formatStreams || []).filter(x => /mp4/.test(x.type || '') && x.url).sort((x, y) => (parseInt(y.resolution || y.qualityLabel || '0', 10) || 0) - (parseInt(x.resolution || x.qualityLabel || '0', 10) || 0)), x => parseInt(x.resolution || x.qualityLabel || '0', 10) || 0);
                 if (v) c = { url: ytAbs(a, v.url), mime: 'video/mp4', type: 'mp4', height: parseInt(v.resolution || v.qualityLabel || '0', 10) || 0 };
             }
             if (!c) throw new Error('invidious: akış yok');
@@ -8050,6 +8054,41 @@ async function resetQuarantine() {
         }
         if (k === 'ArrowDown' && !e.repeat && relCanOpen()) { e.preventDefault(); e.stopImmediatePropagation(); relOpen(); }
     }, true);
+
+    /* ---- Oynatma kalitesi tercihi: otomatik / en düşük / orta / en yüksek ---- */
+    var qPref = 'auto'; try { const q = localStorage.getItem('tv_q_pref'); if (['auto', 'low', 'mid', 'high'].includes(q)) qPref = q; } catch (e) {}
+    const Q_LABEL = { auto: 'Otomatik', low: 'En düşük', mid: 'Orta', high: 'En yüksek' };
+    function qEff() { return (qPref === 'auto' && typeof useLowQuality === 'function' && useLowQuality()) ? 'low' : qPref; }
+    function ytPickQ(arr, hf) {
+        if (!arr || !arr.length) return undefined;
+        const e = qEff();
+        if (e === 'low') return arr[arr.length - 1];
+        if (e === 'mid') { let b = arr[0], bd = 1e9; arr.forEach(x => { const d = Math.abs((hf(x) || 0) - 480); if (d < bd) { bd = d; b = x; } }); return b; }
+        return arr[0];
+    }
+    function qApplyHls(h) {
+        h = h || hls; if (!h || !Array.isArray(h.levels) || h.levels.length < 2) return;
+        const e = qEff(); if (qPref === 'auto' && e !== 'low') return;
+        const idx = h.levels.map((l, i) => ({ i, b: l.bitrate || 0, h: l.height || 0 })).sort((a, b) => (a.h - b.h) || (a.b - b.b));
+        let pick = idx[idx.length - 1].i;
+        if (e === 'low') pick = idx[0].i; else if (e === 'mid') pick = idx[Math.floor((idx.length - 1) / 2)].i;
+        try { h.autoLevelCapping = -1; h.currentLevel = pick; } catch (er) {}
+    }
+    function qPaint() { const el = document.getElementById('qPrefTxt'); if (el) el.textContent = 'Kalite: ' + Q_LABEL[qPref]; }
+    function qCycle() {
+        const o = ['auto', 'low', 'mid', 'high']; qPref = o[(o.indexOf(qPref) + 1) % o.length];
+        try { localStorage.setItem('tv_q_pref', qPref); } catch (e) {}
+        qPaint(); let note = '';
+        try { if (hls && Array.isArray(hls.levels) && hls.levels.length > 1) { if (qPref === 'auto') { hls.currentLevel = -1; hls.autoLevelCapping = -1; applyQualityPolicy(); } else qApplyHls(hls); note = 'Yayına uygulandı'; } } catch (e) {}
+        try { if (ytPlayer && typeof ytPlayer.setPlaybackQuality === 'function' && document.getElementById('ytContainer').style.display === 'block') { ytPlayer.setPlaybackQuality({ auto: 'default', low: 'small', mid: 'large', high: 'hd1080' }[qPref]); note = note || 'YouTube kendi oynatıcısında kaliteyi kendisi belirleyebilir'; } } catch (e) {}
+        try {
+            const ch = allChannels[curIdx], id = ytCurVid();
+            if (id && ch && ch._yx) { const st = getMediaTimeState(); if (st.engine !== 'yt' && st.seekable && st.duration > 30) { const pos = st.current; play(curIdx, 0); ytResume = { id, t: pos, until: Date.now() + 30000 }; note = 'Video yeni kaliteyle yeniden açılıyor'; } }
+            else if (id && !note) note = 'Sonraki videodan itibaren geçerli';
+        } catch (e) {}
+        showOSD('Kalite: ' + Q_LABEL[qPref], note);
+    }
+    try { qPaint(); } catch (e) {}
     try { relAutoPaint(); } catch (e) {}
     var _lastListVal = 'tr', _drawerOpenedAt = 0, _drawerRestored = false;
     (function () {
