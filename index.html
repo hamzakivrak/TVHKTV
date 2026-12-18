@@ -111,6 +111,11 @@
         body.touch-ui .ytx-btns, .ytx-card:hover .ytx-btns { display:flex; }
         /* ---- Video kartları: hafif 3D / yumuşak hareket (yalnız transform+opacity, TV'de hafif) ---- */
         .ytx-grid { perspective:900px; }
+        #holdPill { position:fixed; left:50%; top:16%; transform:translateX(-50%); z-index:99999; background:rgba(15,16,24,.92); color:#fff; border:2px solid var(--accent2,#00cec9); border-radius:16px; padding:10px 18px 12px; font-weight:700; font-size:1.05rem; display:none; min-width:220px; text-align:center; pointer-events:none; box-shadow:0 8px 28px rgba(0,0,0,.6); }
+        #holdPill.show { display:block; }
+        #holdPill .hp-bar { height:5px; border-radius:3px; background:rgba(255,255,255,.18); margin-top:8px; overflow:hidden; }
+        #holdPill .hp-bar i { display:block; height:100%; width:0; background:var(--accent2,#00cec9); }
+        #holdPill.go .hp-bar i { width:100%; transition:width var(--hp,300ms) linear; }
         .ytx-rsec { margin:0 0 6px; }
         .ytx-hrow { display:flex; gap:12px; overflow-x:auto; overflow-y:hidden; padding:12px 8px 18px; scrollbar-width:none; perspective:900px; }
         .ytx-hrow::-webkit-scrollbar { display:none; }
@@ -879,6 +884,7 @@
 </div>
 
 
+<div id="holdPill"><span id="holdPillTxt"></span><div class="hp-bar"><i></i></div></div>
 <div id="relStrip" class="rel-strip"><div class="rel-head"><span id="relHead">▶ Önerilen videolar</span><button type="button" onclick="relClose()">✕ Kapat</button></div><div class="rel-row" id="relRow"></div></div>
 <div id="guideModal" class="tv-modal-backdrop" onclick="if(Date.now()-modalOpenedAt>400) closeGuide()">
     <div class="tv-modal-card info-card guide-card" onclick="event.stopPropagation()">
@@ -8328,7 +8334,18 @@ async function resetQuarantine() {
             setTimeout(() => { rs.style.transition = ''; _slideBusy = false; }, dur + 30);
         }, dur);
     }
+    var _hpT = null;
+    function holdHint(k, delay, dur) {
+        holdHintOff();
+        _hpT = setTimeout(() => {
+            const p = document.getElementById('holdPill'); if (!p) return;
+            document.getElementById('holdPillTxt').textContent = k === 'ArrowUp' ? '▲ YouTube arama açılıyor…' : '▼ TV kanalları açılıyor…';
+            p.style.setProperty('--hp', dur + 'ms'); p.classList.remove('go'); p.classList.add('show'); void p.offsetWidth; p.classList.add('go');
+        }, delay);
+    }
+    function holdHintOff() { clearTimeout(_hpT); _hpT = null; const p = document.getElementById('holdPill'); if (p) p.classList.remove('show', 'go'); }
     function ytHoldSwitch(k) {
+        holdHintOff();
         const rs = document.getElementById('rightSidebar'); if (!rs || rs.classList.contains('open')) return;
         const wantYt = k === 'ArrowUp';
         openRightSidebar();
@@ -8343,7 +8360,7 @@ async function resetQuarantine() {
     function ytNormKey(e) { const kc = e.keyCode || e.which || 0; let k = e.key; if (!k || k === 'Unidentified' || k === 'Process') k = (typeof TV_KC !== 'undefined' && TV_KC[kc]) || k; return k; }
     window.addEventListener('keyup', function (e) {
         const k = ytNormKey(e); if (k !== 'ArrowUp' && k !== 'ArrowDown') return;
-        _dblK.dk = ''; _dblK.dt = 0;
+        _dblK.dk = ''; _dblK.dt = 0; holdHintOff();
         if (_dblK.fired === k) { _dblK.fired = ''; e.preventDefault(); e.stopImmediatePropagation(); return; }
         if (_dblK.h) { clearTimeout(_dblK.h); _dblK.h = null; e.preventDefault(); e.stopImmediatePropagation(); try { if (k === 'ArrowUp') nextCh(); else prevCh(); } catch (x) {} }
     }, true);
@@ -8360,6 +8377,7 @@ async function resetQuarantine() {
             if (easyMode || document.querySelector('.tv-modal-backdrop.show') || (ls && ls.classList.contains('open')) || (co && !co.classList.contains('hide') && ae && ae.closest && ae.closest('#bottomControlBar')) || (document.getElementById('relStrip') || {}).classList && document.getElementById('relStrip').classList.contains('show') || (ae && /^(INPUT|SELECT|TEXTAREA)$/.test(ae.tagName))) { clearTimeout(_dblK.h); return; }
             clearTimeout(_dblK.h); _dblK.hk = k; e.preventDefault(); e.stopImmediatePropagation();
             _dblK.h = setTimeout(() => { _dblK.h = null; _dblK.fired = k; ytHoldSwitch(k); }, 400);
+            holdHint(k, 110, 290);
             return;
         }
         return;
@@ -9053,6 +9071,7 @@ function playAudioDirect(video, url, token) {
 
         clearOkTimers();
         okLongPressFired = false;
+        { const pr0 = pwEl.getBoundingClientRect(), fx0 = (t.clientX - pr0.left) / (pr0.width || 1), fy0 = (t.clientY - pr0.top) / (pr0.height || 1); if (!easyMode && fx0 >= 0.3 && fx0 <= 0.7) { if (fy0 < 0.28) holdHint('ArrowUp', 150, 350); else if (fy0 > 0.72) holdHint('ArrowDown', 150, 350); } }
         if (easyMode) {
             okHoldHintTimer = setTimeout(() => {
                 if (touchGestureState.active && !touchGestureState.moved) {
@@ -9091,12 +9110,13 @@ function playAudioDirect(video, url, token) {
         const dy = t.clientY - touchGestureState.startY;
         if (Math.abs(dx) > 14 || Math.abs(dy) > 14) {
             touchGestureState.moved = true;
-            clearOkTimers();
+            clearOkTimers(); holdHintOff();
         }
     }, { passive: true });
 
 
     pwEl.addEventListener('touchend', (e) => {
+        holdHintOff();
         clearOkTimers();
         if (hold2xActive) stopHold2xSpeed();
         setTimeout(() => { setIgnoreKeyUntilRelease(false); }, 150);
@@ -9191,6 +9211,7 @@ function playAudioDirect(video, url, token) {
 
 
     pwEl.addEventListener('touchcancel', () => {
+        holdHintOff();
         clearOkTimers();
         if (hold2xActive) stopHold2xSpeed();
         touchGestureState.active = false;
