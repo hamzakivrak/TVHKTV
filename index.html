@@ -8343,13 +8343,16 @@ async function resetQuarantine() {
     function ytNormKey(e) { const kc = e.keyCode || e.which || 0; let k = e.key; if (!k || k === 'Unidentified' || k === 'Process') k = (typeof TV_KC !== 'undefined' && TV_KC[kc]) || k; return k; }
     window.addEventListener('keyup', function (e) {
         const k = ytNormKey(e); if (k !== 'ArrowUp' && k !== 'ArrowDown') return;
+        _dblK.dk = ''; _dblK.dt = 0;
         if (_dblK.fired === k) { _dblK.fired = ''; e.preventDefault(); e.stopImmediatePropagation(); return; }
         if (_dblK.h) { clearTimeout(_dblK.h); _dblK.h = null; e.preventDefault(); e.stopImmediatePropagation(); try { if (k === 'ArrowUp') nextCh(); else prevCh(); } catch (x) {} }
     }, true);
     window.addEventListener('keydown', function (e) {
         const k = ytNormKey(e); if (k !== 'ArrowUp' && k !== 'ArrowDown') return;
+        const tn = Date.now(), isRep = e.repeat || (_dblK.dk === k && tn - (_dblK.dt || 0) < 300);
+        _dblK.dk = k; _dblK.dt = tn;
         if (_dblK.fired === k) { e.preventDefault(); e.stopImmediatePropagation(); return; }
-        if (e.repeat) { if (_dblK.h && _dblK.hk === k) { clearTimeout(_dblK.h); _dblK.h = null; _dblK.fired = k; e.preventDefault(); e.stopImmediatePropagation(); ytHoldSwitch(k); } return; }
+        if (isRep) { if (_dblK.h && _dblK.hk === k) { clearTimeout(_dblK.h); _dblK.h = null; _dblK.fired = k; e.preventDefault(); e.stopImmediatePropagation(); ytHoldSwitch(k); } return; }
         const rs = document.getElementById('rightSidebar');
         if (rs && !rs.classList.contains('open')) {
             /* ana ekran: ▲ basılı tut = YouTube, ▼ basılı tut = TV kanalları çekmecesi (kayarak açılır) */
