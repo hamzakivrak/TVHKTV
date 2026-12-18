@@ -400,9 +400,9 @@
             <button class="ctrl-btn small" id="ytSearchBtn" onclick="openYtSearch()" title="YouTube'da ara" style="display:none"><i class="material-icons-round">search</i></button>
             <button class="ctrl-btn small" id="ytChanBtn" onclick="ytOpenCurChannel()" title="Kanalı aç" style="display:none"><i class="material-icons-round">person</i></button>
             <button class="ctrl-btn small" id="ccBtn" onclick="ccClick()" title="Altyazı Aç/Kapat (4 sn basılı tut: ayarlar)"><i class="material-icons-round">closed_caption</i></button>
-            <button class="ctrl-btn" id="rewindBtn" onclick="triggerSingleSeek(-1)" title="10 Saniye Geri Sar"><i class="material-icons-round">replay_10</i></button>
+            <button class="ctrl-btn" id="rewindBtn" onclick="triggerSingleSeek(-1)" title="10 Saniye Geri Sar" style="display:none"><i class="material-icons-round">replay_10</i></button>
             <button class="ctrl-btn main" id="playPauseBtn" onclick="togglePlayPause()" title="Oynat / Duraklat"><i class="material-icons-round" id="playIcon">play_arrow</i></button>
-            <button class="ctrl-btn" id="forwardBtn" onclick="triggerSingleSeek(1)" title="10 Saniye İleri Sar"><i class="material-icons-round">forward_10</i></button>
+            <button class="ctrl-btn" id="forwardBtn" onclick="triggerSingleSeek(1)" title="10 Saniye İleri Sar" style="display:none"><i class="material-icons-round">forward_10</i></button>
             <button class="ctrl-btn small" id="muteBtn" onclick="toggleMute()" title="Sesi Kapat / Aç"><i class="material-icons-round" id="muteIcon">volume_up</i></button>
             <span class="bar-br" style="display:none"></span>
             <div class="speed-ctrl-wrap" id="speedCtrlWrap">
@@ -414,7 +414,7 @@
                     <button type="button" class="speed-opt" data-rate="2" onclick="selectPlaybackSpeed(2.0, event)">2x</button>
                 </div>
             </div>
-            <button class="ctrl-btn small" id="loopBtn" onclick="ytLoopCycle()" title="Döngü: kapalı / video / liste" style="display:none"><i class="material-icons-round" id="loopIcon">repeat</i></button>
+            <button class="ctrl-btn small" id="loopBtn" onclick="ytLoopCycle()" title="Döngü: kapalı / video / liste"><i class="material-icons-round" id="loopIcon">repeat</i></button>
             <button class="ctrl-btn small" id="favBtn" onclick="ytMainFav()" title="Favori"><i class="material-icons-round" id="favIcon">star_border</i></button>
             <button class="ctrl-btn small" id="infoBtn" onclick="openInfoModal()" title="Bilgi"><i class="material-icons-round">info</i></button>
             <button class="ctrl-btn small" id="castBtn" onclick="castStart()" title="Yayını TV'ye gönder (Cast)" style="display:none"><i class="material-icons-round">cast</i></button>
@@ -422,10 +422,9 @@
                 <button class="ctrl-btn small" id="moreBtn" onclick="toggleMoreMenu(event)" title="Diğer: YouTube'da ara, döngü, TV'ye gönder"><i class="material-icons-round">more_horiz</i></button>
                 <div class="speed-popup" id="moreMenu">
                     <button type="button" class="speed-opt" onclick="moreDo('search',event)"><i class="material-icons-round">search</i>YouTube'da ara</button>
-                    <button type="button" class="speed-opt" onclick="moreDo('loop',event)"><i class="material-icons-round" id="moreLoopIcon">repeat</i><span id="moreLoopTxt">Döngü: kapalı</span></button>
                     <button type="button" class="speed-opt" onclick="moreDo('cast',event)"><i class="material-icons-round">cast</i>TV'ye gönder</button>
                     <button type="button" class="speed-opt" onclick="moreDo('rel',event)"><i class="material-icons-round">playlist_play</i>Önerilen videolar</button>
-                    <button type="button" class="speed-opt" onclick="moreDo('auto',event)"><i class="material-icons-round">skip_next</i><span id="relAutoTxt">Otomatik oynat: açık</span></button>
+                    <button type="button" class="speed-opt" onclick="moreDo('auto',event)"><i class="material-icons-round">skip_next</i><span id="relAutoTxt">Otomatik oynat: kapalı</span></button>
                     <button type="button" class="speed-opt" onclick="moreDo('guide',event)"><i class="material-icons-round">help_outline</i>Kullanım rehberi</button>
                 </div>
             </div>
@@ -887,9 +886,10 @@
             <b>Alt kontrol çubuğu</b>
             <ul>
                 <li><b>◀ ▶</b>: düğme seç, <b>OK</b>: çalıştır, <b>▼</b>: kanal listesi (YouTube videosunda: önerilen / sıradaki videolar şeridi; şeritte ▼ tam liste, ▲ ya da Geri kapatır)</li>
-                <li><b>Otomatik oynat</b>: video bitince önerilen sıradaki video açılır; ⋯ menüsünden açılıp kapatılır</li>
+                <li><b>Otomatik oynat</b> (varsayılan kapalı): ⋯ menüsünden açarsan video bitince önerilen sıradaki video açılır</li>
                 <li><b>Altyazı düğmesi</b>: OK aç / kapat; 4 sn basılı tut ya da Menü tuşu: altyazı ayarları</li>
-                <li><b>⋯ düğmesi</b>: YouTube'da ara, döngü (kapalı / video / liste), TV'ye gönder, bu rehber</li>
+                <li><b>🔁 düğmesi</b>: döngü (kapalı / video / liste)</li>
+                <li><b>⋯ düğmesi</b>: YouTube'da ara, önerilen videolar, otomatik oynat, TV'ye gönder, bu rehber</li>
                 <li><b>👤 düğmesi</b> (YouTube videosunda): videonun kanalını aç</li>
             </ul>
             <b>Listeler ve YouTube arama</b>
@@ -7941,7 +7941,7 @@ async function resetQuarantine() {
     /* ---- Mod giriş / çıkış ---- */
 
     /* ---- Önerilen / sıradaki videolar + otomatik oynat ---- */
-    var ytAutoRel = true; try { ytAutoRel = localStorage.getItem('tv_yt_autorel') !== '0'; } catch (e) {}
+    var ytAutoRel = false; try { ytAutoRel = localStorage.getItem('tv_yt_autorel') === '1'; } catch (e) {}
     var ytRelCache = {}, _relList = [], _relOpenedAt = 0, _relLastId = '', _relTimer = null, ytRelPlayed = [];
     function relAutoPaint() { const el = document.getElementById('relAutoTxt'); if (el) el.textContent = 'Otomatik oynat: ' + (ytAutoRel ? 'açık' : 'kapalı'); }
     function relAutoToggle() { ytAutoRel = !ytAutoRel; try { localStorage.setItem('tv_yt_autorel', ytAutoRel ? '1' : '0'); } catch (e) {} relAutoPaint(); showOSD('Otomatik oynat: ' + (ytAutoRel ? 'açık' : 'kapalı'), ytAutoRel ? 'Video bitince önerilen sıradaki video açılır' : ''); }
@@ -9653,9 +9653,9 @@ function playAudioDirect(video, url, token) {
             }
         }
         const bottomBtns = [
-            document.getElementById('ytChanBtn'), document.getElementById('ccBtn'), document.getElementById('rewindBtn'), document.getElementById('playPauseBtn'),
-            document.getElementById('forwardBtn'), document.getElementById('muteBtn'),
-            document.getElementById('speedBtn'), document.getElementById('favBtn'), document.getElementById('infoBtn'), document.getElementById('moreBtn')
+            document.getElementById('ytChanBtn'), document.getElementById('ccBtn'), document.getElementById('playPauseBtn'),
+            document.getElementById('muteBtn'),
+            document.getElementById('speedBtn'), document.getElementById('loopBtn'), document.getElementById('favBtn'), document.getElementById('infoBtn'), document.getElementById('moreBtn')
         ].filter(b => b && b.getClientRects().length);
         const inBottomIdx = bottomBtns.indexOf(ae);
 
@@ -9670,7 +9670,7 @@ function playAudioDirect(video, url, token) {
                 stopAcceleratingSeek();
                 if (inBottomIdx > 0) bottomBtns[inBottomIdx - 1].focus();
                 else if (inBottomIdx === -1) {
-                    const rw = document.getElementById('rewindBtn') || bottomBtns[0];
+                    const rw = document.getElementById('playPauseBtn') || bottomBtns[0];
                     if (rw) rw.focus();
                 }
                 updateControlHintPill();
@@ -9682,7 +9682,7 @@ function playAudioDirect(video, url, token) {
                 stopAcceleratingSeek();
                 if (inBottomIdx >= 0 && inBottomIdx < bottomBtns.length - 1) bottomBtns[inBottomIdx + 1].focus();
                 else if (inBottomIdx === -1) {
-                    const fw = document.getElementById('forwardBtn') || bottomBtns[0];
+                    const fw = document.getElementById('playPauseBtn') || bottomBtns[0];
                     if (fw) fw.focus();
                 }
                 updateControlHintPill();
