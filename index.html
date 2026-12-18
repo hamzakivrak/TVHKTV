@@ -8327,6 +8327,27 @@ async function resetQuarantine() {
     window.addEventListener('keydown', function (e) {
         const k = e.key; if ((k !== 'ArrowLeft' && k !== 'ArrowRight') || e.repeat) return;
         const rs = document.getElementById('rightSidebar');
+        if (rs && !rs.classList.contains('open')) {
+            /* ana ekran: 2x ► = YouTube, 2x ◄ = TV kanalları çekmecesi (kayarak açılır) */
+            const co = document.getElementById('controlsOverlay'), ls = document.getElementById('leftSidebar'), ae = document.activeElement, t0 = Date.now();
+            if (easyMode || document.querySelector('.tv-modal-backdrop.show') || (ls && ls.classList.contains('open')) || (co && !co.classList.contains('hide') && !(_dblK.m && t0 - _dblK.m.t < 450)) || (document.getElementById('relStrip') || {}).classList && document.getElementById('relStrip').classList.contains('show') || (ae && /^(INPUT|SELECT|TEXTAREA)$/.test(ae.tagName))) { _dblK.m = null; return; }
+            if (_dblK.m && _dblK.m.k === k && t0 - _dblK.m.t < 450) {
+                _dblK.m = null; e.preventDefault(); e.stopImmediatePropagation();
+                try { stopAcceleratingSeek(); } catch (x) {}
+                try { if (getMediaTimeState().seekable) seekRelative((k === 'ArrowRight' ? -10 : 10), 1); } catch (x) {}
+                const wantYt = k === 'ArrowRight';
+                openRightSidebar();
+                if (rs.classList.contains('open')) {
+                    if (wantYt) { if (!ytxMode) rightListChange('__ytx__'); } else if (ytxMode) rightListChange(_lastListVal || 'tr');
+                    showOSD(wantYt ? '▶ YouTube arama' : '📺 TV kanalları', '');
+                    rs.style.transition = 'none'; rs.style.transform = 'translateX(' + (wantYt ? 45 : -60) + '%)'; rs.style.opacity = '0.2'; void rs.offsetWidth;
+                    rs.style.transition = 'transform .22s ease-out, opacity .22s ease-out'; rs.style.transform = ''; rs.style.opacity = '';
+                    setTimeout(() => { rs.style.transition = ''; }, 260);
+                }
+                return;
+            }
+            _dblK.m = { k, t: t0 }; return;
+        }
         if (!rs || !rs.classList.contains('open') || !_drawerOpenedAt && !_dblK.o) return;
         const now = Date.now();
         if (document.querySelector('.tv-modal-backdrop.show')) { _dblK.k = ''; return; }
