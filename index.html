@@ -5721,6 +5721,7 @@ async function resetQuarantine() {
         const d = String(info.desc || '').trim();
         document.getElementById('infoDesc').innerHTML = d ? `<div class="info-desc">${esc(d.length > 600 ? d.slice(0, 600) + '…' : d)}</div>` : '';
         { const ia = document.getElementById('infoActions'); if (ia) ia.innerHTML = '<button class="btn" data-vid="' + esc(ytId) + '" data-title="' + esc(info.title || ch.name) + '" onclick="ytxCommentsFromBtn(this)" style="width:100%;margin-top:10px;background:var(--card);"><i class="material-icons-round" style="margin-right:6px;">forum</i> Yorumları Oku</button>' + (info.live ? '' : '<button class="btn" data-vid="' + esc(ytId) + '" data-title="' + esc(info.title || ch.name) + '" onclick="ytxSummarize(this.dataset.vid, this.dataset.title)" style="width:100%;margin-top:8px;background:var(--card);"><i class="material-icons-round" style="margin-right:6px;">auto_awesome</i> Yapay Zekâ Özeti</button>'); }
+        setTimeout(() => { try { const cb = document.querySelector('#infoActions .btn'), ae = document.activeElement, im = document.getElementById('infoModal'); if (cb && im && im.classList.contains('show') && (!ae || ae === document.body || ae.id === 'infoCloseBtn')) cb.focus({ preventScroll: true }); } catch (e) {} }, 80);
         renderQualityButtons();
         if (!info.title && !info.channel) document.getElementById('infoBody').insertAdjacentHTML('afterbegin', infoRow('Not', 'Ayrıntılar alınamadı (internet / API anahtarı)'));
     }
