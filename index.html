@@ -890,7 +890,8 @@
                 <li><b>OK (1 kez)</b>: alt kontrol çubuğunu aç / kapat</li>
                 <li><b>OK (2 kez hızlı)</b>: kanal / video listesini aç</li>
                 <li><b>OK basılı tut</b>: 2x hız (bırakınca normale döner)</li>
-                <li><b>▲ / ▼</b>: sonraki / önceki kanal (YouTube listesinde sonraki / önceki video)</li>
+                <li><b>▲ / ▼</b>: sonraki / önceki kanal (YouTube listesinde sonraki / önceki video); kanal tuş bırakılınca değişir</li>
+                <li><b>▲ basılı tut</b> (yarım sn): YouTube arama çekmecesi sağdan kayarak açılır; <b>▼ basılı tut</b>: TV kanalları soldan kayarak açılır (kanal atlamaz)</li>
                 <li><b>◀ / ▶</b>: geri / ileri sar (basılı tutunca hızlanır)</li>
                 <li><b>Geri</b>: kontrolleri gizle, açık pencereyi kapat</li>
                 <li><b>Menü</b>: kontrolleri göster</li>
@@ -907,18 +908,21 @@
             </ul>
             <b>Listeler ve YouTube arama</b>
             <ul>
-                <li><b>▲▼◀▶</b>: kartlar arasında gez; en baştaki satırdan ▲ ile filtre satırına ve üst çubuğa çık, ▼ ile son kartına dön</li>
-                <li>Satırın en sağında ▶ ya da en solunda ◀: üst çubuğa atlar (arama, ülke, Ayarlar)</li>
+                <li>YouTube arama ana sayfası satırlardan oluşur: Sana özel, Favori kanallardan en yeni, Son izlenenler, Kaydettiğim videolar, Favori kanallar, kategoriler, Gündem. Aramada: Kanallar, Videolar, Canlı yayınlar, Listeler. Satır sonundaki <b>Tümünü gör ▸</b> ızgara açar (Geri: satırlara dön)</li>
+                <li><b>▲▼</b>: satırlar arasında, <b>◀▶</b>: satır içinde gez (sağa gittikçe daha fazlası yüklenir); en baştaki satırdan ▲ ile filtre satırına ve üst çubuğa çık, ▼ ile son kartına dön</li>
+                <li>Satırın tam sonunda ▶ ya da en başında ◀: üst çubuğa atlar (arama, ülke, Ayarlar); ⚙ Filtre: sıralama, süre, zaman, Shorts</li>
                 <li><b>OK</b>: oynat / aç. YouTube kartında <b>OK basılı tut</b> ya da <b>Menü</b>: kart menüsü (favori, döngü, oynatma listesi, kanal)</li>
                 <li>Kanal listesinde <b>Menü</b>: kanal işlemleri; <b>Sayfa Yukarı / Aşağı</b> (varsa): hızlı kaydırma</li>
                 <li>Arama kutusunda <b>OK</b>: sesli arama; <b>⌨</b> düğmesi: klavyeyle yazma</li>
-                <li><b>Liste açıkken 3 kez OK</b>: YouTube arama ile TV kanalları arasında geçiş</li>
+                <li><b>Liste açıkken 3 kez OK</b> ya da ana ekranda <b>▲ / ▼ basılı tutma</b>: YouTube arama ile TV kanalları arasında geçiş</li>
             </ul>
             <h4>📱 Mobil (dokunma)</h4>
             <ul>
                 <li><b>Tek dokunuş</b>: kontrolleri göster / gizle</li>
                 <li><b>Çift dokunuş</b>: listeyi aç (kontroller açıkken kaydırıp düğme seçtiysen o düğmeyi çalıştırır)</li>
-                <li><b>Basılı tut</b>: 2x hız</li>
+                <li><b>Ekranın ortasında basılı tut</b>: 2x hız</li>
+                <li><b>Ekranın sağ / sol kenarında basılı tut</b>: ileri / geri sar (basılı tuttukça hızlanır)</li>
+                <li><b>Ekranın üst kısmında basılı tut</b>: YouTube arama; <b>alt kısmında basılı tut</b>: TV kanalları (kayarak açılır)</li>
                 <li><b>Kaydırma</b>: yukarı / aşağı = sonraki / önceki kanal, sağa / sola = ileri / geri sar (kumandadaki ok tuşlarının karşılığı)</li>
                 <li>Listede kart ya da kanala dokun: oynat. Karta <b>uzun bas</b> ya da kartın <b>⋯ Menü</b> düğmesi: menü</li>
                 <li>YouTube arama kutusuna dokun: sesli arama; <b>⌨</b>: yazarak arama</li>
@@ -927,7 +931,7 @@
             <h4>💻 Bilgisayar (klavye / fare)</h4>
             <ul>
                 <li><b>Enter / Boşluk</b>: OK ile aynı (1 kez, 2 kez, basılı tutma aynı davranış)</li>
-                <li><b>Ok tuşları</b>: kumandadaki yön tuşları gibi; <b>Esc</b>: Geri</li>
+                <li><b>Ok tuşları</b>: kumandadaki yön tuşları gibi (↑ / ↓ basılı tutma: YouTube / TV çekmecesi); <b>Esc</b>: Geri</li>
                 <li><b>Page Up / Page Down</b>: listede hızlı kaydırma</li>
                 <li><b>Menü tuşu ya da sağ tık</b>: kart / kanal menüsü</li>
                 <li>Fare ile tüm düğmelere tıklanır; karta gelince 📺 Kanal ve ⋯ Menü düğmeleri görünür</li>
@@ -9058,7 +9062,12 @@ function playAudioDirect(video, url, token) {
                 if (touchGestureState.active && !touchGestureState.moved) {
                     okLongPressFired = true;
                     clearOkTimers();
-                    startHold2xSpeed();
+                    const pr = pwEl.getBoundingClientRect(), fx = (touchGestureState.startX - pr.left) / (pr.width || 1), fy = (touchGestureState.startY - pr.top) / (pr.height || 1);
+                    if (fx < 0.3) startAcceleratingSeek(-1);
+                    else if (fx > 0.7) startAcceleratingSeek(1);
+                    else if (fy < 0.28) ytHoldSwitch('ArrowUp');
+                    else if (fy > 0.72) ytHoldSwitch('ArrowDown');
+                    else startHold2xSpeed();
                 }
             }, 500);
         }
