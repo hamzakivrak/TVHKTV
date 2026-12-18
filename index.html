@@ -8310,6 +8310,37 @@ async function resetQuarantine() {
         if (!rs || !rs.classList.contains('open') || !_drawerOpenedAt || Date.now() - _drawerOpenedAt > 800) return;
         _drawerOpenedAt = 0; e.preventDefault(); e.stopImmediatePropagation(); toggleDrawerMode();
     }, true);
+    /* 2x ► / 2x ◄ : çekmece açıldıktan hemen sonra YouTube ↔ TV geçişi (kayma animasyonlu) */
+    var _dblK = { k: '', t: 0 }, _slideBusy = false;
+    function slideSwitch(dir, fn) {
+        const rs = document.getElementById('rightSidebar'); if (!rs || _slideBusy) { fn(); return; }
+        _slideBusy = true;
+        const dur = matchMedia('(prefers-reduced-motion: reduce)').matches ? 0 : 170;
+        rs.style.transition = 'transform ' + dur + 'ms ease-in, opacity ' + dur + 'ms ease-in'; rs.style.transform = 'translateX(' + (dir * 45) + '%)'; rs.style.opacity = '0.15';
+        setTimeout(() => {
+            try { fn(); } catch (e) {}
+            rs.style.transition = 'none'; rs.style.transform = 'translateX(' + (-dir * 45) + '%)'; void rs.offsetWidth;
+            rs.style.transition = 'transform ' + dur + 'ms ease-out, opacity ' + dur + 'ms ease-out'; rs.style.transform = ''; rs.style.opacity = '';
+            setTimeout(() => { rs.style.transition = ''; _slideBusy = false; }, dur + 30);
+        }, dur);
+    }
+    window.addEventListener('keydown', function (e) {
+        const k = e.key; if ((k !== 'ArrowLeft' && k !== 'ArrowRight') || e.repeat) return;
+        const rs = document.getElementById('rightSidebar');
+        if (!rs || !rs.classList.contains('open') || !_drawerOpenedAt && !_dblK.o) return;
+        const now = Date.now();
+        if (document.querySelector('.tv-modal-backdrop.show')) { _dblK.k = ''; return; }
+        if (_dblK.k === k && now - _dblK.t < 450 && now - (_dblK.o || _drawerOpenedAt) < 1800) {
+            _dblK.k = '';
+            const wantYt = k === 'ArrowRight';
+            if (wantYt === !!ytxMode) return;
+            e.preventDefault(); e.stopImmediatePropagation();
+            _drawerOpenedAt = 0; _dblK.o = now;
+            slideSwitch(wantYt ? 1 : -1, () => { if (wantYt) { rightListChange('__ytx__'); showOSD('▶ YouTube arama', ''); } else { rightListChange(_lastListVal || 'tr'); showOSD('📺 TV kanalları', ''); } });
+            return;
+        }
+        _dblK = { k, t: now, o: _dblK.o && now - _dblK.o < 1800 ? _dblK.o : _drawerOpenedAt };
+    }, true);
     async function resumeFillFor(id) {
         try {
             if (!userYTApiKey) return;
