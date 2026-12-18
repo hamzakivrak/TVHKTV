@@ -891,7 +891,7 @@
                 <li><b>OK (2 kez hızlı)</b>: kanal / video listesini aç</li>
                 <li><b>OK basılı tut</b>: 2x hız (bırakınca normale döner)</li>
                 <li><b>▲ / ▼</b>: sonraki / önceki kanal (YouTube listesinde sonraki / önceki video); kanal tuş bırakılınca değişir</li>
-                <li><b>▲ basılı tut</b> (yarım sn): YouTube arama çekmecesi sağdan kayarak açılır; <b>▼ basılı tut</b>: TV kanalları soldan kayarak açılır (kanal atlamaz)</li>
+                <li><b>▲ basılı tut</b> (0,4 sn): YouTube arama çekmecesi sağdan kayarak açılır; <b>▼ basılı tut</b>: TV kanalları soldan kayarak açılır (kanal atlamaz)</li>
                 <li><b>◀ / ▶</b>: geri / ileri sar (basılı tutunca hızlanır)</li>
                 <li><b>Geri</b>: kontrolleri gizle, açık pencereyi kapat</li>
                 <li><b>Menü</b>: kontrolleri göster</li>
@@ -8340,16 +8340,23 @@ async function resetQuarantine() {
             setTimeout(() => { rs.style.transition = ''; }, 260);
         }
     }
-    window.addEventListener('keyup', function (e) { if ((e.key === 'ArrowUp' || e.key === 'ArrowDown') && _dblK.h) { clearTimeout(_dblK.h); _dblK.h = null; e.preventDefault(); e.stopImmediatePropagation(); try { if (e.key === 'ArrowUp') nextCh(); else prevCh(); } catch (x) {} } }, true);
+    function ytNormKey(e) { const kc = e.keyCode || e.which || 0; let k = e.key; if (!k || k === 'Unidentified' || k === 'Process') k = (typeof TV_KC !== 'undefined' && TV_KC[kc]) || k; return k; }
+    window.addEventListener('keyup', function (e) {
+        const k = ytNormKey(e); if (k !== 'ArrowUp' && k !== 'ArrowDown') return;
+        if (_dblK.fired === k) { _dblK.fired = ''; e.preventDefault(); e.stopImmediatePropagation(); return; }
+        if (_dblK.h) { clearTimeout(_dblK.h); _dblK.h = null; e.preventDefault(); e.stopImmediatePropagation(); try { if (k === 'ArrowUp') nextCh(); else prevCh(); } catch (x) {} }
+    }, true);
     window.addEventListener('keydown', function (e) {
-        const k = e.key; if ((k !== 'ArrowUp' && k !== 'ArrowDown') || e.repeat) return;
+        const k = ytNormKey(e); if (k !== 'ArrowUp' && k !== 'ArrowDown') return;
+        if (_dblK.fired === k) { e.preventDefault(); e.stopImmediatePropagation(); return; }
+        if (e.repeat) { if (_dblK.h && _dblK.hk === k) { clearTimeout(_dblK.h); _dblK.h = null; _dblK.fired = k; e.preventDefault(); e.stopImmediatePropagation(); ytHoldSwitch(k); } return; }
         const rs = document.getElementById('rightSidebar');
         if (rs && !rs.classList.contains('open')) {
             /* ana ekran: ▲ basılı tut = YouTube, ▼ basılı tut = TV kanalları çekmecesi (kayarak açılır) */
             const co = document.getElementById('controlsOverlay'), ls = document.getElementById('leftSidebar'), ae = document.activeElement, t0 = Date.now();
-            if (easyMode || document.querySelector('.tv-modal-backdrop.show') || (ls && ls.classList.contains('open')) || (co && !co.classList.contains('hide')) || (document.getElementById('relStrip') || {}).classList && document.getElementById('relStrip').classList.contains('show') || (ae && /^(INPUT|SELECT|TEXTAREA)$/.test(ae.tagName))) { clearTimeout(_dblK.h); return; }
+            if (easyMode || document.querySelector('.tv-modal-backdrop.show') || (ls && ls.classList.contains('open')) || (co && !co.classList.contains('hide') && ae && ae.closest && ae.closest('#bottomControlBar')) || (document.getElementById('relStrip') || {}).classList && document.getElementById('relStrip').classList.contains('show') || (ae && /^(INPUT|SELECT|TEXTAREA)$/.test(ae.tagName))) { clearTimeout(_dblK.h); return; }
             clearTimeout(_dblK.h); _dblK.hk = k; e.preventDefault(); e.stopImmediatePropagation();
-            _dblK.h = setTimeout(() => { _dblK.h = null; ytHoldSwitch(k); }, 550);
+            _dblK.h = setTimeout(() => { _dblK.h = null; _dblK.fired = k; ytHoldSwitch(k); }, 400);
             return;
         }
         return;
