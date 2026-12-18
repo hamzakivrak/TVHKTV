@@ -8113,12 +8113,26 @@ async function resetQuarantine() {
         if (!rs || !rs.classList.contains('open') || !_drawerOpenedAt || Date.now() - _drawerOpenedAt > 800) return;
         _drawerOpenedAt = 0; e.preventDefault(); e.stopImmediatePropagation(); toggleDrawerMode();
     }, true);
+    async function resumeFillFor(id) {
+        try {
+            if (!userYTApiKey) return;
+            let own = false; try { own = ytFavGet().c.length > 0 || ytHistGet().length > 0; } catch (e) {}
+            if (!own) return;
+            await ytxHome('for');
+            const items = (YTX.items || []).filter(x => x && x.id && x.id !== id);
+            if (!items.length || !tempListActive || ytCurVid() !== id || !allChannels[curIdx] || !allChannels[curIdx]._yx) return;
+            const cur = allChannels[curIdx], n0 = allChannels.length;
+            items.forEach((v, n) => { const u = 'https://www.youtube.com/watch?v=' + v.id; allChannels.push({ id: 'ch_' + (globalIdCounter++), originalIndex: n0 + n, name: v.title, url: u, logo: v.thumb, broken: false, isFavorite: favUrls.includes(u), _yx: true, _yxIdx: n0 + n }); });
+            sortAndRenderList(true);
+            const ni = allChannels.indexOf(cur); if (ni >= 0) curIdx = ni;
+        } catch (e) {}
+    }
     function resumeLast() {
         const r = __resume; if (!r || !r.u || tempListActive) return;
         const m = String(r.u).match(/[?&]v=([\w-]{11})/);
         if (m && /youtube\.com|youtu\.be/.test(r.u)) {
             const chs = [{ id: 'ch_' + (globalIdCounter++), originalIndex: 0, name: r.n || 'YouTube', url: r.u, logo: r.l || '', broken: false, isFavorite: favUrls.includes(r.u), _yx: true, _yxIdx: 0 }];
-            tempListActive = true; curIdx = -1; allChannels = chs; sortAndRenderList(true); play(0, 0); return;
+            tempListActive = true; curIdx = -1; allChannels = chs; sortAndRenderList(true); play(0, 0); resumeFillFor(m[1]); return;
         }
         const i = allChannels.findIndex(c => c.url === r.u); if (i >= 0) play(i, 0);
     }
@@ -8359,7 +8373,14 @@ async function resetQuarantine() {
         subtitlesActive = v !== 'off'; if (cc) cc.classList.toggle('active', subtitlesActive);
         showOSD('Altyazı', v === 'off' ? 'Kapalı' : (vd.textTracks[+v].label || vd.textTracks[+v].language || 'Açık')); subMarkLang(v);
     }
+    var _subBootOff = !subLang;
     function subAutoLang() {
+        if (!subLang && _subBootOff) {
+            let v0 = ''; try { v0 = ytPlayer.getVideoData().video_id; } catch (e) {}
+            if (!v0) return; _subBootOff = false; _subLangDone = v0; subUserToggled = true;
+            const cc0 = document.getElementById('ccBtn'); subeStop(); subtitlesActive = false; if (cc0) cc0.classList.remove('active');
+            try { ytPlayer.unloadModule('captions'); pushSubToYt(); } catch (e) {} return;
+        }
         if (!subLang) return; let vid = ''; try { vid = ytPlayer.getVideoData().video_id; } catch (e) {}
         if (!vid || _subLangDone === vid) return; _subLangDone = vid;
         const cc = document.getElementById('ccBtn'); subUserToggled = true;
