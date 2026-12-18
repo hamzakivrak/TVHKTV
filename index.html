@@ -8324,28 +8324,30 @@ async function resetQuarantine() {
             setTimeout(() => { rs.style.transition = ''; _slideBusy = false; }, dur + 30);
         }, dur);
     }
+    function ytHoldSwitch(k) {
+        const rs = document.getElementById('rightSidebar'); if (!rs || rs.classList.contains('open')) return;
+        try { if (k === 'ArrowUp') prevCh(); else nextCh(); } catch (x) {}
+        const wantYt = k === 'ArrowUp';
+        openRightSidebar();
+        if (rs.classList.contains('open')) {
+            if (wantYt) { if (!ytxMode) rightListChange('__ytx__'); } else if (ytxMode) rightListChange(_lastListVal || 'tr');
+            showOSD(wantYt ? '▶ YouTube arama' : '📺 TV kanalları', '');
+            rs.style.transition = 'none'; rs.style.transform = 'translateX(' + (wantYt ? 45 : -60) + '%)'; rs.style.opacity = '0.2'; void rs.offsetWidth;
+            rs.style.transition = 'transform .22s ease-out, opacity .22s ease-out'; rs.style.transform = ''; rs.style.opacity = '';
+            setTimeout(() => { rs.style.transition = ''; }, 260);
+        }
+    }
+    window.addEventListener('keyup', function (e) { if ((e.key === 'ArrowUp' || e.key === 'ArrowDown') && _dblK.h) { clearTimeout(_dblK.h); _dblK.h = null; } }, true);
     window.addEventListener('keydown', function (e) {
         const k = e.key; if ((k !== 'ArrowUp' && k !== 'ArrowDown') || e.repeat) return;
         const rs = document.getElementById('rightSidebar');
         if (rs && !rs.classList.contains('open')) {
-            /* ana ekran: 2x ▲ = YouTube, 2x ▼ = TV kanalları çekmecesi (kayarak açılır) */
+            /* ana ekran: ▲ basılı tut = YouTube, ▼ basılı tut = TV kanalları çekmecesi (kayarak açılır) */
             const co = document.getElementById('controlsOverlay'), ls = document.getElementById('leftSidebar'), ae = document.activeElement, t0 = Date.now();
-            if (easyMode || document.querySelector('.tv-modal-backdrop.show') || (ls && ls.classList.contains('open')) || (co && !co.classList.contains('hide') && !(_dblK.m && t0 - _dblK.m.t < 200)) || (document.getElementById('relStrip') || {}).classList && document.getElementById('relStrip').classList.contains('show') || (ae && /^(INPUT|SELECT|TEXTAREA)$/.test(ae.tagName))) { _dblK.m = null; return; }
-            if (_dblK.m && _dblK.m.k === k && t0 - _dblK.m.t < 200) {
-                _dblK.m = null; e.preventDefault(); e.stopImmediatePropagation();
-                try { if (k === 'ArrowUp') prevCh(); else nextCh(); } catch (x) {}
-                const wantYt = k === 'ArrowUp';
-                openRightSidebar();
-                if (rs.classList.contains('open')) {
-                    if (wantYt) { if (!ytxMode) rightListChange('__ytx__'); } else if (ytxMode) rightListChange(_lastListVal || 'tr');
-                    showOSD(wantYt ? '▶ YouTube arama' : '📺 TV kanalları', '');
-                    rs.style.transition = 'none'; rs.style.transform = 'translateX(' + (wantYt ? 45 : -60) + '%)'; rs.style.opacity = '0.2'; void rs.offsetWidth;
-                    rs.style.transition = 'transform .22s ease-out, opacity .22s ease-out'; rs.style.transform = ''; rs.style.opacity = '';
-                    setTimeout(() => { rs.style.transition = ''; }, 260);
-                }
-                return;
-            }
-            _dblK.m = { k, t: t0 }; return;
+            if (easyMode || document.querySelector('.tv-modal-backdrop.show') || (ls && ls.classList.contains('open')) || (co && !co.classList.contains('hide')) || (document.getElementById('relStrip') || {}).classList && document.getElementById('relStrip').classList.contains('show') || (ae && /^(INPUT|SELECT|TEXTAREA)$/.test(ae.tagName))) { clearTimeout(_dblK.h); return; }
+            clearTimeout(_dblK.h); _dblK.hk = k;
+            _dblK.h = setTimeout(() => { _dblK.h = null; ytHoldSwitch(k); }, 550);
+            return;
         }
         return;
         const now = Date.now();
