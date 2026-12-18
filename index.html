@@ -204,6 +204,19 @@
         .guide-body h4 { margin:14px 0 6px; color:var(--accent2); font-size:1rem; }
         .guide-body ul { margin:4px 0 8px 18px; padding:0; }
         .guide-body li { margin:3px 0; }
+        .rel-strip { position:fixed; left:0; right:0; bottom:0; z-index:100040; display:none; padding:12px 16px 16px; background:linear-gradient(to top, rgba(8,9,14,0.97) 72%, rgba(8,9,14,0)); }
+        .rel-strip.show { display:block; }
+        .rel-head { display:flex; justify-content:space-between; align-items:center; gap:10px; font-weight:700; font-size:0.85rem; color:#cfd3e6; margin:0 4px 6px; }
+        .rel-head button { background:#2d3140; color:#fff; border:0; border-radius:8px; padding:6px 12px; font-size:0.8rem; cursor:pointer; }
+        .rel-row { display:flex; gap:12px; overflow-x:auto; padding:8px 4px 12px; }
+        .rel-card { flex:0 0 190px; background:rgba(28,30,38,0.94); border:2px solid rgba(255,255,255,0.1); border-radius:12px; overflow:hidden; cursor:pointer; transition:transform .2s, border-color .2s; }
+        .rel-card:focus { outline:none; border-color:var(--accent2); transform:translateY(-5px) scale(1.04); box-shadow:0 10px 22px rgba(0,0,0,0.55); }
+        .rel-th { position:relative; aspect-ratio:16/9; background:#0c0d12; overflow:hidden; }
+        .rel-th img { width:100%; height:100%; object-fit:cover; display:block; }
+        .rel-t { font-size:0.76rem; font-weight:600; padding:6px 8px 0; display:-webkit-box; -webkit-line-clamp:2; -webkit-box-orient:vertical; overflow:hidden; min-height:2.5em; }
+        .rel-s { font-size:0.66rem; color:#9aa0b4; padding:1px 8px 8px; white-space:nowrap; overflow:hidden; text-overflow:ellipsis; }
+        .rel-msg { padding:18px 8px; color:#aab; font-size:0.85rem; }
+        @media (max-width:520px) { .rel-card { flex-basis:150px; } }
         .drawer.drawer { background:var(--drawer); background:color-mix(in srgb, var(--drawer) calc(var(--dop,88) * 1%), transparent); }
         .drawer .drawer-header { background:var(--drawerhead); background:color-mix(in srgb, var(--drawerhead) calc(var(--dop,88) * 1% + (100 - var(--dop,88)) * 0.35%), transparent); }
         .drawer .channel-item:not(.active):not(:focus):not(.multi-picked):not(.bulk-picked):not(.moving),
@@ -411,6 +424,8 @@
                     <button type="button" class="speed-opt" onclick="moreDo('search',event)"><i class="material-icons-round">search</i>YouTube'da ara</button>
                     <button type="button" class="speed-opt" onclick="moreDo('loop',event)"><i class="material-icons-round" id="moreLoopIcon">repeat</i><span id="moreLoopTxt">Döngü: kapalı</span></button>
                     <button type="button" class="speed-opt" onclick="moreDo('cast',event)"><i class="material-icons-round">cast</i>TV'ye gönder</button>
+                    <button type="button" class="speed-opt" onclick="moreDo('rel',event)"><i class="material-icons-round">playlist_play</i>Önerilen videolar</button>
+                    <button type="button" class="speed-opt" onclick="moreDo('auto',event)"><i class="material-icons-round">skip_next</i><span id="relAutoTxt">Otomatik oynat: açık</span></button>
                     <button type="button" class="speed-opt" onclick="moreDo('guide',event)"><i class="material-icons-round">help_outline</i>Kullanım rehberi</button>
                 </div>
             </div>
@@ -852,6 +867,7 @@
 </div>
 
 
+<div id="relStrip" class="rel-strip"><div class="rel-head"><span id="relHead">▶ Önerilen videolar</span><button type="button" onclick="relClose()">✕ Kapat</button></div><div class="rel-row" id="relRow"></div></div>
 <div id="guideModal" class="tv-modal-backdrop" onclick="if(Date.now()-modalOpenedAt>400) closeGuide()">
     <div class="tv-modal-card info-card guide-card" onclick="event.stopPropagation()">
         <p class="tv-modal-title">❓ Kullanım Rehberi</p>
@@ -870,7 +886,8 @@
             </ul>
             <b>Alt kontrol çubuğu</b>
             <ul>
-                <li><b>◀ ▶</b>: düğme seç, <b>OK</b>: çalıştır, <b>▼</b>: kanal listesi</li>
+                <li><b>◀ ▶</b>: düğme seç, <b>OK</b>: çalıştır, <b>▼</b>: kanal listesi (YouTube videosunda: önerilen / sıradaki videolar şeridi; şeritte ▼ tam liste, ▲ ya da Geri kapatır)</li>
+                <li><b>Otomatik oynat</b>: video bitince önerilen sıradaki video açılır; ⋯ menüsünden açılıp kapatılır</li>
                 <li><b>Altyazı düğmesi</b>: OK aç / kapat; 4 sn basılı tut ya da Menü tuşu: altyazı ayarları</li>
                 <li><b>⋯ düğmesi</b>: YouTube'da ara, döngü (kapalı / video / liste), TV'ye gönder, bu rehber</li>
                 <li><b>👤 düğmesi</b> (YouTube videosunda): videonun kanalını aç</li>
@@ -1656,6 +1673,8 @@
         const mb = document.getElementById('moreBtn');
         if (a === 'search') { try { openYtSearch(); } catch (e) {} return; }
         if (a === 'loop') { try { ytLoopCycle(); } catch (e) {} if (mb) try { mb.focus({ preventScroll: true }); } catch (e) {} resetControlsTimer(); return; }
+        if (a === 'rel') { relOpen(); return; }
+        if (a === 'auto') { relAutoToggle(); const mb2 = document.getElementById('moreBtn'); if (mb2) try { mb2.focus({ preventScroll: true }); } catch (e) {} return; }
         if (a === 'guide') { openGuide(); return; }
         if (a === 'cast') { try { castStart(); } catch (e) {} }
     }
@@ -4553,7 +4572,7 @@ async function resetQuarantine() {
                 return;
             } catch (e) {}
         }
-        if (ch && ch._yx && ytLoopMode !== 'all' && curIdx >= allChannels.length - 1) { showOSD('Liste bitti', '🔁 düğmesiyle döngüye alabilirsin'); return; }
+        if (ch && ch._yx && ytLoopMode !== 'all' && curIdx >= allChannels.length - 1) { if (ytAutoRel && ytCurVid()) { relAutoNext(); return; } showOSD('Liste bitti', '🔁 düğmesiyle döngüye alabilirsin'); return; }
         nextCh();
     }
     function openYtSearch(listen) {
@@ -7920,6 +7939,116 @@ async function resetQuarantine() {
         return true;
     }
     /* ---- Mod giriş / çıkış ---- */
+
+    /* ---- Önerilen / sıradaki videolar + otomatik oynat ---- */
+    var ytAutoRel = true; try { ytAutoRel = localStorage.getItem('tv_yt_autorel') !== '0'; } catch (e) {}
+    var ytRelCache = {}, _relList = [], _relOpenedAt = 0, _relLastId = '', _relTimer = null, ytRelPlayed = [];
+    function relAutoPaint() { const el = document.getElementById('relAutoTxt'); if (el) el.textContent = 'Otomatik oynat: ' + (ytAutoRel ? 'açık' : 'kapalı'); }
+    function relAutoToggle() { ytAutoRel = !ytAutoRel; try { localStorage.setItem('tv_yt_autorel', ytAutoRel ? '1' : '0'); } catch (e) {} relAutoPaint(); showOSD('Otomatik oynat: ' + (ytAutoRel ? 'açık' : 'kapalı'), ytAutoRel ? 'Video bitince önerilen sıradaki video açılır' : ''); }
+    function ytRelItem(id, title, channel, dur, views) { return { k: 'v', id, title: title || '', channel: channel || '', channelId: '', thumb: 'https://i.ytimg.com/vi/' + id + '/mqdefault.jpg', cat: '', pub: '', dur: dur > 0 ? dur : 0, views: views >= 0 ? views : null, live: false, upcoming: false }; }
+    function ytRelFromInstances(id) {
+        return new Promise(res => {
+            let left = 0, done = false; const fin = a => { if (done) return; done = true; res(a); };
+            const one = p => { left++; p.then(a => { if (a && a.length) fin(a); else if (--left === 0) fin([]); }).catch(() => { if (--left === 0) fin([]); }); };
+            try { loadInstances(); } catch (e) {}
+            ytSortHosts(PIPED).slice(0, 3).forEach(h => one((async () => {
+                const d = await (await fetchTO(h + '/streams/' + id, 7000)).json();
+                return ((d && d.relatedStreams) || []).filter(r => r && r.type === 'stream' && r.url).map(r => { const m = String(r.url).match(/[?&]v=([\w-]{11})/); return m ? ytRelItem(m[1], r.title, r.uploaderName, r.duration, r.views) : null; }).filter(Boolean);
+            })()));
+            ytSortHosts(INVID).slice(0, 3).forEach(h => one((async () => {
+                const d = await (await fetchTO(h + '/api/v1/videos/' + id + '?fields=recommendedVideos', 7000)).json();
+                return ((d && d.recommendedVideos) || []).filter(r => r && /^[\w-]{11}$/.test(r.videoId || '')).map(r => ytRelItem(r.videoId, r.title, r.author, r.lengthSeconds, r.viewCount));
+            })()));
+            if (!left) fin([]); else setTimeout(() => fin([]), 8500);
+        });
+    }
+    async function ytRelFromApi(id) {
+        const d = await ytxApi('videos', { part: 'snippet', id }); const v = (d.items || [])[0]; if (!v) return [];
+        const s = v.snippet || {}, q = String(s.title || '').replace(/[\[\(\{].*?[\]\)\}]/g, ' ').replace(/[|#]/g, ' ').split(/\s+/).filter(Boolean).slice(0, 6).join(' ');
+        const jobs = [q ? ytxApi('search', { part: 'snippet', type: 'video', q, maxResults: 15, regionCode: 'TR', relevanceLanguage: 'tr' }).catch(() => null) : Promise.resolve(null)];
+        if (/^UC[\w-]{22}$/.test(s.channelId || '')) jobs.push(ytxApi('playlistItems', { part: 'contentDetails', playlistId: 'UU' + s.channelId.slice(2), maxResults: 6 }).catch(() => null));
+        const rs = await Promise.all(jobs), ids = [];
+        ((rs[0] && rs[0].items) || []).forEach(i => { const x = i.id && i.id.videoId; if (x && ids.indexOf(x) < 0) ids.push(x); });
+        ((rs[1] && rs[1].items) || []).forEach(i => { const x = i.contentDetails && i.contentDetails.videoId; if (x && ids.indexOf(x) < 0) ids.push(x); });
+        return (await ytxDetails(ids)).filter(x => !x.live && !x.upcoming);
+    }
+    async function ytRelGet(id, api) {
+        let c = ytRelCache[id]; if (!c) c = ytRelCache[id] = { list: [], p: null, apiDone: false };
+        if (!c.list.length) { if (!c.p) c.p = ytRelFromInstances(id).then(a => { c.list = a || []; c.p = null; return a; }).catch(() => { c.p = null; return []; }); await c.p; }
+        if (api && c.list.length < 8 && !c.apiDone && userYTApiKey) {
+            c.apiDone = true;
+            try { const ex = await ytRelFromApi(id); ex.forEach(x => { if (!c.list.some(y => y.id === x.id)) c.list.push(x); }); } catch (e) {}
+        }
+        return c.list.filter(x => x.id !== id).slice(0, 20);
+    }
+    function ytRelWatch() {
+        const id = ytCurVid(); if (id === _relLastId) return; _relLastId = id; clearTimeout(_relTimer);
+        if (id) { ytRelPlayed.push(id); if (ytRelPlayed.length > 40) ytRelPlayed.shift(); _relTimer = setTimeout(() => { if (ytCurVid() === id) ytRelGet(id, false).catch(() => {}); }, 6000); }
+    }
+    function relPlayFrom(list, i) {
+        const vids = list.slice(i); if (!vids.length) return;
+        const chs = vids.map((v, n) => { const u = 'https://www.youtube.com/watch?v=' + v.id; return { id: 'ch_' + (globalIdCounter++), originalIndex: n, name: v.title, url: u, logo: v.thumb, broken: false, isFavorite: favUrls.includes(u), _yx: true, _yxIdx: n }; });
+        closeAllDrawers(); tempListActive = true; curIdx = -1; allChannels = chs; sortAndRenderList(true);
+        rememberVideo(chs[0]); play(0, 0); ytLoopSet('off', vids[0].id);
+    }
+    async function relAutoNext() {
+        const id = ytCurVid(); showOSD('⏭ Sıradaki video aranıyor…', '');
+        let list = []; try { list = await ytRelGet(id, true); } catch (e) {}
+        if (ytCurVid() !== id) return;
+        const seen = new Set(ytHistGet().map(h => h.id)); ytRelPlayed.forEach(x => seen.add(x));
+        let i = list.findIndex(x => !seen.has(x.id)); if (i < 0) i = list.findIndex(x => x.id !== id);
+        if (i < 0) { showOSD('Önerilen video bulunamadı', 'Liste bitti'); return; }
+        showOSD('⏭ Sıradaki', list[i].title); relPlayFrom(list, i);
+    }
+    function relCanOpen() {
+        if (!ytCurVid()) return false;
+        const co = document.getElementById('controlsOverlay'); if (!co || co.classList.contains('hide')) return false;
+        if (document.querySelector('.tv-modal-backdrop.show, #speedPopup.show, #moreMenu.show')) return false;
+        if (document.getElementById('rightSidebar').classList.contains('open') || document.getElementById('leftSidebar').classList.contains('open')) return false;
+        return true;
+    }
+    function relRender(list, loadingTxt) {
+        const row = document.getElementById('relRow'); if (!row) return;
+        _relList = list || [];
+        const hd = document.getElementById('relHead'); if (hd) hd.textContent = '▶ Önerilen videolar · ◀ ▶ gez · OK oynat · ▼ liste · Otomatik oynat: ' + (ytAutoRel ? 'açık' : 'kapalı');
+        if (!_relList.length) { row.innerHTML = '<div class="rel-msg">' + esc(loadingTxt || 'Öneri bulunamadı. (Piped/Invidious ulaşılamadı; API anahtarı varsa benzer videolar aranır.)') + '</div>'; return; }
+        const had = row.contains(document.activeElement);
+        row.innerHTML = _relList.map((v, i) => `<div class="rel-card" tabindex="0" data-i="${i}" onclick="relPlay(${i})"><div class="rel-th"><img loading="lazy" src="${esc(v.thumb)}" alt="">${v.dur ? `<span class="ytx-badge">${ytsDur(v.dur)}</span>` : ''}</div><div class="rel-t">${esc(v.title)}</div><div class="rel-s">${esc([v.channel, v.views != null ? ytxNum(v.views) + ' izlenme' : ''].filter(Boolean).join(' · '))}</div></div>`).join('');
+        if (!had) { const f = row.querySelector('.rel-card'); if (f) try { f.focus({ preventScroll: true }); } catch (e) {} }
+    }
+    async function relOpen() {
+        const id = ytCurVid(); if (!id) { showOSD('YouTube videosu oynarken kullanılır', ''); return; }
+        try { hideControlsNow(); } catch (e) {}
+        const st = document.getElementById('relStrip'); st.classList.add('show'); _relOpenedAt = Date.now();
+        relRender([], 'Öneriler getiriliyor…');
+        let l1 = []; try { l1 = await ytRelGet(id, false); } catch (e) {}
+        if (!st.classList.contains('show') || ytCurVid() !== id) return;
+        if (l1.length) relRender(l1);
+        if (l1.length < 8 && userYTApiKey) {
+            if (!l1.length) relRender([], 'Benzer videolar aranıyor…');
+            let l2 = []; try { l2 = await ytRelGet(id, true); } catch (e) {}
+            if (!st.classList.contains('show') || ytCurVid() !== id) return;
+            relRender(l2);
+        } else if (!l1.length) relRender([]);
+    }
+    function relClose() { const st = document.getElementById('relStrip'); if (st) st.classList.remove('show'); const pw = document.getElementById('playerWrapper'); if (pw) try { pw.focus({ preventScroll: true }); } catch (e) {} }
+    function relPlay(i) { const l = _relList; relClose(); if (l[i]) relPlayFrom(l, i); }
+    window.addEventListener('keydown', function (e) {
+        const k = e.key, kc = e.keyCode || e.which || 0, st = document.getElementById('relStrip');
+        if (st && st.classList.contains('show')) {
+            const isOk = k === 'Enter' || k === ' ' || kc === 23 || kc === 13 || kc === 66, isBack = ['Escape', 'BrowserBack', 'GoBack'].includes(k) || kc === 4 || kc === 27;
+            const cards = Array.from(st.querySelectorAll('.rel-card')), ai = cards.indexOf(document.activeElement);
+            if (!(isOk || isBack || ['ArrowUp', 'ArrowDown', 'ArrowLeft', 'ArrowRight'].includes(k))) return;
+            e.preventDefault(); e.stopImmediatePropagation();
+            if (isBack || k === 'ArrowUp') { if (!e.repeat) relClose(); return; }
+            if (k === 'ArrowDown') { if (!e.repeat) { relClose(); openRightSidebar(); } return; }
+            if (k === 'ArrowLeft' || k === 'ArrowRight') { if (!cards.length) return; const n = Math.max(0, Math.min(cards.length - 1, (ai < 0 ? 0 : ai) + (k === 'ArrowRight' ? 1 : -1))); try { cards[n].focus({ preventScroll: true }); cards[n].scrollIntoView({ block: 'nearest', inline: 'center' }); } catch (er) {} return; }
+            if (isOk && !e.repeat && Date.now() - _relOpenedAt > 350 && cards[ai]) relPlay(+cards[ai].dataset.i);
+            return;
+        }
+        if (k === 'ArrowDown' && !e.repeat && relCanOpen()) { e.preventDefault(); e.stopImmediatePropagation(); relOpen(); }
+    }, true);
+    try { relAutoPaint(); } catch (e) {}
     var _lastListVal = 'tr', _drawerOpenedAt = 0, _drawerRestored = false;
     (function () {
         const o = openRightSidebar;
@@ -8877,6 +9006,7 @@ function playAudioDirect(video, url, token) {
         if (m('ytxSumModal')) { ytxSumClose(); return 1; }
         if (m('ytxCommentsModal')) { ytxCloseComments(); return 1; }
         if (m('guideModal')) { closeGuide(); return 1; }
+        if (m('relStrip')) { relClose(); return 1; }
         if (m('infoModal')) { closeInfoModal(); return 1; }
         if (m('smartPreviewModal')) { closeSmartPreview(); return 1; }
         if (drawerBack()) return 1;
@@ -9805,7 +9935,7 @@ function playAudioDirect(video, url, token) {
         });
         ['timeupdate', 'loadedmetadata', 'durationchange', 'progress'].forEach(ev => vid.addEventListener(ev, () => updateSeekBarUI(false)));
         setInterval(() => updateSeekBarUI(false), 500);
-        setInterval(() => { try { muteSync(); subSync(); favSync(); ytLoopApply(); ytPosTick(); } catch (e) {} }, 700);
+        setInterval(() => { try { muteSync(); subSync(); favSync(); ytLoopApply(); ytPosTick(); ytRelWatch(); } catch (e) {} }, 700);
         vid.addEventListener('volumechange', () => { try { muteSync(); } catch (e) {} });
         const rwBtn = document.getElementById('rewindBtn');
         const fwBtn = document.getElementById('forwardBtn');
