@@ -8388,6 +8388,7 @@ async function resetQuarantine() {
     function enterYtxMode() {
         ytxMode = true;
         document.getElementById('rightSidebar').classList.add('ytx-mode');
+        try { const rsel = document.getElementById('rightCountrySelect'); if (rsel) rsel.value = '__ytx__'; } catch (e) {}
         const inp = document.getElementById('filterInput');
         if (inp) { inp.value = YTX.q || ''; inp.placeholder = "YouTube'da ara… (yazın veya 🎤 ile konuşun)"; inp.setAttribute('readonly', 'readonly'); }
         ytxRender();
