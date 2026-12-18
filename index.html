@@ -7951,15 +7951,15 @@ async function resetQuarantine() {
             let left = 0, done = false; const fin = a => { if (done) return; done = true; res(a); };
             const one = p => { left++; p.then(a => { if (a && a.length) fin(a); else if (--left === 0) fin([]); }).catch(() => { if (--left === 0) fin([]); }); };
             try { loadInstances(); } catch (e) {}
-            ytSortHosts(PIPED).slice(0, 3).forEach(h => one((async () => {
-                const d = await (await fetchTO(h + '/streams/' + id, 7000)).json();
+            ytSortHosts(PIPED).slice(0, 4).forEach(h => one((async () => {
+                const d = await (await fetchTO(h + '/streams/' + id, 5000)).json();
                 return ((d && d.relatedStreams) || []).filter(r => r && r.type === 'stream' && r.url).map(r => { const m = String(r.url).match(/[?&]v=([\w-]{11})/); return m ? ytRelItem(m[1], r.title, r.uploaderName, r.duration, r.views) : null; }).filter(Boolean);
             })()));
             ytSortHosts(INVID).slice(0, 3).forEach(h => one((async () => {
-                const d = await (await fetchTO(h + '/api/v1/videos/' + id + '?fields=recommendedVideos', 7000)).json();
+                const d = await (await fetchTO(h + '/api/v1/videos/' + id + '?fields=recommendedVideos', 5000)).json();
                 return ((d && d.recommendedVideos) || []).filter(r => r && /^[\w-]{11}$/.test(r.videoId || '')).map(r => ytRelItem(r.videoId, r.title, r.author, r.lengthSeconds, r.viewCount));
             })()));
-            if (!left) fin([]); else setTimeout(() => fin([]), 8500);
+            if (!left) fin([]); else setTimeout(() => fin([]), 6000);
         });
     }
     async function ytRelFromApi(id) {
@@ -7974,16 +7974,15 @@ async function resetQuarantine() {
     }
     async function ytRelGet(id, api) {
         let c = ytRelCache[id]; if (!c) c = ytRelCache[id] = { list: [], p: null, apiDone: false };
+        let apiP = null;
+        if (api && userYTApiKey && !c.apiDone && c.list.length < 8) { c.apiDone = true; apiP = ytRelFromApi(id).catch(() => []); }
         if (!c.list.length) { if (!c.p) c.p = ytRelFromInstances(id).then(a => { c.list = a || []; c.p = null; return a; }).catch(() => { c.p = null; return []; }); await c.p; }
-        if (api && c.list.length < 8 && !c.apiDone && userYTApiKey) {
-            c.apiDone = true;
-            try { const ex = await ytRelFromApi(id); ex.forEach(x => { if (!c.list.some(y => y.id === x.id)) c.list.push(x); }); } catch (e) {}
-        }
+        if (apiP) { const ex = await apiP; ex.forEach(x => { if (!c.list.some(y => y.id === x.id)) c.list.push(x); }); }
         return c.list.filter(x => x.id !== id).slice(0, 20);
     }
     function ytRelWatch() {
         const id = ytCurVid(); if (id === _relLastId) return; _relLastId = id; clearTimeout(_relTimer);
-        if (id) { ytRelPlayed.push(id); if (ytRelPlayed.length > 40) ytRelPlayed.shift(); _relTimer = setTimeout(() => { if (ytCurVid() === id) ytRelGet(id, false).catch(() => {}); }, 6000); }
+        if (id) { ytRelPlayed.push(id); if (ytRelPlayed.length > 40) ytRelPlayed.shift(); _relTimer = setTimeout(() => { if (ytCurVid() === id) ytRelGet(id, false).catch(() => {}); }, 1200); }
     }
     function relPlayFrom(list, i) {
         const vids = list.slice(i); if (!vids.length) return;
@@ -8020,16 +8019,14 @@ async function resetQuarantine() {
         const id = ytCurVid(); if (!id) { showOSD('YouTube videosu oynarken kullanılır', ''); return; }
         try { hideControlsNow(); } catch (e) {}
         const st = document.getElementById('relStrip'); st.classList.add('show'); _relOpenedAt = Date.now();
+        const live = () => st.classList.contains('show') && ytCurVid() === id;
+        const upd = l => { if (!live()) return; if (l.length > (_relList || []).length || !_relList.length) relRender(l, l.length ? '' : 'Öneriler getiriliyor…'); };
         relRender([], 'Öneriler getiriliyor…');
-        let l1 = []; try { l1 = await ytRelGet(id, false); } catch (e) {}
-        if (!st.classList.contains('show') || ytCurVid() !== id) return;
-        if (l1.length) relRender(l1);
-        if (l1.length < 8 && userYTApiKey) {
-            if (!l1.length) relRender([], 'Benzer videolar aranıyor…');
-            let l2 = []; try { l2 = await ytRelGet(id, true); } catch (e) {}
-            if (!st.classList.contains('show') || ytCurVid() !== id) return;
-            relRender(l2);
-        } else if (!l1.length) relRender([]);
+        let done = false;
+        const p1 = ytRelGet(id, false).then(l => { upd(l); return l; }).catch(() => []);
+        if (userYTApiKey) setTimeout(() => { if (!live()) return; const cached = (ytRelCache[id] && ytRelCache[id].list) || []; if (cached.length >= 8) return; relRender(_relList, _relList.length ? '' : 'Benzer videolar aranıyor…'); ytRelGet(id, true).then(upd).catch(() => {}); }, 2000);
+        const l1 = await p1; done = true;
+        if (live() && !l1.length && !userYTApiKey) relRender([]);
     }
     function relClose() { const st = document.getElementById('relStrip'); if (st) st.classList.remove('show'); const pw = document.getElementById('playerWrapper'); if (pw) try { pw.focus({ preventScroll: true }); } catch (e) {} }
     function relPlay(i) { const l = _relList; relClose(); if (l[i]) relPlayFrom(l, i); }
