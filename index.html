@@ -8325,17 +8325,16 @@ async function resetQuarantine() {
         }, dur);
     }
     window.addEventListener('keydown', function (e) {
-        const k = e.key; if ((k !== 'ArrowLeft' && k !== 'ArrowRight') || e.repeat) return;
+        const k = e.key; if ((k !== 'ArrowUp' && k !== 'ArrowDown') || e.repeat) return;
         const rs = document.getElementById('rightSidebar');
         if (rs && !rs.classList.contains('open')) {
-            /* ana ekran: 2x ► = YouTube, 2x ◄ = TV kanalları çekmecesi (kayarak açılır) */
+            /* ana ekran: 2x ▲ = YouTube, 2x ▼ = TV kanalları çekmecesi (kayarak açılır) */
             const co = document.getElementById('controlsOverlay'), ls = document.getElementById('leftSidebar'), ae = document.activeElement, t0 = Date.now();
-            if (easyMode || document.querySelector('.tv-modal-backdrop.show') || (ls && ls.classList.contains('open')) || (co && !co.classList.contains('hide') && !(_dblK.m && t0 - _dblK.m.t < 300)) || (document.getElementById('relStrip') || {}).classList && document.getElementById('relStrip').classList.contains('show') || (ae && /^(INPUT|SELECT|TEXTAREA)$/.test(ae.tagName))) { _dblK.m = null; return; }
-            if (_dblK.m && _dblK.m.k === k && t0 - _dblK.m.t < 300) {
+            if (easyMode || document.querySelector('.tv-modal-backdrop.show') || (ls && ls.classList.contains('open')) || (co && !co.classList.contains('hide') && !(_dblK.m && t0 - _dblK.m.t < 200)) || (document.getElementById('relStrip') || {}).classList && document.getElementById('relStrip').classList.contains('show') || (ae && /^(INPUT|SELECT|TEXTAREA)$/.test(ae.tagName))) { _dblK.m = null; return; }
+            if (_dblK.m && _dblK.m.k === k && t0 - _dblK.m.t < 200) {
                 _dblK.m = null; e.preventDefault(); e.stopImmediatePropagation();
-                try { stopAcceleratingSeek(); } catch (x) {}
-                try { if (getMediaTimeState().seekable) seekRelative((k === 'ArrowRight' ? -10 : 10), 1); } catch (x) {}
-                const wantYt = k === 'ArrowRight';
+                try { if (k === 'ArrowUp') prevCh(); else nextCh(); } catch (x) {}
+                const wantYt = k === 'ArrowUp';
                 openRightSidebar();
                 if (rs.classList.contains('open')) {
                     if (wantYt) { if (!ytxMode) rightListChange('__ytx__'); } else if (ytxMode) rightListChange(_lastListVal || 'tr');
@@ -8348,7 +8347,7 @@ async function resetQuarantine() {
             }
             _dblK.m = { k, t: t0 }; return;
         }
-        if (!rs || !rs.classList.contains('open') || !_drawerOpenedAt && !_dblK.o) return;
+        return;
         const now = Date.now();
         if (document.querySelector('.tv-modal-backdrop.show')) { _dblK.k = ''; return; }
         if (_dblK.k === k && now - _dblK.t < 450 && now - (_dblK.o || _drawerOpenedAt) < 1800) {
