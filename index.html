@@ -900,7 +900,7 @@
                 <li><b>OK (2 kez hızlı)</b>: kanal / video listesini aç</li>
                 <li><b>OK basılı tut</b>: 2x hız (bırakınca normale döner)</li>
                 <li><b>▲ / ▼</b>: sonraki / önceki kanal (YouTube listesinde sonraki / önceki video); kanal tuş bırakılınca değişir</li>
-                <li><b>▲ ya da ▼ basılı tut</b> (0,4 sn): izlediğin neyse diğerinin çekmecesi kayarak açılır. TV kanalı izliyorsan YouTube arama, YouTube izliyorsan TV kanalları (kanal atlamaz). Çekmece açıkken de üst çubukta (arama kutusu, ülke seçici, Filtre satırı) ▲ / ▼ basılı tutmak YouTube ↔ TV geçişi yapar</li>
+                <li><b>▲ ya da ▼ basılı tut</b> (0,6 sn): izlediğin neyse diğerinin çekmecesi kayarak açılır. TV kanalı izliyorsan YouTube arama, YouTube izliyorsan TV kanalları (kanal atlamaz). Çekmece açıkken de üst çubukta (arama kutusu, ülke seçici, Filtre satırı) ▲ / ▼ basılı tutmak YouTube ↔ TV geçişi yapar</li>
                 <li><b>◀ / ▶</b>: geri / ileri sar (basılı tutunca hızlanır)</li>
                 <li><b>Geri</b>: kontrolleri gizle, açık pencereyi kapat</li>
                 <li><b>Menü</b>: kontrolleri göster</li>
@@ -8391,7 +8391,7 @@ async function resetQuarantine() {
             p.style.setProperty('--hp', dur + 'ms'); p.classList.remove('go'); p.classList.add('show'); void p.offsetWidth; p.classList.add('go');
         }, delay);
     }
-    function holdHintOff() { clearTimeout(_hpT); _hpT = null; const p = document.getElementById('holdPill'); if (p) p.classList.remove('show', 'go'); }
+    function holdHintOff() { clearTimeout(window._tzT); clearTimeout(_hpT); _hpT = null; const p = document.getElementById('holdPill'); if (p) p.classList.remove('show', 'go'); }
     function ytHoldSwitch(k) {
         holdHintOff();
         const rs = document.getElementById('rightSidebar'); if (!rs) return;
@@ -8437,8 +8437,8 @@ async function resetQuarantine() {
             const co = document.getElementById('controlsOverlay'), ls = document.getElementById('leftSidebar'), ae = document.activeElement, t0 = Date.now();
             if (easyMode || document.querySelector('.tv-modal-backdrop.show') || (ls && ls.classList.contains('open')) || (co && !co.classList.contains('hide') && ae && ae.closest && ae.closest('#bottomControlBar')) || (document.getElementById('relStrip') || {}).classList && document.getElementById('relStrip').classList.contains('show') || (ae && /^(INPUT|SELECT|TEXTAREA)$/.test(ae.tagName))) { clearTimeout(_dblK.h); return; }
             clearTimeout(_dblK.h); _dblK.hk = k; _dblK.mode = 'main'; e.preventDefault(); e.stopImmediatePropagation();
-            _dblK.h = setTimeout(() => { _dblK.h = null; _dblK.fired = k; ytHoldSwitch(k); }, 400);
-            holdHint(k, 110, 290);
+            _dblK.h = setTimeout(() => { _dblK.h = null; _dblK.fired = k; ytHoldSwitch(k); }, 600);
+            holdHint(k, 165, 435);
             return;
         }
         if (rs && rs.classList.contains('open')) {
@@ -8448,8 +8448,8 @@ async function resetQuarantine() {
             const hdr = ae2 && (['filterInput', 'kbBtn', 'voiceBtn', 'clearFilterBtn', 'rightCountrySelect', 'rightSettingsBtn'].indexOf(ae2.id) >= 0 || (ae2.closest && ae2.closest('.ytx-top')));
             if (!hdr) return;
             clearTimeout(_dblK.h); _dblK.hk = k; _dblK.mode = 'drawer'; _dblK.ae = ae2; e.preventDefault(); e.stopImmediatePropagation();
-            _dblK.h = setTimeout(() => { _dblK.h = null; _dblK.fired = k; ytHoldSwitch(k); }, 400);
-            holdHint(k, 110, 290);
+            _dblK.h = setTimeout(() => { _dblK.h = null; _dblK.fired = k; ytHoldSwitch(k); }, 600);
+            holdHint(k, 165, 435);
             return;
         }
         return;
@@ -9143,7 +9143,7 @@ function playAudioDirect(video, url, token) {
 
         clearOkTimers();
         okLongPressFired = false;
-        { const pr0 = pwEl.getBoundingClientRect(), fx0 = (t.clientX - pr0.left) / (pr0.width || 1), fy0 = (t.clientY - pr0.top) / (pr0.height || 1); if (!easyMode && fx0 >= 0.3 && fx0 <= 0.7) { if (fy0 < 0.28) holdHint('ArrowUp', 150, 350); else if (fy0 > 0.72) holdHint('ArrowDown', 150, 350); } }
+        { const pr0 = pwEl.getBoundingClientRect(), fx0 = (t.clientX - pr0.left) / (pr0.width || 1), fy0 = (t.clientY - pr0.top) / (pr0.height || 1); if (!easyMode && fx0 >= 0.3 && fx0 <= 0.7) { if (fy0 < 0.28) holdHint('ArrowUp', 150, 600); else if (fy0 > 0.72) holdHint('ArrowDown', 150, 600); } }
         if (easyMode) {
             okHoldHintTimer = setTimeout(() => {
                 if (touchGestureState.active && !touchGestureState.moved) {
@@ -9166,8 +9166,8 @@ function playAudioDirect(video, url, token) {
                     const pr = pwEl.getBoundingClientRect(), fx = (touchGestureState.startX - pr.left) / (pr.width || 1), fy = (touchGestureState.startY - pr.top) / (pr.height || 1);
                     if (fx < 0.3) startAcceleratingSeek(-1);
                     else if (fx > 0.7) startAcceleratingSeek(1);
-                    else if (fy < 0.28) ytHoldSwitch('ArrowUp');
-                    else if (fy > 0.72) ytHoldSwitch('ArrowDown');
+                    else if (fy < 0.28) { window._tzT = setTimeout(() => ytHoldSwitch('ArrowUp'), 250); }
+                    else if (fy > 0.72) { window._tzT = setTimeout(() => ytHoldSwitch('ArrowDown'), 250); }
                     else startHold2xSpeed();
                 }
             }, 500);
