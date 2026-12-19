@@ -10101,6 +10101,7 @@ function playAudioDirect(video, url, token) {
                 }
                 if (focusedBtn && (focusedBtn.id === 'rewindBtn' || focusedBtn.id === 'forwardBtn')) {
                     const dir = focusedBtn.id === 'rewindBtn' ? -1 : 1;
+                    { const tn = Date.now(), rp = tn - (window._sbLastDown || 0) < 300; window._sbLastDown = tn; if (rp && (seekBtnHoldTimer || seekHoldActive)) { resetControlsTimer(); return; } }
                     okPressContext = 'controls_seek';
                     okPressSeekDir = dir;
                     clearOkTimers();
@@ -10114,6 +10115,7 @@ function playAudioDirect(video, url, token) {
                     return;
                 }
                 if (focusedBtn && focusedBtn.id === 'ccBtn') {
+                    { const tn = Date.now(), rp = tn - (window._ccLastDown || 0) < 300; window._ccLastDown = tn; if (rp && (ccKeyTimer || ccLongFired)) { resetControlsTimer(); return; } }
                     okPressContext = 'cc'; ccLongFired = false; clearTimeout(ccKeyTimer);
                     ccKeyTimer = setTimeout(() => { ccKeyTimer = null; if (okPressContext === 'cc') { okPressContext = null; ccLongFired = true; openSubSettings(); } }, 800);
                     resetControlsTimer();
