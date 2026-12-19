@@ -900,7 +900,7 @@
                 <li><b>OK (2 kez hızlı)</b>: kanal / video listesini aç</li>
                 <li><b>OK basılı tut</b>: 2x hız (bırakınca normale döner)</li>
                 <li><b>▲ / ▼</b>: sonraki / önceki kanal (YouTube listesinde sonraki / önceki video); kanal tuş bırakılınca değişir</li>
-                <li><b>▲ basılı tut</b> (0,4 sn): YouTube arama çekmecesi sağdan kayarak açılır; <b>▼ basılı tut</b>: TV kanalları soldan kayarak açılır (kanal atlamaz)</li>
+                <li><b>▲ ya da ▼ basılı tut</b> (0,4 sn): izlediğin neyse diğerinin çekmecesi kayarak açılır. TV kanalı izliyorsan YouTube arama, YouTube izliyorsan TV kanalları (kanal atlamaz)</li>
                 <li><b>◀ / ▶</b>: geri / ileri sar (basılı tutunca hızlanır)</li>
                 <li><b>Geri</b>: kontrolleri gizle, açık pencereyi kapat</li>
                 <li><b>Menü</b>: kontrolleri göster</li>
@@ -931,7 +931,7 @@
                 <li><b>Çift dokunuş</b>: listeyi aç (kontroller açıkken kaydırıp düğme seçtiysen o düğmeyi çalıştırır)</li>
                 <li><b>Ekranın ortasında basılı tut</b>: 2x hız</li>
                 <li><b>Ekranın sağ / sol kenarında basılı tut</b>: ileri / geri sar (basılı tuttukça hızlanır)</li>
-                <li><b>Ekranın üst kısmında basılı tut</b>: YouTube arama; <b>alt kısmında basılı tut</b>: TV kanalları (kayarak açılır)</li>
+                <li><b>Ekranın üst ya da alt kısmında basılı tut</b>: TV kanalı izliyorsan YouTube arama, YouTube izliyorsan TV kanalları çekmecesi (kayarak açılır)</li>
                 <li><b>Kaydırma</b>: yukarı / aşağı = sonraki / önceki kanal, sağa / sola = ileri / geri sar (kumandadaki ok tuşlarının karşılığı)</li>
                 <li>Listede kart ya da kanala dokun: oynat. Karta <b>uzun bas</b> ya da kartın <b>⋯ Menü</b> düğmesi: menü</li>
                 <li>YouTube arama kutusuna dokun: sesli arama; <b>⌨</b>: yazarak arama</li>
@@ -8377,11 +8377,16 @@ async function resetQuarantine() {
         }, dur);
     }
     var _hpT = null;
+    function ytHoldWantYt() {
+        try { const ch = allChannels[curIdx]; if (ch && (ch._yx || /youtu\.?be/i.test(ch.url || ''))) return false; if (ch) return true; } catch (e) {}
+        let last = ''; try { last = localStorage.getItem('tv_last_drawer') || ''; } catch (e) {}
+        return last !== '__ytx__';
+    }
     function holdHint(k, delay, dur) {
         holdHintOff();
         _hpT = setTimeout(() => {
             const p = document.getElementById('holdPill'); if (!p) return;
-            document.getElementById('holdPillTxt').textContent = k === 'ArrowUp' ? '▲ YouTube arama açılıyor…' : '▼ TV kanalları açılıyor…';
+            document.getElementById('holdPillTxt').textContent = ytHoldWantYt() ? '▶ YouTube arama açılıyor…' : '📺 TV kanalları açılıyor…';
             p.style.setProperty('--hp', dur + 'ms'); p.classList.remove('go'); p.classList.add('show'); void p.offsetWidth; p.classList.add('go');
         }, delay);
     }
@@ -8389,7 +8394,7 @@ async function resetQuarantine() {
     function ytHoldSwitch(k) {
         holdHintOff();
         const rs = document.getElementById('rightSidebar'); if (!rs || rs.classList.contains('open')) return;
-        const wantYt = k === 'ArrowUp';
+        const wantYt = ytHoldWantYt();
         openRightSidebar();
         if (rs.classList.contains('open')) {
             if (wantYt) { if (!ytxMode) rightListChange('__ytx__'); } else if (ytxMode) rightListChange(_lastListVal || 'tr');
