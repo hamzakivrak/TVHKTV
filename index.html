@@ -36,9 +36,6 @@
         body.easy-mode #controlsOverlay, body.easy-mode #seekBarWrap { display:none !important; }
         @media (max-width:520px) { .ctrl-hint-pill { display:none !important; } #bottomControlBar.center-buttons { flex-wrap:wrap; gap:6px 4px; padding:8px 10px; width:max-content; max-width:96vw; border-radius:26px; } .bar-br { display:block !important; flex:0 0 100%; height:0; } .center-buttons .ctrl-btn { width:38px; height:38px; } .center-buttons .ctrl-btn.small { width:36px; height:36px; } .center-buttons .ctrl-btn.main { width:48px; height:48px; } .center-buttons .ctrl-btn i { font-size:24px; } }
         #castBtn.active i { color:var(--accent2); }
-        body.sub-on .center-buttons { bottom:min(calc(var(--sub-bottom,3%) + 96px), 58vh); }
-        body.sub-on .seek-bar-wrap { bottom:min(calc(var(--sub-bottom,3%) + 52px), calc(58vh - 44px)); }
-        body.sub-on .ctrl-hint-pill { bottom:min(calc(var(--sub-bottom,3%) + 178px), calc(58vh + 38px)); }
         #liveSubtitleOverlay { font-size:var(--sub-size,18px) !important; bottom:var(--sub-bottom,10%) !important; color:var(--sub-fg,#fff) !important; background:var(--sub-bg,rgba(0,0,0,0.8)) !important; text-shadow:var(--sub-sh,none); }
         .sub-row { display:flex; align-items:center; gap:8px; margin:10px 0; }
         .sub-row b { flex:1; text-align:left; color:#9aa0b4; font-weight:600; }
@@ -187,7 +184,7 @@
         #castOnlyScreen i { font-size:64px; color:var(--primary); margin-bottom:15px; opacity:0.8; }
         #castOnlyTitle { color:#fff; margin:0 0 10px 0; font-weight:500; font-size:1.5rem; text-align:center; padding:0 20px; }
         #castOnlySubtitle { margin:0; font-size:0.9rem; letter-spacing:1px; text-transform:uppercase; }
-        #liveSubtitleOverlay { position:absolute; left:50%; transform:translateX(-50%); bottom:10%; background:rgba(0,0,0,0.8); color:#fff; padding:12px 24px; border-radius:8px; font-size:18px; z-index:20; display:none; text-align:center; max-width:90%; word-wrap:break-word; pointer-events:none; border:1px solid rgba(255,255,255,0.1); }
+        #liveSubtitleOverlay { position:absolute; left:50%; transform:translateX(-50%); bottom:10%; background:rgba(0,0,0,0.8); color:#fff; padding:12px 24px; border-radius:8px; font-size:18px; z-index:12; display:none; text-align:center; max-width:90%; word-wrap:break-word; pointer-events:none; border:1px solid rgba(255,255,255,0.1); }
         #controlsOverlay { position:absolute; top:0; left:0; right:0; bottom:0; z-index:15; pointer-events:none; display:flex; flex-direction:column; justify-content:space-between; opacity:1; transition:opacity 0.25s ease; background:transparent; }
         #controlsOverlay.hide, #controlsOverlay.hide * { opacity:0; pointer-events:none !important; }
         .top-bar { padding:18px 28px 40px; display:flex; justify-content:space-between; align-items:center; gap:12px; background:linear-gradient(to bottom, rgba(0,0,0,.9), rgba(0,0,0,.4) 65%, transparent); pointer-events:none; }
