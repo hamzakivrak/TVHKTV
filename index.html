@@ -7412,6 +7412,7 @@ async function resetQuarantine() {
     function rememberVideo(ch) { try { if (ch && ch.url) localStorage.setItem('tv_last_video', JSON.stringify({ name: ch.name, url: ch.url, logo: ch.logo || '' })); } catch (e) {} }
     function ytxList(scope) { if (scope && scope.slice(0, 2) === 'w:') { const r = ytxRowGet(scope.slice(2)); return r ? r.items : []; } return scope === 'c' ? YTX.cItems : YTX.items; }
     function ytxPlay(i, scope, loop) {
+        window._hsPending = null;
         const list = ytxList(scope), it = list[i];
         if (!it || it.k !== 'v') return;
         if (it.upcoming) { showOSD('Henüz başlamadı', it.title); return; }
@@ -8427,24 +8428,52 @@ async function resetQuarantine() {
     }
     function holdHintOff() { clearTimeout(window._tzT); clearTimeout(_hpT); _hpT = null; const p = document.getElementById('holdPill'); if (p) p.classList.remove('show', 'go'); }
     function ytHoldSwitch(k) {
-        holdHintOff();
-        window._hsAt = Date.now();
+        holdHintOff(); window._hsAt = Date.now();
         const rs = document.getElementById('rightSidebar'); if (!rs) return;
-        if (rs.classList.contains('open')) {
-            const wy = _holdWant;
-            slideSwitch(wy ? 1 : -1, () => { if (wy) rightListChange('__ytx__'); else rightListChange(_lastListVal || 'tr'); showOSD(wy ? '▶ YouTube aramaya geçildi' : '📺 TV kanallarına geçildi', ''); });
+        const wantYt = _holdWant;
+        if (!wantYt) {
+            /* YouTube -> TV: TV listesinin ilk kanalı doğrudan açılır, liste arka planda TV listesi olur, çekmece kapanır */
+            window._hsPending = null;
+            const ctx = _lastListVal || 'tr';
+            const go = () => {
+                rightListChange(ctx);
+                setTimeout(() => { try { const c = allChannels[curIdx]; if (allChannels.length && (!c || c._yx || c._mvKind || c._mvRaw)) play(0, 1); } catch (e) {} }, 400);
+                closeAllDrawers(); showOSD('📺 TV kanallarına geçildi', '');
+            };
+            if (rs.classList.contains('open')) slideSwitch(-1, go); else go();
             return;
         }
-        const wantYt = _holdWant;
+        /* TV -> YouTube arama: çalan TV kanalı video seçilene kadar sürer; seçilmeden kapanırsa liste TV'ye döner */
+        const hadTv = !!(allChannels[curIdx] && !allChannels[curIdx]._yx);
+        window._hsPending = hadTv ? { ctx: _lastListVal || 'tr' } : null;
+        if (rs.classList.contains('open')) {
+            slideSwitch(1, () => { rightListChange('__ytx__'); showOSD('▶ YouTube aramaya geçildi', ''); });
+            return;
+        }
         openRightSidebar();
         if (rs.classList.contains('open')) {
-            if (wantYt) { if (!ytxMode) rightListChange('__ytx__'); } else if (ytxMode) rightListChange(_lastListVal || 'tr');
-            showOSD(wantYt ? '▶ YouTube aramaya geçildi' : '📺 TV kanallarına geçildi', '');
-            rs.style.transition = 'none'; rs.style.transform = 'translateX(' + (wantYt ? 45 : -60) + '%)'; rs.style.opacity = '0.2'; void rs.offsetWidth;
+            if (!ytxMode) rightListChange('__ytx__');
+            showOSD('▶ YouTube aramaya geçildi', '');
+            rs.style.transition = 'none'; rs.style.transform = 'translateX(45%)'; rs.style.opacity = '0.2'; void rs.offsetWidth;
             rs.style.transition = 'transform .22s ease-out, opacity .22s ease-out'; rs.style.transform = ''; rs.style.opacity = '';
             setTimeout(() => { rs.style.transition = ''; }, 260);
         }
     }
+    (function () {
+        const orig = closeAllDrawers;
+        closeAllDrawers = function () {
+            const r = orig.apply(this, arguments);
+            const pend = window._hsPending;
+            if (pend) setTimeout(() => {
+                try {
+                    if (!window._hsPending) return; window._hsPending = null;
+                    const c = allChannels[curIdx];
+                    if (ytxMode && c && !c._yx) { exitYtxMode(); try { localStorage.setItem('tv_last_drawer', pend.ctx); } catch (e) {} updatePresetDropdown(); }
+                } catch (e) {}
+            }, 80);
+            return r;
+        };
+    })();
     function ytNormKey(e) { const kc = e.keyCode || e.which || 0; let k = e.key; if (!k || k === 'Unidentified' || k === 'Process') k = (typeof TV_KC !== 'undefined' && TV_KC[kc]) || k; return k; }
     window.addEventListener('keyup', function (e) {
         const k = ytNormKey(e); if (k !== 'ArrowUp' && k !== 'ArrowDown') return;
