@@ -7418,7 +7418,14 @@ async function resetQuarantine() {
         const list = ytxList(scope), it = list[i];
         if (!it || it.k !== 'v') return;
         if (it.upcoming) { showOSD('Henüz başlamadı', it.title); return; }
-        const vids = list.filter(x => x.k === 'v' && !x.upcoming), start = vids.indexOf(it);
+        let vids = list.filter(x => x.k === 'v' && !x.upcoming), start = vids.indexOf(it);
+        /* Arama sonucundan açılan video 'Kaydettiğim videolar'da varsa sıra o listeden devam eder (aynı şarkının farklı versiyonları yerine) */
+        try {
+            if (scope !== 'w:favv' && ytxMode !== 'fav' && !(YTX.favTab && YTX.view === 'fav')) {
+                const fl = ytxFavItems('v').filter(x => x && x.k === 'v' && !x.upcoming), fi = fl.findIndex(x => x.id === it.id);
+                if (fi >= 0 && fl.length > 1) { vids = fl.slice(fi).concat(fl.slice(0, fi)); start = 0; showOSD('⭐ Kaydettiklerin listesinden devam', 'Sıradaki: kaydettiğin diğer videolar'); }
+            }
+        } catch (e) {}
         const chs = vids.map((v, n) => { const u = 'https://www.youtube.com/watch?v=' + v.id; return { id: 'ch_' + (globalIdCounter++), originalIndex: n, name: v.title, url: u, logo: v.thumb, broken: false, isFavorite: favUrls.includes(u), _yx: true, _yxIdx: n }; });
         closeAllDrawers(); tempListActive = true; curIdx = -1; allChannels = chs; sortAndRenderList(true);
         rememberVideo(chs[start]); play(start, 0);
