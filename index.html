@@ -900,7 +900,7 @@
                 <li><b>OK (2 kez hızlı)</b>: kanal / video listesini aç</li>
                 <li><b>OK basılı tut</b>: 2x hız (bırakınca normale döner)</li>
                 <li><b>▲ / ▼</b>: sonraki / önceki kanal (YouTube listesinde sonraki / önceki video); kanal tuş bırakılınca değişir</li>
-                <li><b>▲ ya da ▼ basılı tut</b> (0,4 sn): izlediğin neyse diğerinin çekmecesi kayarak açılır. TV kanalı izliyorsan YouTube arama, YouTube izliyorsan TV kanalları (kanal atlamaz)</li>
+                <li><b>▲ ya da ▼ basılı tut</b> (0,4 sn): izlediğin neyse diğerinin çekmecesi kayarak açılır. TV kanalı izliyorsan YouTube arama, YouTube izliyorsan TV kanalları (kanal atlamaz). Çekmece açıkken de üst çubukta (arama kutusu, ülke seçici, Filtre satırı) ▲ / ▼ basılı tutmak YouTube ↔ TV geçişi yapar</li>
                 <li><b>◀ / ▶</b>: geri / ileri sar (basılı tutunca hızlanır)</li>
                 <li><b>Geri</b>: kontrolleri gizle, açık pencereyi kapat</li>
                 <li><b>Menü</b>: kontrolleri göster</li>
@@ -8378,6 +8378,7 @@ async function resetQuarantine() {
     }
     var _hpT = null;
     function ytHoldWantYt() {
+        { const rs0 = document.getElementById('rightSidebar'); if (rs0 && rs0.classList.contains('open')) return !ytxMode; }
         try { const ch = allChannels[curIdx]; if (ch && (ch._yx || /youtu\.?be/i.test(ch.url || ''))) return false; if (ch) return true; } catch (e) {}
         let last = ''; try { last = localStorage.getItem('tv_last_drawer') || ''; } catch (e) {}
         return last !== '__ytx__';
@@ -8393,7 +8394,12 @@ async function resetQuarantine() {
     function holdHintOff() { clearTimeout(_hpT); _hpT = null; const p = document.getElementById('holdPill'); if (p) p.classList.remove('show', 'go'); }
     function ytHoldSwitch(k) {
         holdHintOff();
-        const rs = document.getElementById('rightSidebar'); if (!rs || rs.classList.contains('open')) return;
+        const rs = document.getElementById('rightSidebar'); if (!rs) return;
+        if (rs.classList.contains('open')) {
+            const wy = !ytxMode;
+            slideSwitch(wy ? 1 : -1, () => { if (wy) rightListChange('__ytx__'); else rightListChange(_lastListVal || 'tr'); showOSD(wy ? '▶ YouTube arama' : '📺 TV kanalları', ''); });
+            return;
+        }
         const wantYt = ytHoldWantYt();
         openRightSidebar();
         if (rs.classList.contains('open')) {
@@ -8409,9 +8415,17 @@ async function resetQuarantine() {
         const k = ytNormKey(e); if (k !== 'ArrowUp' && k !== 'ArrowDown') return;
         _dblK.dk = ''; _dblK.dt = 0; holdHintOff();
         if (_dblK.fired === k) { _dblK.fired = ''; e.preventDefault(); e.stopImmediatePropagation(); return; }
-        if (_dblK.h) { clearTimeout(_dblK.h); _dblK.h = null; e.preventDefault(); e.stopImmediatePropagation(); try { if (k === 'ArrowUp') nextCh(); else prevCh(); } catch (x) {} }
+        if (_dblK.h) {
+            clearTimeout(_dblK.h); _dblK.h = null; e.preventDefault(); e.stopImmediatePropagation();
+            if (_dblK.mode === 'drawer') {
+                const kc = k === 'ArrowUp' ? 38 : 40; _dblK.bypass = true;
+                try { (_dblK.ae && document.contains(_dblK.ae) ? _dblK.ae : document.body).dispatchEvent(new KeyboardEvent('keydown', { key: k, code: k, keyCode: kc, which: kc, bubbles: true, cancelable: true })); } catch (x) {}
+                _dblK.bypass = false;
+            } else { try { if (k === 'ArrowUp') nextCh(); else prevCh(); } catch (x) {} }
+        }
     }, true);
     window.addEventListener('keydown', function (e) {
+        if (_dblK.bypass) return;
         const k = ytNormKey(e); if (k !== 'ArrowUp' && k !== 'ArrowDown') return;
         const tn = Date.now(), isRep = e.repeat || (_dblK.dk === k && tn - (_dblK.dt || 0) < 300);
         _dblK.dk = k; _dblK.dt = tn;
@@ -8422,7 +8436,18 @@ async function resetQuarantine() {
             /* ana ekran: ▲ basılı tut = YouTube, ▼ basılı tut = TV kanalları çekmecesi (kayarak açılır) */
             const co = document.getElementById('controlsOverlay'), ls = document.getElementById('leftSidebar'), ae = document.activeElement, t0 = Date.now();
             if (easyMode || document.querySelector('.tv-modal-backdrop.show') || (ls && ls.classList.contains('open')) || (co && !co.classList.contains('hide') && ae && ae.closest && ae.closest('#bottomControlBar')) || (document.getElementById('relStrip') || {}).classList && document.getElementById('relStrip').classList.contains('show') || (ae && /^(INPUT|SELECT|TEXTAREA)$/.test(ae.tagName))) { clearTimeout(_dblK.h); return; }
-            clearTimeout(_dblK.h); _dblK.hk = k; e.preventDefault(); e.stopImmediatePropagation();
+            clearTimeout(_dblK.h); _dblK.hk = k; _dblK.mode = 'main'; e.preventDefault(); e.stopImmediatePropagation();
+            _dblK.h = setTimeout(() => { _dblK.h = null; _dblK.fired = k; ytHoldSwitch(k); }, 400);
+            holdHint(k, 110, 290);
+            return;
+        }
+        if (rs && rs.classList.contains('open')) {
+            /* çekmece açıkken: üst çubukta (arama/ülke/filtre satırı) ▲ ya da ▼ basılı tut = YouTube ↔ TV */
+            const ae2 = document.activeElement;
+            if (document.querySelector('.tv-modal-backdrop.show')) return;
+            const hdr = ae2 && (['filterInput', 'kbBtn', 'voiceBtn', 'clearFilterBtn', 'rightCountrySelect', 'rightSettingsBtn'].indexOf(ae2.id) >= 0 || (ae2.closest && ae2.closest('.ytx-top')));
+            if (!hdr) return;
+            clearTimeout(_dblK.h); _dblK.hk = k; _dblK.mode = 'drawer'; _dblK.ae = ae2; e.preventDefault(); e.stopImmediatePropagation();
             _dblK.h = setTimeout(() => { _dblK.h = null; _dblK.fired = k; ytHoldSwitch(k); }, 400);
             holdHint(k, 110, 290);
             return;
