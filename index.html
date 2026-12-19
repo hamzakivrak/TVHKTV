@@ -36,6 +36,9 @@
         body.easy-mode #controlsOverlay, body.easy-mode #seekBarWrap { display:none !important; }
         @media (max-width:520px) { .ctrl-hint-pill { display:none !important; } #bottomControlBar.center-buttons { flex-wrap:wrap; gap:6px 4px; padding:8px 10px; width:max-content; max-width:96vw; border-radius:26px; } .bar-br { display:block !important; flex:0 0 100%; height:0; } .center-buttons .ctrl-btn { width:38px; height:38px; } .center-buttons .ctrl-btn.small { width:36px; height:36px; } .center-buttons .ctrl-btn.main { width:48px; height:48px; } .center-buttons .ctrl-btn i { font-size:24px; } }
         #castBtn.active i { color:var(--accent2); }
+        body.sub-on .center-buttons { bottom:min(calc(var(--sub-bottom,3%) + 96px), 58vh); }
+        body.sub-on .seek-bar-wrap { bottom:min(calc(var(--sub-bottom,3%) + 52px), calc(58vh - 44px)); }
+        body.sub-on .ctrl-hint-pill { bottom:min(calc(var(--sub-bottom,3%) + 178px), calc(58vh + 38px)); }
         #liveSubtitleOverlay { font-size:var(--sub-size,18px) !important; bottom:var(--sub-bottom,10%) !important; color:var(--sub-fg,#fff) !important; background:var(--sub-bg,rgba(0,0,0,0.8)) !important; text-shadow:var(--sub-sh,none); }
         .sub-row { display:flex; align-items:center; gap:8px; margin:10px 0; }
         .sub-row b { flex:1; text-align:left; color:#9aa0b4; font-weight:600; }
@@ -3223,6 +3226,7 @@ async function resetQuarantine() {
     function subSync() {
         const on = subReal(), cc = document.getElementById('ccBtn');
         if (cc && cc.classList.contains('active') !== on) cc.classList.toggle('active', on);
+        if (document.body.classList.contains('sub-on') !== on) document.body.classList.toggle('sub-on', on);
         const pending = !!(SUBE.vid && !SUBE.cues.length);
         if (cc) cc.classList.toggle('loading', pending);
     }
@@ -8529,8 +8533,8 @@ async function resetQuarantine() {
         { id: 'blue', name: 'Mavi', fg: '#ffffff', bg: 'rgba(10,40,110,0.9)', sh: 'none' },
         { id: 'light', name: 'Açık', fg: '#111111', bg: 'rgba(255,255,255,0.92)', sh: 'none' }
     ];
-    var subCfg = { size: 100, pos: 12, theme: 'classic' };
-    try { Object.assign(subCfg, JSON.parse(localStorage.getItem('tv_sub_cfg') || '{}')); } catch (e) {}
+    var subCfg = { size: 100, pos: 3, theme: 'classic' };
+    try { Object.assign(subCfg, JSON.parse(localStorage.getItem('tv_sub_cfg') || '{}')); if (!localStorage.getItem('tv_sub_pos_v2')) { localStorage.setItem('tv_sub_pos_v2', '1'); if (subCfg.pos === 12) subCfg.pos = 3; } } catch (e) {}
     var ccLongFired = false, ccKeyTimer = null, subUserToggled = false;
     function subTheme() { return SUB_THEMES.find(t => t.id === subCfg.theme) || SUB_THEMES[0]; }
     function subPlaceCues() {
@@ -8806,7 +8810,7 @@ async function resetQuarantine() {
     function subeAdj(d) { SUBE.off = Math.max(-10, Math.min(10, Math.round((SUBE.off + d) * 10) / 10)); try { localStorage.setItem('tv_sub_off', String(SUBE.off)); } catch (e) {} subeShowOff(); }
     function subAdj(k, d) { subCfg[k] += d; applySubCfg(); }
     function subSetTheme(id) { subCfg.theme = id; applySubCfg(); }
-    function subReset() { subCfg = { size: 100, pos: 12, theme: 'classic' }; applySubCfg(); }
+    function subReset() { subCfg = { size: 100, pos: 3, theme: 'classic' }; applySubCfg(); }
     function openSubSettings() {
         modalOpenedAt = Date.now();
         hideControlsNow();
