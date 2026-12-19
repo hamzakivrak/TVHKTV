@@ -7638,7 +7638,7 @@ async function resetQuarantine() {
         YTX.seq++; YTX.rseq++; YTX.loading = false; YTX.rowsMode = 'search'; YTX.rowsSaved = null; YTX.view = 'results'; YTX.type = 'video'; YTX.home = ''; YTX.trending = false; YTX.items = []; YTX.token = ''; YTX.err = ''; YTX.msg = ''; YTX.gridTitle = ''; YTX.pool = null;
         const fvid = async (r, more, live) => {
             const my = YTX.rseq, apiOrder = ytxApiOrder(YTX.sort);
-            const p = { part: 'snippet', type: 'video', q: YTX.q, maxResults: 50, order: live ? 'relevance' : apiOrder, regionCode: 'TR', relevanceLanguage: 'tr' };
+            const p = { part: 'snippet', type: 'video', q: YTX.q, maxResults: 50, order: live ? 'relevance' : (r.fresh ? 'date' : apiOrder), regionCode: 'TR', relevanceLanguage: 'tr' };
             if (live) p.eventType = 'live'; else { if (YTX.dur !== 'any') p.videoDuration = YTX.dur; const pa = ytxWhenISO(); if (pa) p.publishedAfter = pa; }
             if (more && r.token) p.pageToken = r.token;
             const d = await ytxApi('search', p); if (my !== YTX.rseq) return;
@@ -7691,6 +7691,33 @@ async function resetQuarantine() {
         if (r.local) { r.lim = (r.lim || 20) + 20; ytxRender(); } else await ytxRowLoad(r, true);
         const c = document.querySelector('#ytxPanel [data-yx="w:' + k + n + '"]');
         if (c) { try { c.focus({ preventScroll: true }); c.scrollIntoView({ block: 'nearest', inline: 'center' }); } catch (e) {} }
+    }
+    function ytxRowRefreshLeft(ae) {
+        const hr = ae && ae.closest && ae.closest('.ytx-hrow'); if (!hr) return false;
+        const r = ytxRowGet(hr.dataset.row);
+        if (!r || r.local || r.state !== 'ok' || !/^(for|favfeed|trend|cat|live|videos)/.test(r.key)) return false;
+        if (r.refreshing) return true;
+        if (Date.now() - (r.lastRef || 0) < 90000) return false;
+        r.refreshing = true; const my = YTX.rseq;
+        try { showOSD('🔄 Yeni videolar aranıyor…', ''); } catch (e) {}
+        (async () => {
+            let fresh = [];
+            try {
+                const t = Object.assign({}, r, { items: [], token: '', ch: undefined, pool: null, fresh: true, more: false });
+                await r.load(t, false);
+                const have = new Set(r.items.map(x => x.id));
+                fresh = (t.items || []).filter(x => x && !have.has(x.id)).sort((a, b) => (Date.parse(b.pub) || 0) - (Date.parse(a.pub) || 0));
+            } catch (e) {}
+            r.lastRef = Date.now(); r.refreshing = false;
+            if (my !== YTX.rseq) return;
+            if (fresh.length) {
+                r.items = fresh.concat(r.items); ytxRender();
+                const c = document.querySelector('#ytxPanel [data-yx="w:' + r.key + '0"]');
+                if (c) { try { c.focus({ preventScroll: true }); c.scrollIntoView({ block: 'nearest', inline: 'center' }); } catch (e) {} }
+                try { showOSD('🆕 ' + fresh.length + ' yeni video', ''); } catch (e) {}
+            } else { try { showOSD('Yeni video yok', 'Tekrar ◀: üst çubuk'); } catch (e) {} }
+        })();
+        return true;
     }
     function ytxRowAll(k) {
         const r = ytxRowGet(k); if (!r) return;
@@ -8109,6 +8136,7 @@ async function resetQuarantine() {
         else if ((k === 'ArrowLeft' || k === 'ArrowRight') && ae.closest && ae.closest('#ytxPanel')) {
             const rw = ae.closest('.ytx-row.ytx-top');
             if (rw) rw.scrollLeft += k === 'ArrowRight' ? 120 : -120;
+            else if (k === 'ArrowLeft' && YTX.rowsMode && ytxRowRefreshLeft(ae)) { /* satırın başında ◀: yeni videoları getir */ }
             else {
                 const hd = ['filterInput', 'kbBtn', 'voiceBtn', 'clearFilterBtn', 'rightCountrySelect', 'rightSettingsBtn'].map(id => document.getElementById(id)).filter(el => el && el.getClientRects().length);
                 const tg = k === 'ArrowLeft' ? hd[0] : hd[hd.length - 1]; if (tg) { if (ae.classList.contains('ytx-card')) YTX.lastCard = ae.getAttribute('data-yx'); tg.focus(); const pn = document.getElementById('ytxPanel'); if (pn) pn.scrollTop = 0; }
