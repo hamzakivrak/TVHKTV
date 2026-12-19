@@ -8424,6 +8424,7 @@ async function resetQuarantine() {
     function holdHintOff() { clearTimeout(window._tzT); clearTimeout(_hpT); _hpT = null; const p = document.getElementById('holdPill'); if (p) p.classList.remove('show', 'go'); }
     function ytHoldSwitch(k) {
         holdHintOff();
+        window._hsAt = Date.now();
         const rs = document.getElementById('rightSidebar'); if (!rs) return;
         if (rs.classList.contains('open')) {
             const wy = _holdWant;
@@ -8465,7 +8466,8 @@ async function resetQuarantine() {
         if (rs && !rs.classList.contains('open')) {
             /* ana ekran: ▲ basılı tut = YouTube, ▼ basılı tut = TV kanalları çekmecesi (kayarak açılır) */
             const co = document.getElementById('controlsOverlay'), ls = document.getElementById('leftSidebar'), ae = document.activeElement, t0 = Date.now();
-            if (easyMode || document.querySelector('.tv-modal-backdrop.show') || (ls && ls.classList.contains('open')) || (co && !co.classList.contains('hide') && ae && ae.closest && ae.closest('#bottomControlBar')) || (document.getElementById('relStrip') || {}).classList && document.getElementById('relStrip').classList.contains('show') || (ae && /^(INPUT|SELECT|TEXTAREA)$/.test(ae.tagName))) { clearTimeout(_dblK.h); return; }
+            if (easyMode || document.querySelector('.tv-modal-backdrop.show') || (ls && ls.classList.contains('open')) || (co && !co.classList.contains('hide') && ae && ae.closest && ae.closest('#bottomControlBar') && !(Date.now() - (window._hsAt || 0) < 25000)) || (document.getElementById('relStrip') || {}).classList && document.getElementById('relStrip').classList.contains('show') || (ae && /^(INPUT|SELECT|TEXTAREA)$/.test(ae.tagName))) { clearTimeout(_dblK.h); return; }
+            if (Date.now() - (window._hsAt || 0) < 25000 && co && !co.classList.contains('hide')) { try { hideControlsNow(); if (ae && ae.blur) ae.blur(); } catch (x) {} }
             clearTimeout(_dblK.h); _dblK.hk = k; _dblK.mode = 'main'; e.preventDefault(); e.stopImmediatePropagation();
             _dblK.h = setTimeout(() => { _dblK.h = null; _dblK.fired = k; ytHoldSwitch(k); }, 600);
             holdHint(k, 165, 435);
