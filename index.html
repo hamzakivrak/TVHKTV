@@ -8376,7 +8376,7 @@ async function resetQuarantine() {
             setTimeout(() => { rs.style.transition = ''; _slideBusy = false; }, dur + 30);
         }, dur);
     }
-    var _hpT = null;
+    var _hpT = null, _holdWant = true;
     function ytHoldWantYt() {
         { const rs0 = document.getElementById('rightSidebar'); if (rs0 && rs0.classList.contains('open')) return !ytxMode; }
         try { const ch = allChannels[curIdx]; if (ch && (ch._yx || /youtu\.?be/i.test(ch.url || ''))) return false; if (ch) return true; } catch (e) {}
@@ -8384,10 +8384,10 @@ async function resetQuarantine() {
         return last !== '__ytx__';
     }
     function holdHint(k, delay, dur) {
-        holdHintOff();
+        holdHintOff(); _holdWant = ytHoldWantYt();
         _hpT = setTimeout(() => {
             const p = document.getElementById('holdPill'); if (!p) return;
-            document.getElementById('holdPillTxt').textContent = ytHoldWantYt() ? '▶ YouTube arama açılıyor…' : '📺 TV kanalları açılıyor…';
+            document.getElementById('holdPillTxt').textContent = _holdWant ? '▶ YouTube aramaya geçiliyor…' : '📺 TV kanallarına geçiliyor…';
             p.style.setProperty('--hp', dur + 'ms'); p.classList.remove('go'); p.classList.add('show'); void p.offsetWidth; p.classList.add('go');
         }, delay);
     }
@@ -8396,15 +8396,15 @@ async function resetQuarantine() {
         holdHintOff();
         const rs = document.getElementById('rightSidebar'); if (!rs) return;
         if (rs.classList.contains('open')) {
-            const wy = !ytxMode;
-            slideSwitch(wy ? 1 : -1, () => { if (wy) rightListChange('__ytx__'); else rightListChange(_lastListVal || 'tr'); showOSD(wy ? '▶ YouTube arama' : '📺 TV kanalları', ''); });
+            const wy = _holdWant;
+            slideSwitch(wy ? 1 : -1, () => { if (wy) rightListChange('__ytx__'); else rightListChange(_lastListVal || 'tr'); showOSD(wy ? '▶ YouTube aramaya geçildi' : '📺 TV kanallarına geçildi', ''); });
             return;
         }
-        const wantYt = ytHoldWantYt();
+        const wantYt = _holdWant;
         openRightSidebar();
         if (rs.classList.contains('open')) {
             if (wantYt) { if (!ytxMode) rightListChange('__ytx__'); } else if (ytxMode) rightListChange(_lastListVal || 'tr');
-            showOSD(wantYt ? '▶ YouTube arama' : '📺 TV kanalları', '');
+            showOSD(wantYt ? '▶ YouTube aramaya geçildi' : '📺 TV kanallarına geçildi', '');
             rs.style.transition = 'none'; rs.style.transform = 'translateX(' + (wantYt ? 45 : -60) + '%)'; rs.style.opacity = '0.2'; void rs.offsetWidth;
             rs.style.transition = 'transform .22s ease-out, opacity .22s ease-out'; rs.style.transform = ''; rs.style.opacity = '';
             setTimeout(() => { rs.style.transition = ''; }, 260);
