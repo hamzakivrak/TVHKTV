@@ -897,7 +897,7 @@
                 <li><b>OK (2 kez hızlı)</b>: kanal / video listesini aç</li>
                 <li><b>OK basılı tut</b>: 2x hız (bırakınca normale döner)</li>
                 <li><b>▲ / ▼</b>: sonraki / önceki kanal (YouTube listesinde sonraki / önceki video); kanal tuş bırakılınca değişir</li>
-                <li><b>▲ ya da ▼ basılı tut</b> (0,6 sn): izlediğin neyse diğerinin çekmecesi kayarak açılır. TV kanalı izliyorsan YouTube arama, YouTube izliyorsan TV kanalları (kanal atlamaz). Çekmece açıkken de üst çubukta (arama kutusu, ülke seçici, Filtre satırı) ▲ / ▼ basılı tutmak YouTube ↔ TV geçişi yapar</li>
+                <li><b>▲ basılı tut</b> (0,6 sn): YouTube arama çekmecesi açılır; video seçmeden kapatırsan TV kanalı devam eder. <b>▼ basılı tut</b>: TV listesinin ilk kanalı açılır. Kısa basış kanal değiştirir. Çekmece açıkken de üst çubukta (arama kutusu, ülke seçici, Filtre satırı) ▲ basılı tutmak YouTube'a, ▼ basılı tutmak TV'ye geçirir</li>
                 <li><b>◀ / ▶</b>: geri / ileri sar (basılı tutunca hızlanır)</li>
                 <li><b>Geri</b>: kontrolleri gizle, açık pencereyi kapat</li>
                 <li><b>Menü</b>: kontrolleri göster</li>
@@ -8419,7 +8419,7 @@ async function resetQuarantine() {
         return last !== '__ytx__';
     }
     function holdHint(k, delay, dur) {
-        holdHintOff(); _holdWant = ytHoldWantYt();
+        holdHintOff(); _holdWant = (k === 'ArrowUp');
         _hpT = setTimeout(() => {
             const p = document.getElementById('holdPill'); if (!p) return;
             document.getElementById('holdPillTxt').textContent = _holdWant ? '▶ YouTube aramaya geçiliyor…' : '📺 TV kanallarına geçiliyor…';
@@ -8430,7 +8430,10 @@ async function resetQuarantine() {
     function ytHoldSwitch(k) {
         holdHintOff(); window._hsAt = Date.now();
         const rs = document.getElementById('rightSidebar'); if (!rs) return;
-        const wantYt = _holdWant;
+        const wantYt = (k === 'ArrowUp'); _holdWant = wantYt;
+        { const open0 = rs.classList.contains('open'), ch0 = allChannels[curIdx], onYt = !!(ch0 && (ch0._yx || /youtu\.?be/i.test(ch0.url || '')));
+          if (wantYt && open0 && ytxMode) { showOSD('▶ Zaten YouTube aramadasın', ''); return; }
+          if (!wantYt && !ytxMode && !onYt && ch0) { showOSD('📺 Zaten TV kanallarındasın', ''); return; } }
         if (!wantYt) {
             /* YouTube -> TV: TV listesinin ilk kanalı doğrudan açılır, liste arka planda TV listesi olur, çekmece kapanır */
             window._hsPending = null;
