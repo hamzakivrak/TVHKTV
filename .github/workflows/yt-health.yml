@@ -1,0 +1,43 @@
+name: YouTube yontem sagligi (gunluk)
+
+on:
+  schedule:
+    - cron: '17 3 * * *'   # her gun 03:17 UTC
+  workflow_dispatch:       # elle: Actions > Run workflow
+
+permissions:
+  contents: write
+
+concurrency:
+  group: ytconfig
+  cancel-in-progress: false
+
+jobs:
+  check:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+
+      - uses: actions/setup-node@v4
+        with:
+          node-version: '20'
+
+      - name: Sunuculari test et
+        run: node tools/yt-health.mjs "$RUNNER_TEMP/ytconfig.json"
+
+      # Sonuc ayri bir 'ytconfig' dalina yazilir: ana dal ve APK derlemesi tetiklenmez.
+      - name: ytconfig dalina yayinla
+        run: |
+          git config user.name "github-actions[bot]"
+          git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
+          if git ls-remote --exit-code --heads origin ytconfig >/dev/null 2>&1; then
+            git fetch origin ytconfig
+            git checkout -B ytconfig origin/ytconfig
+          else
+            git checkout --orphan ytconfig
+            git rm -rf . >/dev/null 2>&1 || true
+          fi
+          cp "$RUNNER_TEMP/ytconfig.json" ytconfig.json
+          git add ytconfig.json
+          git commit -m "ytconfig: gunluk saglik kontrolu" || echo "degisiklik yok"
+          git push origin ytconfig

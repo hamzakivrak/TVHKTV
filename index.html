@@ -3873,6 +3873,34 @@ async function resetQuarantine() {
     window.ytCurrentSource = null;
     // Reklamsız kaynak denemesi kapalı (yavaşlatıyordu). Tekrar denemek için true yapın.
     const YT_ADFREE = false;
+    // Günlük sağlık kontrolünden gelen sunucu sıralaması (GitHub Actions -> 'ytconfig' dalı). Yalnızca https adres VERİSİ alınır.
+    let ytCfgRank = {}, ytCfgCur = null, ytCfgBusy = false;
+    const YT_CFG_URLS = ['https://raw.githubusercontent.com/hamzakivrak/TVHKTV/ytconfig/ytconfig.json', 'https://cdn.jsdelivr.net/gh/hamzakivrak/TVHKTV@ytconfig/ytconfig.json'];
+    function ytCfgClean(c) {
+        if (!c || c.v !== 1) return null;
+        const ok = u => typeof u === 'string' && u.length < 80 && /^https:\/\/[a-z0-9.-]+(:\d{2,5})?$/i.test(u);
+        const p = (Array.isArray(c.piped) ? c.piped : []).filter(ok).slice(0, 20), i = (Array.isArray(c.inv) ? c.inv : []).filter(ok).slice(0, 20);
+        return (p.length || i.length) ? { p, i } : null;
+    }
+    function ytCfgApply(c) {
+        if (!c) return; ytCfgCur = c;
+        PIPED = [...new Set([...c.p, ...PIPED])].slice(0, 20); INVID = [...new Set([...c.i, ...INVID])].slice(0, 18);
+        ytCfgRank = {}; c.p.forEach((u, k) => { ytCfgRank[ytHostOf(u)] = k; }); c.i.forEach((u, k) => { ytCfgRank[ytHostOf(u)] = k; });
+    }
+    function ytCfgFromCache() { try { const c = JSON.parse(localStorage.getItem('tv_ytcfg') || 'null'); return c ? { c: ytCfgClean(c.d), t: c.t || 0 } : { c: null, t: 0 }; } catch (e) { return { c: null, t: 0 }; } }
+    async function ytCfgFetch() {
+        if (ytCfgBusy) return; ytCfgBusy = true;
+        try {
+            for (const u of YT_CFG_URLS) {
+                try {
+                    const r = await fetchTO(u + '?_=' + Math.floor(Date.now() / 3600e3), 5000); if (!r.ok) continue;
+                    const d = await r.json(), c = ytCfgClean(d); if (!c) continue;
+                    try { localStorage.setItem('tv_ytcfg', JSON.stringify({ t: Date.now(), d })); } catch (e) {}
+                    ytCfgApply(c); return;
+                } catch (e) {}
+            }
+        } finally { ytCfgBusy = false; }
+    }
 
 
     function ytHealthSave() { try { localStorage.setItem(YT_HEALTH_KEY, JSON.stringify(ytHealth)); } catch (e) {} }
@@ -3881,7 +3909,7 @@ async function resetQuarantine() {
     function ytMarkFail(h) { if (!h) return; const x = ytHealth[h] || (ytHealth[h] = { f: 0, o: 0, t: 0 }); x.f++; x.t = Date.now(); ytHealthSave(); }
     function ytCooling(h) { const x = ytHealth[h]; if (!x || !x.f) return false; return Date.now() - x.t < Math.min(x.f, 5) * 4 * 60e3; }
     function ytSortHosts(list) {
-        const sc = a => { const h = ytHostOf(a); const x = ytHealth[h] || { f: 0, o: 0 }; return (ytCooling(h) ? 1000 : 0) + x.f * 10 - Math.min(x.o, 20) + Math.random() * 0.9; };
+        const sc = a => { const h = ytHostOf(a); const x = ytHealth[h] || { f: 0, o: 0 }; const rk = ytCfgRank[h]; return (ytCooling(h) ? 1000 : 0) + x.f * 10 - Math.min(x.o, 20) + (rk == null ? 1.2 : rk * 0.06) + Math.random() * 0.9; };
         return list.map(a => [a, sc(a)]).sort((p, q) => p[1] - q[1]).map(p => p[0]);
     }
     function ytCacheGet(id) { const e = ytCache.get(id); if (e && Date.now() - e.t < 20 * 60e3) return e.c; ytCache.delete(id); return null; }
@@ -3907,6 +3935,7 @@ async function resetQuarantine() {
     // Güncel örnek listesini arka planda yenile (ilk oynatmayı BEKLETMEZ; hazır liste hemen kullanılır)
     function loadInstances() {
         if (ytInstLoaded) return;
+        try { const cc = ytCfgFromCache(); if (cc.c) ytCfgApply(cc.c); if (!cc.c || Date.now() - cc.t > 12 * 3600e3) ytCfgFetch(); } catch (e) {}
         try {
             const c = JSON.parse(localStorage.getItem('tv_yt_inst') || 'null');
             if (c && Array.isArray(c.p) && Array.isArray(c.i)) {
@@ -3928,6 +3957,7 @@ async function resetQuarantine() {
                 if (np.length || ni.length) {
                     PIPED = [...new Set([...np, ...PIPED])].slice(0, 16);
                     INVID = [...new Set([...ni, ...INVID])].slice(0, 14);
+                    if (ytCfgCur) ytCfgApply(ytCfgCur);
                     localStorage.setItem('tv_yt_inst', JSON.stringify({ t: Date.now(), p: PIPED, i: INVID }));
                 }
             } catch (e) {}
