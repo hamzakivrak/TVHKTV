@@ -132,6 +132,10 @@ jobs:
                           <category android:name="android.intent.category.LAUNCHER" />
                           <category android:name="android.intent.category.LEANBACK_LAUNCHER" />
                       </intent-filter>
+                      <intent-filter>
+                          <action android:name="android.media.action.MEDIA_PLAY_FROM_SEARCH" />
+                          <category android:name="android.intent.category.DEFAULT" />
+                      </intent-filter>
                   </activity>
                   <meta-data
                       android:name="com.google.android.gms.cast.framework.OPTIONS_PROVIDER_CLASS_NAME"
@@ -220,6 +224,34 @@ jobs:
               private BroadcastReceiver cmdReceiver;
               private boolean serviceUp = false;
               private RemoteServer remote;
+              static volatile String pendingQ = null;
+              static volatile boolean alive = false;
+
+              /** Asistan / araba sesli aramasindan gelen sorguyu al (arama ile oynat niyeti) */
+              private void takeIntentQuery(Intent in) {
+                  try {
+                      if (in == null) return;
+                      String q = null;
+                      if ("android.media.action.MEDIA_PLAY_FROM_SEARCH".equals(in.getAction())) {
+                          q = in.getStringExtra(android.app.SearchManager.QUERY);
+                          if (q == null) q = in.getStringExtra("query");
+                      }
+                      if (q == null && in.hasExtra("voice_q")) q = in.getStringExtra("voice_q");
+                      if (q != null && q.trim().length() > 0) pendingQ = q.trim();
+                  } catch (Throwable ignored) { }
+              }
+
+              private void firePending() {
+                  try { if (pendingQ != null && web != null) web.evaluateJavascript("try{tvVoicePlay()}catch(e){}", null); } catch (Throwable ignored) { }
+              }
+
+              @Override
+              protected void onNewIntent(Intent in) {
+                  super.onNewIntent(in);
+                  setIntent(in);
+                  takeIntentQuery(in);
+                  firePending();
+              }
               private CastHelper castH;
               private CastProxy castProxy;
               private WebView sniffWeb;
@@ -358,6 +390,8 @@ jobs:
               @Override
               protected void onCreate(Bundle b) {
                   super.onCreate(b);
+                  alive = true;
+                  takeIntentQuery(getIntent());
                   getWindow().addFlags(WindowManager.LayoutParams.FLAG_KEEP_SCREEN_ON);
                   root = new FrameLayout(this);
                   root.setBackgroundColor(0xFF000000);
@@ -499,6 +533,8 @@ jobs:
 
               /** JS -> Java kopru (window.Android) */
               private class Bridge {
+                  @JavascriptInterface
+                  public String takeQuery() { String q = pendingQ; pendingQ = null; return q == null ? "" : q; }
                   @JavascriptInterface
                   public void startVoiceSearch() {
                       runOnUiThread(new Runnable() { public void run() {
@@ -878,6 +914,7 @@ jobs:
                       @Override
                       public void onReceive(Context c, Intent i) {
                           String cmd = i.getStringExtra("cmd");
+                          if ("search".equals(cmd)) { String q = i.getStringExtra("q"); if (q != null && q.trim().length() > 0) { pendingQ = q.trim(); firePending(); } return; }
                           String js = "next".equals(cmd) ? "nextCh()" : ("prev".equals(cmd) ? "prevCh()" : "togglePlayPause()");
                           web.evaluateJavascript("try{" + js + "}catch(e){}", null);
                       }
@@ -1017,6 +1054,7 @@ jobs:
 
               @Override
               protected void onDestroy() {
+                  alive = false;
                   bgH.removeCallbacks(bgR);
                   stopRemote();
                   stopSniff();
@@ -1741,6 +1779,7 @@ jobs:
                       @Override public void onPause() { send("toggle"); }
                       @Override public void onSkipToNext() { send("next"); }
                       @Override public void onSkipToPrevious() { send("prev"); }
+                      @Override public void onPlayFromSearch(String query, android.os.Bundle extras) { sendSearch(query); }
                   });
                   try { session.setFlags(MediaSession.FLAG_HANDLES_MEDIA_BUTTONS | MediaSession.FLAG_HANDLES_TRANSPORT_CONTROLS); } catch (Exception ignored) { }
                   try { setSessionToken(session.getSessionToken()); } catch (Exception ignored) { }
@@ -1750,6 +1789,23 @@ jobs:
                       wake = pm.newWakeLock(PowerManager.PARTIAL_WAKE_LOCK, "tvcast:playback");
                       wake.setReferenceCounted(false);
                   } catch (Exception ignored) { }
+              }
+
+              private void sendSearch(String q) {
+                  if (q == null || q.trim().length() == 0) { send("toggle"); return; }
+                  try {
+                      Intent i = new Intent(ACTION_CMD);
+                      i.setPackage(getPackageName());
+                      i.putExtra("cmd", "search");
+                      i.putExtra("q", q);
+                      sendBroadcast(i);
+                      if (!MainActivity.alive) {
+                          Intent a = new Intent(this, MainActivity.class);
+                          a.addFlags(Intent.FLAG_ACTIVITY_NEW_TASK);
+                          a.putExtra("voice_q", q);
+                          startActivity(a);
+                      }
+                  } catch (Throwable ignored) { }
               }
 
               private void send(String cmd) {
@@ -1798,7 +1854,7 @@ jobs:
                   try {
                       PlaybackState st = new PlaybackState.Builder()
                               .setActions(PlaybackState.ACTION_PLAY | PlaybackState.ACTION_PAUSE | PlaybackState.ACTION_PLAY_PAUSE
-                                      | PlaybackState.ACTION_SKIP_TO_NEXT | PlaybackState.ACTION_SKIP_TO_PREVIOUS)
+                                      | PlaybackState.ACTION_SKIP_TO_NEXT | PlaybackState.ACTION_SKIP_TO_PREVIOUS | PlaybackState.ACTION_PLAY_FROM_SEARCH)
                               .setState(playing ? PlaybackState.STATE_PLAYING : PlaybackState.STATE_PAUSED, PlaybackState.PLAYBACK_POSITION_UNKNOWN, 1f, SystemClock.elapsedRealtime())
                               .build();
                       session.setMetadata(new MediaMetadata.Builder()

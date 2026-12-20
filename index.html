@@ -7463,6 +7463,38 @@ async function resetQuarantine() {
         else { try { performSearch(); } catch (e) {} showOSD('🎤 Aranıyor', t); }
     };
     window.onNativeVoiceError = function (c) { ytxVoiceErr(c); };
+    /* Asistan / araba sesli aramasi ("TVCast'te ... cal"): sarkiyi iceren YouTube oynatma listesini bulup sirayi ondan surdurur */
+    var _vpBusy = false;
+    async function voicePlayQuery(q) {
+        if (_vpBusy) return; _vpBusy = true;
+        try {
+            showOSD('🎤 Aranıyor', q);
+            const sv = await ytxApi('search', { part: 'snippet', q, type: 'video', maxResults: 5, videoCategoryId: '10' }).catch(() => null);
+            let vi = ((sv && sv.items) || []).find(x => x.id && x.id.videoId);
+            if (!vi) { const s2 = await ytxApi('search', { part: 'snippet', q, type: 'video', maxResults: 5 }); vi = (s2.items || []).find(x => x.id && x.id.videoId); }
+            if (!vi) { showOSD('Sonuç bulunamadı', q); return; }
+            const one = { id: vi.id.videoId, title: (vi.snippet || {}).title || q, thumb: ((((vi.snippet || {}).thumbnails || {}).medium) || {}).url || '' };
+            let list = [one], plTitle = '';
+            try {
+                const pls = await ytxApi('search', { part: 'snippet', q, type: 'playlist', maxResults: 5 });
+                for (const p of (pls.items || []).slice(0, 3)) {
+                    const pid = p.id && p.id.playlistId; if (!pid) continue;
+                    const d = await ytxApi('playlistItems', { part: 'snippet,contentDetails', playlistId: pid, maxResults: 50 });
+                    const its = (d.items || []).map(x => ({ id: (x.contentDetails || {}).videoId, title: (x.snippet || {}).title || '', thumb: ((((x.snippet || {}).thumbnails || {}).medium) || {}).url || '' })).filter(x => x.id && !/^(Private|Deleted) video$/i.test(x.title));
+                    const ix = its.findIndex(x => x.id === one.id);
+                    if (ix >= 0) { list = its.slice(ix).concat(its.slice(0, ix)); plTitle = (p.snippet || {}).title || ''; break; }
+                }
+            } catch (e) {}
+            showOSD('▶ ' + one.title, plTitle ? '📃 Oynatma listesi: ' + plTitle : 'Oynatma listesinde bulunamadı, tek video');
+            relPlayFrom(list, 0);
+        } catch (e) { showOSD('Sesli arama', (e && e.message === 'NOKEY') ? 'YouTube API anahtarı gerekli' : 'Aranamadı'); }
+        finally { _vpBusy = false; }
+    }
+    window.tvVoicePlay = function () {
+        let q = ''; try { q = (window.Android && typeof window.Android.takeQuery === 'function' && window.Android.takeQuery()) || ''; } catch (e) {}
+        q = String(q).trim(); if (q) voicePlayQuery(q);
+    };
+    setTimeout(() => { try { window.tvVoicePlay(); } catch (e) {} }, 3500);
     function ytxType() { const inp = document.getElementById('filterInput'); if (inp) unlockInputForTyping(inp); }
     function ytxVoice() {
         if (_ytxRec) { try { _ytxRec.abort(); } catch (e) {} _ytxRec = null; ytxDuck(false); showOSD('Sesli arama', 'İptal edildi'); return; }
