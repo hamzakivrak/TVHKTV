@@ -148,7 +148,8 @@
         .cf .cf-s { font-weight:400; font-size:1.36rem; opacity:.75; margin-top:4px; }
         .cf::after { content:''; position:absolute; inset:0; background:linear-gradient(135deg,rgba(255,255,255,.2),rgba(255,255,255,0) 38%); pointer-events:none; }
         .cf.sd::before { content:''; position:absolute; inset:0; z-index:2; background:rgba(5,8,30,.42); pointer-events:none; }
-        .cube-meta { text-align:center; font-size:1.44rem; color:#9aa0b4; margin-top:2px; }
+        .cube-rsec { margin:0; padding:0; } .cube-rsec .ytx-sec { font-size:.7rem; line-height:1; margin:0; padding:2px 10px 0; opacity:.7; }
+        .cube-meta { text-align:center; font-size:.7rem; line-height:1; margin-top:0; color:#9aa0b4; margin-top:2px; }
         .cube-arr { position:absolute; top:50%; transform:translateY(-50%); width:34px; height:56px; border-radius:10px; border:1px solid rgba(255,255,255,.2); background:rgba(0,0,0,.45); color:#fff; font-size:20px; z-index:3; }
         .cube-arr.l { left:2%; } .cube-arr.r { right:2%; }
         @media (prefers-reduced-motion: reduce) { .cube { transition-duration:.01s; } }
@@ -8130,7 +8131,7 @@ async function resetQuarantine() {
         return `<div class="cube-stage ytx-card cubecard" tabindex="0" data-yx="cu:${r.key}" data-cube="${r.key}" data-i="${idx}" data-s="${sc}"${r.items[idx] && r.items[idx].k === 'c' ? ' data-cid="' + esc(r.items[idx].id) + '"' : ''} onclick="cubeClick(event,this)">` +
             `<div class="cube-obl"><div class="cube" style="--ry:${-t * 90}deg">${cubeFacesHtml(r, t)}</div></div>` +
             `<button type="button" class="cube-arr l" tabindex="-1" onclick="event.stopPropagation();cubeRot(this.parentNode,-1)">◀</button><button type="button" class="cube-arr r" tabindex="-1" onclick="event.stopPropagation();cubeRot(this.parentNode,1)">▶</button></div>` +
-            `<div class="cube-meta"><span class="cube-cnt">${idx + 1} / ${n}${hasMore ? '+' : ''}</span> · ◀ ▶ döndür · OK oynat · <button type="button" class="ytx-mini" data-yx="rh:${r.key}" onclick="ytxRowAll('${r.key}')">Tümünü gör ▸</button></div>`;
+            `<div class="cube-meta"><span class="cube-cnt" style="display:none">${idx + 1} / ${n}${hasMore ? '+' : ''}</span><button type="button" class="ytx-mini" data-yx="rh:${r.key}" onclick="ytxRowAll('${r.key}')">Tümünü gör ▸</button></div>`;
     }
     function cubeRot(st, d) {
         const key = st.dataset.cube, r = ytxRowGet(key); if (!r || !r.items.length) return;
@@ -8163,7 +8164,7 @@ async function resetQuarantine() {
             if (r.state === 'loading') msg = '⏳ Yükleniyor…';
             else if (r.state === 'err') msg = r.err;
             else if (r.state === 'ok' && !r.items.length) msg = r.msg || 'Sonuç yok.';
-            if (cube && r.items.length) h += `<div class="ytx-rsec"><div class="ytx-sec">${esc(t)}</div>${cubeStageHtml(r, sc)}`;
+            if (cube && r.items.length) h += `<div class="ytx-rsec cube-rsec"><div class="ytx-sec">${esc(t)}</div>${cubeStageHtml(r, sc)}`;
             else h += `<div class="ytx-rsec"><div class="ytx-sec">${esc(t)}</div><div class="ytx-hrow" data-row="${r.key}">${cards}${end}${r.more ? '<div class="ytx-rmore">⏳</div>' : ''}</div>`;
             if (msg) h += `<div class="ytx-msg${r.state === 'err' ? ' err' : ''}">${esc(msg)}</div>`;
             if (r.state === 'err' && /API anahtarı/.test(r.err || '') && !keyBtn) { keyBtn = true; h += '<div class="ytx-row" style="justify-content:center"><button type="button" class="ytx-chip" data-yx="setk" onclick="requestSettingsOpen()">⚙ Ayarları aç</button></div>'; }
