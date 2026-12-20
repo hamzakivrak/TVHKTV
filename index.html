@@ -4817,8 +4817,40 @@ async function resetQuarantine() {
                 return;
             } catch (e) {}
         }
-        if (ch && ch._yx && ytLoopMode !== 'all' && curIdx >= allChannels.length - 1) { if (ytAutoRel && ytCurVid()) { relAutoNext(); return; } showOSD('Liste bitti', '🔁 düğmesiyle döngüye alabilirsin'); return; }
+        if (ch && ch._yx && ytLoopMode !== 'all' && curIdx >= allChannels.length - 1) { if (ytAutoRel && ytCurVid()) { relAutoNext(); return; } ytxContinue(); return; }
         nextCh();
+    }
+    /* Liste bitince (döngü/öneri kapalı): önce videonun açıldığı satırdan, olmazsa 'Favori kanallardan en yeni' satırından devam eder */
+    var _ytxContBusy = false;
+    async function ytxContinue() {
+        if (_ytxContBusy) return; _ytxContBusy = true;
+        const cur = ytCurVid(), stillSame = () => ytCurVid() === cur;
+        try {
+            const seen = new Set(ytHistGet().map(h => h.id)); if (cur) seen.add(cur);
+            const pickFrom = (items) => { const l = (items || []).filter(x => x && x.k !== 'c' && x.k !== 'p' && x.id && !x.upcoming && !x.live); let k = l.findIndex(x => !seen.has(x.id)); return k < 0 ? null : l.slice(k); };
+            let list = null;
+            const src = window._ytxSrcRow ? ytxRowGet(window._ytxSrcRow) : null;
+            if (src) {
+                try {
+                    if (src.local) { const before = ytxRowLocal(src).length; src.lim = (src.lim || 20) + 20; list = pickFrom(src.full()); }
+                    else {
+                        list = pickFrom(src.items.slice(Math.max(0, src.items.findIndex(x => x.id === cur) + 1)));
+                        if (!list && src.token && src.state === 'ok' && !src.more) { showOSD('⏭ Satırdan devam ediliyor…', ''); await ytxRowLoad(src, true); list = pickFrom(src.items.slice(Math.max(0, src.items.findIndex(x => x.id === cur) + 1))); }
+                    }
+                } catch (e) {}
+            }
+            if (!list) {
+                showOSD('⏭ Favori kanallardan en yeni…', '');
+                try {
+                    let fr = ytxRowGet('favfeed'); let items = fr && fr.state === 'ok' ? fr.items : null;
+                    if (!items || !pickFrom(items)) { const t = { items: [], token: '', ch: {}, msg: '' }; await ytxFavFeedLoad(t, false); items = t.items; }
+                    list = pickFrom(items);
+                } catch (e) {}
+            }
+            if (!stillSame()) return;
+            if (list && list.length) { showOSD('⏭ Sıradaki', list[0].title); relPlayFrom(list, 0); }
+            else showOSD('Liste bitti', 'Devam edecek video bulunamadı');
+        } finally { _ytxContBusy = false; }
     }
     function openYtSearch(listen) {
         try { hideControlsNow(); } catch (e) {}
@@ -7601,6 +7633,7 @@ async function resetQuarantine() {
     function ytxList(scope) { if (scope && scope.slice(0, 2) === 'w:') { const r = ytxRowGet(scope.slice(2)); return r ? r.items : []; } return scope === 'c' ? YTX.cItems : YTX.items; }
     function ytxPlay(i, scope, loop) {
         window._hsPending = null;
+        window._ytxSrcRow = (typeof scope === 'string' && scope.indexOf('w:') === 0) ? scope.slice(2) : '';
         const list = ytxList(scope), it = list[i];
         if (!it || it.k !== 'v') return;
         if (it.upcoming) { showOSD('Henüz başlamadı', it.title); return; }
