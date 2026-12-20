@@ -1844,12 +1844,36 @@ jobs:
                   return b.build();
               }
 
+              private android.media.AudioManager audioMgr;
+              private boolean focusHeld = false, pausedByFocus = false;
+              private final android.media.AudioManager.OnAudioFocusChangeListener focusListener = new android.media.AudioManager.OnAudioFocusChangeListener() {
+                  @Override public void onAudioFocusChange(int change) {
+                      try {
+                          /* Asistan/mikrofon veya navigasyon gecici ses odagi alinca yayini durdur, bitince surdur */
+                          if (change == android.media.AudioManager.AUDIOFOCUS_LOSS_TRANSIENT) {
+                              if (playing) { pausedByFocus = true; send("toggle"); }
+                          } else if (change == android.media.AudioManager.AUDIOFOCUS_GAIN) {
+                              if (pausedByFocus) { pausedByFocus = false; send("toggle"); }
+                          }
+                      } catch (Throwable ignored) { }
+                  }
+              };
+              private void ensureFocus() {
+                  try {
+                      if (focusHeld) return;
+                      if (audioMgr == null) audioMgr = (android.media.AudioManager) getSystemService(Context.AUDIO_SERVICE);
+                      int r = audioMgr.requestAudioFocus(focusListener, android.media.AudioManager.STREAM_MUSIC, android.media.AudioManager.AUDIOFOCUS_GAIN);
+                      focusHeld = (r == android.media.AudioManager.AUDIOFOCUS_REQUEST_GRANTED);
+                  } catch (Throwable ignored) { }
+              }
+
               @Override
               public int onStartCommand(Intent intent, int flags, int startId) {
                   if (intent != null) {
                       String t = intent.getStringExtra("title");
                       if (t != null && !t.isEmpty()) title = t;
                       playing = intent.getBooleanExtra("playing", true);
+                      if (playing && !pausedByFocus) ensureFocus();
                   }
                   try {
                       PlaybackState st = new PlaybackState.Builder()
@@ -1885,6 +1909,7 @@ jobs:
               @Override
               public void onDestroy() {
                   try { if (wake != null && wake.isHeld()) wake.release(); } catch (Exception ignored) { }
+                  try { if (audioMgr != null && focusHeld) audioMgr.abandonAudioFocus(focusListener); } catch (Exception ignored) { }
                   try { if (session != null) { session.setActive(false); session.release(); } } catch (Exception ignored) { }
                   super.onDestroy();
               }
