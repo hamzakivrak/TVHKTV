@@ -350,6 +350,22 @@
         .bulk-rank-badge { position:absolute; top:5px; left:6px; background:var(--fav); color:#000; font-weight:800; font-size:0.75rem; padding:2px 7px; border-radius:6px; z-index:4; box-shadow:0 2px 6px rgba(0,0,0,0.6); }
         .tv-modal-backdrop { position:fixed; inset:0; z-index:100050; background:rgba(0,0,0,0.85); display:none; align-items:center; justify-content:center; padding:16px; }
         .tv-modal-backdrop.show { display:flex; }
+        #chGridModal { background:rgba(2,4,14,.94); padding:10px; }
+        #chGridModal .cg-wrap { width:min(97vw, calc((100vh - 118px) * 1.7778 + 30px), 1280px); max-height:96vh; display:flex; flex-direction:column; gap:10px; }
+        #chGridModal .cg-head { display:flex; align-items:center; gap:10px; color:#e6ecff; font-weight:700; font-size:clamp(14px,1.9vw,20px); }
+        #chGridModal .cg-hint { margin-left:auto; font-weight:400; font-size:clamp(11px,1.3vw,14px); opacity:.65; }
+        #chGridModal .cg-pg { background:rgba(255,255,255,.1); color:#fff; border:1px solid rgba(255,255,255,.2); border-radius:8px; width:36px; height:30px; font-size:18px; line-height:1; }
+        #chGridModal .cg-grid { display:grid; grid-template-columns:repeat(4,1fr); gap:10px; }
+        #chGridModal .cg-cell { position:relative; aspect-ratio:16/9; border-radius:10px; overflow:hidden; background:linear-gradient(135deg,#0c1236,#141a4a); border:2px solid rgba(255,255,255,.08); cursor:pointer; transition:transform .12s, border-color .12s, box-shadow .12s; }
+        #chGridModal .cg-cell img.cg-th { position:absolute; inset:0; width:100%; height:100%; object-fit:cover; }
+        #chGridModal .cg-cell .cg-logo { position:absolute; left:50%; top:42%; transform:translate(-50%,-50%); max-width:46%; max-height:46%; object-fit:contain; opacity:.85; }
+        #chGridModal .cg-cell .cg-no { position:absolute; left:6px; top:6px; min-width:26px; padding:1px 7px; border-radius:7px; background:rgba(0,0,0,.65); color:#7ffcf2; font-weight:700; font-size:clamp(11px,1.4vw,15px); text-align:center; }
+        #chGridModal .cg-cell .cg-nm { position:absolute; left:0; right:0; bottom:0; padding:14px 8px 5px; background:linear-gradient(0deg,rgba(0,0,0,.85),transparent); color:#fff; font-size:clamp(11px,1.45vw,15px); white-space:nowrap; overflow:hidden; text-overflow:ellipsis; }
+        #chGridModal .cg-cell .cg-live { position:absolute; right:6px; top:6px; padding:1px 7px; border-radius:7px; background:rgba(0,206,201,.9); color:#00141a; font-weight:800; font-size:clamp(10px,1.2vw,13px); }
+        #chGridModal .cg-cell.cur { border-color:rgba(0,206,201,.7); }
+        #chGridModal .cg-cell.sel { border-color:#7ffcf2; transform:scale(1.045); z-index:2; box-shadow:0 0 0 2px rgba(127,252,242,.55), 0 10px 28px rgba(0,0,0,.7), 0 0 26px rgba(0,206,201,.45); }
+        #chGridModal .cg-cell.ld::after { content:''; position:absolute; left:0; right:0; bottom:0; height:3px; background:linear-gradient(90deg,transparent,#00cec9,transparent); background-size:50% 100%; background-repeat:no-repeat; animation:cgLd 1.1s linear infinite; }
+        @keyframes cgLd { from { background-position:-60% 0; } to { background-position:160% 0; } }
         .tv-modal-card { width:min(460px,92vw); background:var(--modal); border:2px solid var(--accent2); border-radius:18px; padding:22px; color:#fff; text-align:center; box-shadow:0 18px 50px rgba(0,0,0,0.75); }
         .tv-modal-title { font-size:1.2rem; font-weight:700; margin:0 0 6px 0; color:#fff; }
         .tv-modal-sub { font-size:0.88rem; color:#aaa; margin:0 0 18px 0; line-height:1.4; }
@@ -446,6 +462,7 @@
             </div>
             <button class="ctrl-btn small" id="loopBtn" onclick="ytLoopCycle()" title="Döngü: kapalı / video / liste"><i class="material-icons-round" id="loopIcon">repeat</i></button>
             <button class="ctrl-btn small" id="favBtn" onclick="ytMainFav()" title="Favori"><i class="material-icons-round" id="favIcon">star_border</i></button>
+            <button class="ctrl-btn small" id="gridBtn" onclick="openChGrid()" title="Kanal ızgarası (4x4 anlık görüntü)"><i class="material-icons-round">grid_view</i></button>
             <button class="ctrl-btn small" id="infoBtn" onclick="openInfoModal()" title="Bilgi"><i class="material-icons-round">info</i></button>
             <button class="ctrl-btn small" id="castBtn" onclick="castStart()" title="Yayını TV'ye gönder (Cast)" style="display:none"><i class="material-icons-round">cast</i></button>
             <div class="more-wrap" id="moreWrap">
@@ -795,6 +812,12 @@
 </div>
 
 
+<div id="chGridModal" class="tv-modal-backdrop" onclick="if(event.target===this) closeChGrid()">
+    <div class="cg-wrap">
+        <div class="cg-head"><span id="cgTitle">Kanallar</span><button class="cg-pg" onclick="chGridMove(-16)" title="Önceki sayfa">‹</button><button class="cg-pg" onclick="chGridMove(16)" title="Sonraki sayfa">›</button><span class="cg-hint">◀ ▲ ▼ ▶ gez · OK aç · CH± sayfa · Geri kapat</span></div>
+        <div class="cg-grid" id="cgGrid"></div>
+    </div>
+</div>
 <div id="channelActionModal" class="tv-modal-backdrop" onclick="if(Date.now()-modalOpenedAt>800) closeChannelActionModal()">
     <div class="tv-modal-card" onclick="event.stopPropagation()">
         <p class="tv-modal-title" id="camTitle">Kanal İşlemleri</p>
@@ -914,6 +937,7 @@
                 <li><b>OK (2 kez hızlı)</b>: kanal / video listesini aç</li>
                 <li><b>OK basılı tut</b>: 2x hız (bırakınca normale döner)</li>
                 <li><b>▲ / ▼</b>: sonraki / önceki kanal (YouTube listesinde sonraki / önceki video); kanal tuş bırakılınca değişir</li>
+                <li><b>▦ Izgara düğmesi</b> (alt çubuk): 16 kanalı anlık görüntüleriyle 4×4 gösterir. ◀ ▲ ▼ ▶ ile gez, OK ile aç, CH± ya da ‹ › ile sayfa değiştir, Geri ile kapat.</li>
                 <li><b>▲ basılı tut</b> (0,6 sn): YouTube arama çekmecesi açılır; video seçmeden kapatırsan TV kanalı devam eder. <b>▼ basılı tut</b>: TV listesinin ilk kanalı açılır. Kısa basış kanal değiştirir. Çekmece açıkken de üst çubukta (arama kutusu, ülke seçici, Filtre satırı) ▲ basılı tutmak YouTube'a, ▼ basılı tutmak TV'ye geçirir</li>
                 <li><b>◀ / ▶</b>: geri / ileri sar (basılı tutunca hızlanır)</li>
                 <li><b>Geri</b>: kontrolleri gizle, açık pencereyi kapat</li>
@@ -1105,6 +1129,126 @@
     let ignoreKeyUntilRelease = false;
     let ignoreKeySafetyTimer = null;
     let modalOpenedAt = 0;
+    /* ===== KANAL IZGARASI (4x4, anlık görüntüler) ===== */
+    var GRID = { open: false, sel: 0, tok: 0 }, gridSnap = new Map(), gridFail = new Map();
+    const GRID_N = 16, GRID_TTL = 600000;
+    function gridIsYt(ch) { return !!(ch && (ch._yx || /youtu\.?be/i.test(ch.url || ''))); }
+    function gridNoSnap(ch) { const u = String((ch && ch.url) || ''); return !u || u.startsWith('#web_embed#') || u.startsWith('mv_lazy:') || gridIsYt(ch); }
+    function gridCapture(rawUrl, proxy) {
+        return new Promise(res => {
+            if (typeof Hls === 'undefined') { res(null); return; }
+            const url = String(rawUrl).split('#')[0];
+            const v = document.createElement('video'); v.muted = true; v.playsInline = true; v.setAttribute('playsinline', ''); v.style.cssText = 'position:fixed;left:-9999px;top:0;width:2px;height:2px;opacity:0;pointer-events:none';
+            document.body.appendChild(v);
+            let h = null, done = false, tm = null, gt = null;
+            const fin = (d) => { if (done) return; done = true; clearTimeout(tm); clearTimeout(gt); try { h && h.destroy(); } catch (e) {} try { v.pause(); v.removeAttribute('src'); v.load(); v.remove(); } catch (e) {} res(d); };
+            tm = setTimeout(() => fin(null), 9000);
+            const grab = () => {
+                try {
+                    if (v.videoWidth < 2) return false;
+                    const c = document.createElement('canvas'); c.width = 320; c.height = 180;
+                    c.getContext('2d').drawImage(v, 0, 0, 320, 180);
+                    return c.toDataURL('image/jpeg', 0.62);
+                } catch (e) { return 'TAINT'; }
+            };
+            let tries = 0;
+            const onPlay = () => { if (gt) return; const go = () => { const g = grab(); if (g === 'TAINT') fin('TAINT'); else if (g) fin(g); else if (++tries < 6) gt = setTimeout(go, 400); else fin(null); }; gt = setTimeout(go, 700); };
+            v.addEventListener('playing', onPlay);
+            try {
+                if (/\.(mp4|webm|mkv|mov|m4v)(\?|$)/i.test(url)) { v.src = url; v.play().catch(() => {}); }
+                else {
+                    h = createHlsForStream(url, !!proxy, { startLevel: 0, autoLevelCapping: 0, maxBufferLength: 2, maxMaxBufferLength: 4, manifestLoadingMaxRetry: 0, levelLoadingMaxRetry: 0, fragLoadingMaxRetry: 0, manifestLoadingTimeOut: 5000, levelLoadingTimeOut: 5000, fragLoadingTimeOut: 6000 });
+                    h.on(Hls.Events.ERROR, (ev, d) => { if (d && d.fatal) fin(null); });
+                    h.on(Hls.Events.MANIFEST_PARSED, () => { v.play().catch(() => {}); });
+                    h.loadSource(url); h.attachMedia(v);
+                }
+            } catch (e) { fin(null); }
+        });
+    }
+    async function gridSnapChannel(ch) {
+        const base = String(ch.url || '').split('#')[0], forceProxy = String(ch.url || '').includes('#cors_proxy');
+        let d = await gridCapture(ch.url, forceProxy);
+        if ((d === 'TAINT' || d === null) && !forceProxy && /^https?:/i.test(base)) d = await gridCapture(ch.url, true);
+        return (d && d !== 'TAINT') ? d : null;
+    }
+    function gridCellImg(i) { return document.querySelector('#cgGrid .cg-cell[data-i="' + i + '"]'); }
+    function gridPaintSnap(i, d) {
+        const c = gridCellImg(i); if (!c) return;
+        let im = c.querySelector('img.cg-th'); if (!im) { im = document.createElement('img'); im.className = 'cg-th'; im.alt = ''; c.insertBefore(im, c.firstChild); }
+        im.src = d; const lg = c.querySelector('.cg-logo'); if (lg) lg.remove(); c.classList.remove('ld');
+    }
+    function gridPageStart() { return Math.floor(GRID.sel / GRID_N) * GRID_N; }
+    async function gridFillPage() {
+        const tok = ++GRID.tok, st = gridPageStart(), now = Date.now(), jobs = [];
+        for (let k = 0; k < GRID_N; k++) {
+            const i = st + k, ch = allChannels[i]; if (!ch) break;
+            if (gridIsYt(ch)) { const id = extractYTId(ch.url); const th = ch.logo || (id ? 'https://i.ytimg.com/vi/' + id + '/mqdefault.jpg' : ''); if (th) gridPaintSnap(i, th); continue; }
+            const hit = gridSnap.get(ch.url);
+            if (hit && now - hit.t < GRID_TTL) { gridPaintSnap(i, hit.d); continue; }
+            if (i === curIdx) {
+                try { const v = document.getElementById('localPlayer'); if (v && v.style.display !== 'none' && v.videoWidth > 1 && v.readyState >= 2) { const c = document.createElement('canvas'); c.width = 320; c.height = 180; c.getContext('2d').drawImage(v, 0, 0, 320, 180); const d = c.toDataURL('image/jpeg', 0.62); gridSnap.set(ch.url, { t: now, d }); gridPaintSnap(i, d); continue; } } catch (e) {}
+            }
+            const f = gridFail.get(ch.url); if (f && now - f < 300000) continue;
+            if (gridNoSnap(ch)) continue;
+            jobs.push(i);
+        }
+        jobs.sort((a, b) => Math.abs(a - GRID.sel) - Math.abs(b - GRID.sel));
+        let ptr = 0;
+        const worker = async () => {
+            while (ptr < jobs.length && GRID.open && tok === GRID.tok) {
+                const i = jobs[ptr++], ch = allChannels[i]; if (!ch) continue;
+                const c = gridCellImg(i); if (c) c.classList.add('ld');
+                let d = null; try { d = await gridSnapChannel(ch); } catch (e) {}
+                if (d) { gridSnap.set(ch.url, { t: Date.now(), d }); if (gridSnap.size > 120) gridSnap.delete(gridSnap.keys().next().value); }
+                else gridFail.set(ch.url, Date.now());
+                if (GRID.open && tok === GRID.tok) { if (d) gridPaintSnap(i, d); else { const c2 = gridCellImg(i); if (c2) c2.classList.remove('ld'); } }
+            }
+        };
+        await Promise.all([worker(), worker()]);
+    }
+    function gridRender() {
+        const g = document.getElementById('cgGrid'); if (!g) return;
+        const st = gridPageStart(), n = allChannels.length, pages = Math.max(1, Math.ceil(n / GRID_N));
+        document.getElementById('cgTitle').textContent = 'Kanallar · Sayfa ' + (Math.floor(st / GRID_N) + 1) + ' / ' + pages;
+        let h = '';
+        for (let k = 0; k < GRID_N; k++) {
+            const i = st + k, ch = allChannels[i];
+            if (!ch) { h += '<div class="cg-cell" style="visibility:hidden"></div>'; continue; }
+            h += '<div class="cg-cell' + (i === GRID.sel ? ' sel' : '') + (i === curIdx ? ' cur' : '') + '" data-i="' + i + '" onclick="chGridPick(' + i + ')">' +
+                (ch.logo ? '<img class="cg-logo" alt="" src="' + esc(ch.logo) + '" onerror="this.remove()">' : '') +
+                '<span class="cg-no">' + (i + 1) + '</span>' + (i === curIdx ? '<span class="cg-live">▶ İZLENİYOR</span>' : '') +
+                '<span class="cg-nm">' + esc(ch.name) + '</span></div>';
+        }
+        g.innerHTML = h;
+    }
+    function openChGrid() {
+        if (!allChannels.length) { showOSD('Kanal listesi boş'); return; }
+        try { hideControlsNow(); } catch (e) {}
+        GRID.sel = curIdx >= 0 ? curIdx : 0; GRID.open = true; modalOpenedAt = Date.now();
+        gridRender(); document.getElementById('chGridModal').classList.add('show'); gridFillPage();
+    }
+    function closeChGrid() { GRID.open = false; GRID.tok++; const m = document.getElementById('chGridModal'); if (m) m.classList.remove('show'); }
+    function chGridPick(i) { if (!allChannels[i]) return; closeChGrid(); play(i, 0); }
+    function chGridMove(d) {
+        const n = allChannels.length; if (!n) return;
+        const old = GRID.sel; let ni = GRID.sel + d; if (ni < 0) ni = (Math.abs(d) >= GRID_N) ? 0 : old; if (ni >= n) ni = (Math.abs(d) >= GRID_N) ? old : n - 1;
+        if (ni === old) return;
+        const pg0 = Math.floor(old / GRID_N); GRID.sel = ni;
+        if (Math.floor(ni / GRID_N) !== pg0) { gridRender(); gridFillPage(); }
+        else { const a = gridCellImg(old), b = gridCellImg(ni); if (a) a.classList.remove('sel'); if (b) b.classList.add('sel'); GRID.tok = GRID.tok; }
+    }
+    window.addEventListener('keydown', function (e) {
+        if (!GRID.open) return;
+        const kc = e.keyCode || e.which || 0; let k = e.key;
+        if (!k || k === 'Unidentified' || k === 'Process') k = (typeof TV_KC !== 'undefined' && TV_KC[kc]) || k;
+        if (kc === 24 || kc === 25 || kc === 164 || k === 'AudioVolumeUp' || k === 'AudioVolumeDown' || k === 'AudioVolumeMute') return;
+        e.preventDefault(); e.stopImmediatePropagation();
+        if (k === 'ArrowLeft') chGridMove(-1); else if (k === 'ArrowRight') chGridMove(1);
+        else if (k === 'ArrowUp') chGridMove(-4); else if (k === 'ArrowDown') chGridMove(4);
+        else if (k === 'ChannelUp' || k === 'PageUp') chGridMove(-GRID_N); else if (k === 'ChannelDown' || k === 'PageDown') chGridMove(GRID_N);
+        else if (k === 'Enter' || k === ' ') { if (!e.repeat) chGridPick(GRID.sel); }
+        else if (k === 'Escape' || k === 'BrowserBack' || k === 'GoBack' || k === 'Backspace') { if (!e.repeat) closeChGrid(); }
+    }, true);
     let suppressClicksUntil = 0;
 
 
@@ -9575,6 +9719,7 @@ function playAudioDirect(video, url, token) {
         if (m('ytxFilterModal')) { ytxFilterClose(); return 1; }
         if (m('ytxSumModal')) { ytxSumClose(); return 1; }
         if (m('ytxCommentsModal')) { ytxCloseComments(); return 1; }
+        if (m('chGridModal')) { closeChGrid(); return 1; }
         if (m('guideModal')) { closeGuide(); return 1; }
         if (m('relStrip')) { relClose(); return 1; }
         if (m('infoModal')) { closeInfoModal(); return 1; }
