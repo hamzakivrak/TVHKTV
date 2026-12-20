@@ -577,6 +577,10 @@
                     <div id="tvTargetList" class="yt-search-results" style="max-height:200px;"></div>
                 </div>
                 <div class="sub-module" data-stab="list">
+                    <span class="sub-module-title" style="color:#fdcb6e;">Açılmayan Kanallar</span>
+                    <label style="display:flex; align-items:center; gap:10px; font-size:0.9rem;"><input type="checkbox" style="position:static; width:22px; height:22px;" id="healChk" onchange="try{localStorage.setItem('tv_heal_off', this.checked ? '0' : '1')}catch(e){}"> Açılmayan kanal için otomatik alternatif ara (aynı adlı başka kaynak, olmazsa YouTube canlı yayını). Kapalıyken kanal açılmazsa yalnızca sonrakine geçilir. Kanallar kendiliğinden kara listeye alınmaz; kara liste için 'Hepsini Tara'yı kullanın.</label>
+                </div>
+                <div class="sub-module" data-stab="list">
                     <span class="sub-module-title" style="color:#55efc4;">Kolay Kullanım Modu</span>
                     <label style="display:flex; align-items:center; gap:10px; font-size:0.9rem;"><input type="checkbox" style="position:static; width:22px; height:22px;" id="easyModeChk" onchange="setEasyMode(this.checked)"> Açık: yalnızca seçili listenin kanalları döner; kanal listesi ve alt çubuk kapanır. Çıkmak için OK / ekrana 6 sn basılı tutup ayarlara girin.</label>
                 </div>
@@ -3434,9 +3438,14 @@ async function resetQuarantine() {
             ch.broken = true;
             if (ch._mvRaw) ch._mvRaw._bad = true;
             try { markMovieCardBad(ch, true); } catch (e) {}
-        } else if (!isCustom && !isYtChannel) {
-            ch.broken = true;
-            if (!brokenUrls.includes(ch.url)) { brokenUrls.push(ch.url); localStorage.setItem('tv_broken', JSON.stringify(brokenUrls)); }
+        }
+        /* Normal kanallar artık otomatik kara listeye alınmaz / aşağı atılmaz; kara liste yalnızca Ayarlar > 'Hepsini Tara' ile oluşur */
+        { const nowT = Date.now(); if (nowT - (window._autoSkipAt || 0) > 25000) window._autoSkipN = 0; window._autoSkipAt = nowT; window._autoSkipN = (window._autoSkipN || 0) + 1; }
+        if (!(ch._mvRaw || ch._mvKind || ch._yx) && window._autoSkipN > 6) {
+            isErrorHandling = false; window._autoSkipN = 0;
+            showOSD("Kanal açılamadı", "Üst üste birkaç kanal açılmadı, atlama durduruldu. Bağlantınızı kontrol edin");
+            document.getElementById('pStatus').innerText = "Yayın alınamadı"; try { chLoadHide(); } catch (e) {}
+            return;
         }
         showOSD("Yayın Alınamadı", "Atlanıyor...");
         document.getElementById('pStatus').innerText = "Atlanıyor";
@@ -8646,6 +8655,8 @@ async function resetQuarantine() {
     /* ===== KOLAY KULLANIM MODU ===== */
     var easyMode = false; try { easyMode = localStorage.getItem('tv_easy_mode') === '1'; } catch (e) {}
     var easyHintAt = 0;
+    function healChkSync() { const c = document.getElementById('healChk'); if (c) { try { c.checked = ytHealOn(); } catch (e) {} } }
+    setTimeout(healChkSync, 800); document.addEventListener('click', () => setTimeout(healChkSync, 50), true);
     function applyEasyMode() {
         document.body.classList.toggle('easy-mode', easyMode);
         const c = document.getElementById('easyModeChk'); if (c) c.checked = easyMode;
