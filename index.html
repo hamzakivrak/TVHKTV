@@ -122,6 +122,28 @@
         .ytx-hrow::-webkit-scrollbar { display:none; }
         .ytx-hrow > .ytx-card { flex:0 0 190px; width:190px; }
         .ytx-hrow > .ytx-chcard { flex:0 0 150px; width:150px; }
+        #ytxPanel.vgrid .ytx-hrow { flex-wrap:wrap; overflow:visible; }
+        /* 3D küp satırı */
+        .cubecard.ytx-card, .cubecard.ytx-card:hover, .cubecard.ytx-card:focus, .cubecard.ytx-card.active { display:block; flex:none; width:auto; min-height:0; overflow:visible; background:none !important; border:0 !important; box-shadow:none !important; border-radius:0; transform:none !important; will-change:auto; padding:6px 0 4px; position:relative; outline:none; }
+        .cubecard.ytx-card.cube-stage { display:flex; }
+        .cube-stage { --cw:clamp(220px,23vw,330px); perspective:1500px; height:calc(var(--cw) * .5625 * 1.5 + 44px); display:flex; justify-content:center; align-items:center; }
+        .cube-obl { transform-style:preserve-3d; transform:rotateX(-8deg) rotateY(-27deg) translateX(-8%); transition:filter .25s; }
+        .cubecard:focus .cube-obl { filter:drop-shadow(0 0 14px rgba(0,229,212,.55)) drop-shadow(0 18px 18px rgba(0,0,0,.55)); }
+        .cube { position:relative; width:var(--cw); height:calc(var(--cw) * .5625); transform-style:preserve-3d; transform:rotateY(var(--ry,0deg)); transition:transform .72s cubic-bezier(.22,.8,.2,1); }
+        .cf { position:absolute; inset:0; border-radius:12px; overflow:hidden; backface-visibility:hidden; -webkit-backface-visibility:hidden; background:#0b1030; border:2px solid rgba(255,255,255,.14); }
+        .cf[data-f="0"] { transform:translateZ(calc(var(--cw) / 2)); }
+        .cf[data-f="1"] { transform:rotateY(90deg) translateZ(calc(var(--cw) / 2)); }
+        .cf[data-f="2"] { transform:rotateY(180deg) translateZ(calc(var(--cw) / 2)); }
+        .cf[data-f="3"] { transform:rotateY(270deg) translateZ(calc(var(--cw) / 2)); }
+        .cf img { position:absolute; inset:0; width:100%; height:100%; object-fit:cover; }
+        .cf .cf-t { position:absolute; left:0; right:0; bottom:0; padding:22px 10px 8px; background:linear-gradient(0deg,rgba(0,0,0,.9),transparent); color:#fff; font-size:.8rem; font-weight:600; line-height:1.25; max-height:60%; overflow:hidden; }
+        .cf .cf-s { font-weight:400; font-size:.68rem; opacity:.75; margin-top:2px; }
+        .cf::after { content:''; position:absolute; inset:0; background:linear-gradient(135deg,rgba(255,255,255,.2),rgba(255,255,255,0) 38%); pointer-events:none; }
+        .cf.sd::before { content:''; position:absolute; inset:0; z-index:2; background:rgba(5,8,30,.42); pointer-events:none; }
+        .cube-meta { text-align:center; font-size:.72rem; color:#9aa0b4; margin-top:2px; }
+        .cube-arr { position:absolute; top:50%; transform:translateY(-50%); width:34px; height:56px; border-radius:10px; border:1px solid rgba(255,255,255,.2); background:rgba(0,0,0,.45); color:#fff; font-size:20px; z-index:3; }
+        .cube-arr.l { left:2%; } .cube-arr.r { right:2%; }
+        @media (prefers-reduced-motion: reduce) { .cube { transition-duration:.01s; } }
         .ytx-endtile { flex:0 0 110px; align-self:stretch; border-radius:14px !important; display:flex; align-items:center; justify-content:center; text-align:center; line-height:1.5; }
         .ytx-rmore { flex:0 0 60px; align-self:center; text-align:center; color:#9aa0b4; }
         .ytx-rsec > .ytx-msg { margin:0 0 8px; text-align:left; padding-left:8px; }
@@ -7918,7 +7940,9 @@ async function resetQuarantine() {
         rows.push({ key: 'trend', title: '🔥 Gündem — Türkiye\'de popüler', kind: 'v', state: 'idle', items: [], load: async (r, more) => { const p = { part: 'snippet,contentDetails,statistics', chart: 'mostPopular', regionCode: 'TR', maxResults: 25 }; if (more && r.token) p.pageToken = r.token; const d = await ytxApi('videos', p); const have = new Set(r.items.map(x => x.id)); r.items = r.items.concat(vmap(d).filter(x => !have.has(x.id))); r.token = d.nextPageToken || ''; }, all: () => { ytxSaveRows(); ytxTrending(true); } });
         const ff0 = rows.find(r => r.key === 'favfeed'); try { if (!ytFavGet().c.length) ff0.hide = true; } catch (e) { ff0.hide = true; }
         ff0.all = () => { const t = ff0.token; ff0.token = ''; ytxGridFrom(ff0); ff0.token = t; };
+        ff0._auto = !!ff0.hide;
         YTX.rows = rows; YTX.ffRows = !!ff;
+        ytxHomeApply(true);
         ytxRender();
         rows.filter(r => r.eager).forEach(r => ytxRowLoad(r));
     }
@@ -8022,8 +8046,92 @@ async function resetQuarantine() {
         if (r.state === 'idle') ytxRowLoad(r);
         for (let j = i + 1; j < rows.length; j++) { const n = rows[j]; if (n.hide || (n.local && !ytxRowLocal(n).length)) continue; if (n.state === 'idle') ytxRowLoad(n); break; }
     }
+    /* ---- Ana sayfa düzeni (sıra / göster-gizle / görünüm) ---- */
+    const HOME_GROUPS = [['for', '✨ Sana özel'], ['favfeed', '⭐ Favori kanallardan en yeni'], ['hist', '⏱ Son izlenenler'], ['favv', '⭐ Kaydettiğim videolar'], ['favc', '⭐ Favori kanallar'], ['cat', '🎯 Kategori satırları'], ['trend', '🔥 Gündem']];
+    function ytxHomeGet() {
+        let o = {}; try { o = JSON.parse(localStorage.getItem('tv_ytx_home') || '{}') || {}; } catch (e) {}
+        const keys = HOME_GROUPS.map(g => g[0]); let ord = Array.isArray(o.order) ? o.order.filter(k => keys.includes(k)) : [];
+        keys.forEach(k => { if (!ord.includes(k)) ord.push(k); });
+        return { order: ord, hide: Array.isArray(o.hide) ? o.hide.filter(k => keys.includes(k)) : [], view: ['rows', 'grid', 'cube'].includes(o.view) ? o.view : 'rows' };
+    }
+    function ytxHomeSet(o) { try { localStorage.setItem('tv_ytx_home', JSON.stringify(o)); } catch (e) {} }
+    function ytxView() { return ytxHomeGet().view; }
+    function ytxHomeApply(noRender) {
+        if (YTX.rowsMode !== 'home' || !YTX.rows) return;
+        const o = ytxHomeGet(), gk = r => /^cat/.test(r.key) ? 'cat' : r.key;
+        YTX.rows.forEach(r => { r.hide = !!r._auto || o.hide.includes(gk(r)); });
+        const idx = new Map(YTX.rows.map((r, i) => [r, i]));
+        YTX.rows.sort((a, b) => (o.order.indexOf(gk(a)) - o.order.indexOf(gk(b))) || (idx.get(a) - idx.get(b)));
+        if (!noRender) ytxRender();
+    }
+    function ytxHomeRender() {
+        const o = ytxHomeGet(), vb = (v, l) => `<button type="button" class="ytx-chip${o.view === v ? ' on' : ''}" data-ym="vw:${v}" onclick="ytxHomeAct('vw','${v}')">${l}</button>`;
+        let h = '<div class="ytx-sec">Görünüm</div><div class="ytx-row">' + vb('rows', '▭ Satırlar') + vb('grid', '▦ Izgara') + vb('cube', '🧊 3D Küp') + '</div><div class="ytx-sec">Satırlar (sıra ve göster/gizle)</div>';
+        o.order.forEach((k, i) => {
+            const g = HOME_GROUPS.find(x => x[0] === k), hid = o.hide.includes(k);
+            h += `<div class="ytx-row" style="align-items:center;gap:6px;flex-wrap:nowrap"><span style="flex:1;min-width:0;${hid ? 'opacity:.45;text-decoration:line-through;' : ''}">${esc(g[1])}</span>` +
+                `<button type="button" class="ytx-chip ytx-soft" data-ym="up:${k}" onclick="ytxHomeAct('up','${k}')"${i === 0 ? ' disabled' : ''}>▲</button>` +
+                `<button type="button" class="ytx-chip ytx-soft" data-ym="dn:${k}" onclick="ytxHomeAct('dn','${k}')"${i === o.order.length - 1 ? ' disabled' : ''}>▼</button>` +
+                `<button type="button" class="ytx-chip${hid ? '' : ' on'}" data-ym="tg:${k}" onclick="ytxHomeAct('tg','${k}')">${hid ? 'Gizli' : 'Açık'}</button></div>`;
+        });
+        h += '<div class="ytx-row" style="margin-top:8px"><button type="button" class="ytx-chip ytx-soft" data-ym="rs" onclick="ytxHomeAct(\'rs\')">↺ Varsayılan</button><button type="button" class="ytx-chip" data-ym="cl" onclick="ytxHomeClose()">Tamam</button></div>';
+        document.getElementById('ytxHomeBody').innerHTML = h;
+    }
+    function ytxHomeAct(a, k) {
+        const o = ytxHomeGet(); const fk = (document.activeElement && document.activeElement.dataset) ? document.activeElement.dataset.ym : null;
+        if (a === 'vw') o.view = k;
+        else if (a === 'rs') { o.order = HOME_GROUPS.map(g => g[0]); o.hide = []; o.view = 'rows'; }
+        else if (a === 'tg') { const i = o.hide.indexOf(k); if (i >= 0) o.hide.splice(i, 1); else o.hide.push(k); }
+        else { const i = o.order.indexOf(k), j = a === 'up' ? i - 1 : i + 1; if (i >= 0 && j >= 0 && j < o.order.length) { const t = o.order[i]; o.order[i] = o.order[j]; o.order[j] = t; } }
+        ytxHomeSet(o); ytxHomeRender();
+        let n = fk ? document.querySelector('#ytxHomeBody [data-ym="' + fk + '"]') : null; if (n && n.disabled) n = document.querySelector('#ytxHomeBody [data-ym="' + fk.replace(/^(up|dn):/, (m, x) => (x === 'up' ? 'dn:' : 'up:')) + '"]');
+        if (!n) n = document.querySelector('#ytxHomeBody [data-ym]'); if (n) try { n.focus(); } catch (e) {}
+    }
+    function ytxHomeOpen() { ytxHomeRender(); modalOpenedAt = Date.now(); document.getElementById('ytxHomeModal').classList.add('show'); setTimeout(() => { const f = document.querySelector('#ytxHomeBody .ytx-chip.on') || document.querySelector('#ytxHomeBody [data-ym]'); if (f) f.focus(); }, 30); }
+    function ytxHomeClose() {
+        document.getElementById('ytxHomeModal').classList.remove('show');
+        ytxHomeApply(true); ytxRender();
+        setTimeout(() => { const f = document.querySelector('#ytxPanel [data-yx="homeset"]'); if (f && ytxMode) try { f.focus({ preventScroll: true }); } catch (e) {} }, 30);
+    }
+    /* ---- 3D küp satırı ---- */
+    YTX.cubeT = YTX.cubeT || {};
+    function cubeItem(r, t, f) {
+        const n = r.items.length; if (!n) return null;
+        const idx = ((t % n) + n) % n, d = (((f - t) % 4) + 4) % 4, dm = d === 3 ? -1 : d;
+        return { it: r.items[(((idx + dm) % n) + n) % n], d: dm };
+    }
+    function cubeFacesHtml(r, t) {
+        let h = '';
+        for (let f = 0; f < 4; f++) {
+            const c = cubeItem(r, t, f), it = c.it;
+            h += `<div class="cf${c.d !== 0 ? ' sd' : ''}" data-f="${f}" data-d="${c.d}"><img src="${esc(it.thumb || '')}" alt=""><div class="cf-t">${esc(it.title || '')}<div class="cf-s">${esc(it.channel || it.sub || '')}</div></div></div>`;
+        }
+        return h;
+    }
+    function cubeStageHtml(r, sc) {
+        const t = YTX.cubeT[r.key] || 0, n = r.items.length, idx = ((t % n) + n) % n;
+        const hasMore = !r.local && !!r.token && r.state === 'ok';
+        return `<div class="cube-stage ytx-card cubecard" tabindex="0" data-yx="cu:${r.key}" data-cube="${r.key}" data-i="${idx}" data-s="${sc}"${r.items[idx] && r.items[idx].k === 'c' ? ' data-cid="' + esc(r.items[idx].id) + '"' : ''} onclick="cubeClick(event,this)">` +
+            `<div class="cube-obl"><div class="cube" style="--ry:${-t * 90}deg">${cubeFacesHtml(r, t)}</div></div>` +
+            `<button type="button" class="cube-arr l" tabindex="-1" onclick="event.stopPropagation();cubeRot(this.parentNode,-1)">◀</button><button type="button" class="cube-arr r" tabindex="-1" onclick="event.stopPropagation();cubeRot(this.parentNode,1)">▶</button></div>` +
+            `<div class="cube-meta"><span class="cube-cnt">${idx + 1} / ${n}${hasMore ? '+' : ''}</span> · ◀ ▶ döndür · OK oynat · <button type="button" class="ytx-mini" data-yx="rh:${r.key}" onclick="ytxRowAll('${r.key}')">Tümünü gör ▸</button></div>`;
+    }
+    function cubeRot(st, d) {
+        const key = st.dataset.cube, r = ytxRowGet(key); if (!r || !r.items.length) return;
+        const n = r.items.length, t = (YTX.cubeT[key] || 0) + d; YTX.cubeT[key] = t;
+        const idx = ((t % n) + n) % n; st.dataset.i = idx;
+        const c = cubeItem(r, t, ((t % 4) + 4) % 4); if (c && c.it && c.it.k === 'c') st.dataset.cid = c.it.id; else delete st.dataset.cid;
+        st.querySelector('.cube').innerHTML = cubeFacesHtml(r, t);
+        st.querySelector('.cube').style.setProperty('--ry', (-t * 90) + 'deg');
+        const cn = st.parentNode.querySelector('.cube-cnt'); if (cn) cn.textContent = (idx + 1) + ' / ' + n + ((!r.local && r.token && r.state === 'ok') ? '+' : '');
+        if (d > 0 && !r.local && r.token && r.state === 'ok' && !r.more && idx >= n - 3) { ytxRowLoad(r, true).then(() => { const s2 = document.querySelector('#ytxPanel [data-yx="cu:' + key + '"]'); if (s2) try { s2.focus({ preventScroll: true }); } catch (e) {} }); }
+    }
+    function cubeClick(e, st) {
+        const f = e.target && e.target.closest ? e.target.closest('.cf') : null, d = f ? +f.dataset.d : 0;
+        if (d === 1) cubeRot(st, 1); else if (d === -1) cubeRot(st, -1); else ytxCardActivate(st);
+    }
     function ytxRowsHtml() {
-        let h = '', keyBtn = false;
+        let h = '', keyBtn = false; const cube = ytxView() === 'cube';
         (YTX.rows || []).forEach(r => {
             if (r.local) r.items = ytxRowLocal(r);
             if (r.hide || (r.local && !r.items.length)) return;
@@ -8039,7 +8147,8 @@ async function resetQuarantine() {
             if (r.state === 'loading') msg = '⏳ Yükleniyor…';
             else if (r.state === 'err') msg = r.err;
             else if (r.state === 'ok' && !r.items.length) msg = r.msg || 'Sonuç yok.';
-            h += `<div class="ytx-rsec"><div class="ytx-sec">${esc(t)}</div><div class="ytx-hrow" data-row="${r.key}">${cards}${end}${r.more ? '<div class="ytx-rmore">⏳</div>' : ''}</div>`;
+            if (cube && r.items.length) h += `<div class="ytx-rsec"><div class="ytx-sec">${esc(t)}</div>${cubeStageHtml(r, sc)}`;
+            else h += `<div class="ytx-rsec"><div class="ytx-sec">${esc(t)}</div><div class="ytx-hrow" data-row="${r.key}">${cards}${end}${r.more ? '<div class="ytx-rmore">⏳</div>' : ''}</div>`;
             if (msg) h += `<div class="ytx-msg${r.state === 'err' ? ' err' : ''}">${esc(msg)}</div>`;
             if (r.state === 'err' && /API anahtarı/.test(r.err || '') && !keyBtn) { keyBtn = true; h += '<div class="ytx-row" style="justify-content:center"><button type="button" class="ytx-chip" data-yx="setk" onclick="requestSettingsOpen()">⚙ Ayarları aç</button></div>'; }
             h += '</div>';
@@ -8058,7 +8167,7 @@ async function resetQuarantine() {
             if (!c.isPl) h += `<div class="ytx-row">${ytxChip('tab', 'new', '🆕 Yeni yüklenenler', YTX.chTab)}${ytxChip('tab', 'pop', '🔥 En çok izlenenler', YTX.chTab)}${ytxChip('tab', 'pl', '📃 Listeler', YTX.chTab)}</div>`;
         } else {
             const ex = [YTX.sort !== 'smart' ? YT_SORTS[YTX.sort] : '', YTX.dur !== 'any' ? DURS[YTX.dur] : '', YTX.when !== 'any' ? YT_WHEN[YTX.when] : '', YTX.noShorts ? 'Shorts yok' : ''].filter(Boolean);
-            h += `<div class="ytx-row ytx-top"><button type="button" class="ytx-chip${YTX.rowsMode === 'home' ? ' on' : ''}" data-yx="gohome" onclick="ytxGoHome()">🏠 Ana sayfa</button>${!YTX.rowsMode && YTX.rowsSaved ? '<button type="button" class="ytx-chip" data-yx="rback" onclick="ytxRowsBack()">◀ Satırlar</button>' : ''}<button type="button" class="ytx-chip${ex.length ? ' on' : ''}" data-yx="flt" onclick="ytxFilterOpen()">⚙ ${ex.length ? esc(ex.join(' · ')) : 'Filtre'}</button>${YTX.recent.length ? `<button type="button" class="ytx-chip ytx-soft${YTX.recentOpen ? ' on' : ''}" data-yx="rcb" onclick="ytxRecentToggle()">🕘 Aramalar ${YTX.recentOpen ? '▾' : '▸'}</button>` : ''}${YTX.home === 'hist' && !YTX.q && YTX.items.length ? `<button type="button" class="ytx-chip ytx-soft" data-yx="hclr" onclick="ytxHistClear()">${YTX.clr ? '❗ Emin misin? Tekrar OK' : '🗑 Temizle'}</button>` : ''}</div>`;
+            h += `<div class="ytx-row ytx-top"><button type="button" class="ytx-chip${YTX.rowsMode === 'home' ? ' on' : ''}" data-yx="gohome" onclick="ytxGoHome()">🏠 Ana sayfa</button>${!YTX.rowsMode && YTX.rowsSaved ? '<button type="button" class="ytx-chip" data-yx="rback" onclick="ytxRowsBack()">◀ Satırlar</button>' : ''}<button type="button" class="ytx-chip${ex.length ? ' on' : ''}" data-yx="flt" onclick="ytxFilterOpen()">⚙ ${ex.length ? esc(ex.join(' · ')) : 'Filtre'}</button><button type="button" class="ytx-chip" data-yx="homeset" onclick="ytxHomeOpen()" title="Ana sayfa satırları ve görünüm">🧩 Düzen</button>${YTX.recent.length ? `<button type="button" class="ytx-chip ytx-soft${YTX.recentOpen ? ' on' : ''}" data-yx="rcb" onclick="ytxRecentToggle()">🕘 Aramalar ${YTX.recentOpen ? '▾' : '▸'}</button>` : ''}${YTX.home === 'hist' && !YTX.q && YTX.items.length ? `<button type="button" class="ytx-chip ytx-soft" data-yx="hclr" onclick="ytxHistClear()">${YTX.clr ? '❗ Emin misin? Tekrar OK' : '🗑 Temizle'}</button>` : ''}</div>`;
             if (YTX.recentOpen && YTX.recent.length) h += `<div class="ytx-row">${YTX.recent.slice(0, 8).map((q, i) => `<button type="button" class="ytx-chip ytx-soft" data-yx="r${i}" onclick="ytxRecentGo(${i})">🕘 ${esc(q)}</button>`).join('')}</div>`;
             if (!YTX.q && YTX.home === 'fav') {
                 const f = ytFavGet(), tb = (k, l, n) => `<button type="button" class="ytx-chip ytx-soft${YTX.favTab === k ? ' on' : ''}" data-yx="ft:${k}" onclick="ytxFavTab('${k}')">${l} · ${n}</button>`;
@@ -8087,6 +8196,7 @@ async function resetQuarantine() {
     }
     function ytxRender() {
         const el = document.getElementById('ytxPanel'); if (!el) return;
+        el.classList.toggle('vgrid', ytxView() === 'grid' && !!YTX.rowsMode && YTX.view === 'results');
         const ae = document.activeElement, inside = ae && el.contains(ae), fk = inside ? ae.dataset.yx : null, st = el.scrollTop;
         const hs = {}; el.querySelectorAll('.ytx-hrow').forEach(x => { hs[x.dataset.row] = x.scrollLeft; });
         el.innerHTML = ytxHtml(); el.scrollTop = st;
@@ -8447,6 +8557,7 @@ async function resetQuarantine() {
             else if (ae && ae.click) ae.click();
             return true;
         }
+        if (ae && ae.classList && ae.classList.contains('cubecard') && (k === 'ArrowLeft' || k === 'ArrowRight')) { cubeRot(ae, k === 'ArrowRight' ? 1 : -1); return true; }
         ytxMove(k, ae); return true;
     }
     window.addEventListener('keyup', function (e) {
@@ -8459,11 +8570,11 @@ async function resetQuarantine() {
     }, true);
     function ytxModalKey(e, k, kc, ae) {
         const mm = document.getElementById('ytxMenuModal'), cm = document.getElementById('ytxCommentsModal');
-        const fm = document.getElementById('ytxFilterModal'), sm = document.getElementById('ytxSumModal');
-        const m = (sm && sm.classList.contains('show')) ? sm : (mm && mm.classList.contains('show')) ? mm : ((fm && fm.classList.contains('show')) ? fm : ((cm && cm.classList.contains('show')) ? cm : null));
+        const fm = document.getElementById('ytxFilterModal'), sm = document.getElementById('ytxSumModal'), hm = document.getElementById('ytxHomeModal');
+        const m = (hm && hm.classList.contains('show')) ? hm : (sm && sm.classList.contains('show')) ? sm : (mm && mm.classList.contains('show')) ? mm : ((fm && fm.classList.contains('show')) ? fm : ((cm && cm.classList.contains('show')) ? cm : null));
         if (!m) return false;
         e.preventDefault(); e.stopImmediatePropagation();
-        if (['Escape', 'BrowserBack', 'GoBack'].includes(k) || kc === 4 || kc === 27) { if (!e.repeat) { if (m === mm) ytxCloseMenu(); else if (m === fm) ytxFilterClose(); else if (m === sm) ytxSumClose(); else ytxCloseComments(); } return true; }
+        if (['Escape', 'BrowserBack', 'GoBack'].includes(k) || kc === 4 || kc === 27) { if (!e.repeat) { if (m === mm) ytxCloseMenu(); else if (m === hm) ytxHomeClose(); else if (m === fm) ytxFilterClose(); else if (m === sm) ytxSumClose(); else ytxCloseComments(); } return true; }
         const items = Array.from(m.querySelectorAll('[data-ym]')).filter(el => el.getClientRects().length), i = items.indexOf(ae);
         if (k === 'Enter' || k === ' ' || kc === 23 || kc === 13 || kc === 66) { if (!e.repeat && Date.now() - modalOpenedAt > 350 && i >= 0) items[i].click(); return true; }
         const fwd = k === 'ArrowDown' || k === 'ArrowRight';
@@ -9749,6 +9860,7 @@ function playAudioDirect(video, url, token) {
         if (m('channelActionModal')) { closeChannelActionModal(); return 1; }
         if (m('subSetModal')) { closeSubSettings(); return 1; }
         if (m('ytxMenuModal')) { ytxCloseMenu(); return 1; }
+        if (m('ytxHomeModal')) { ytxHomeClose(); return 1; }
         if (m('ytxFilterModal')) { ytxFilterClose(); return 1; }
         if (m('ytxSumModal')) { ytxSumClose(); return 1; }
         if (m('ytxCommentsModal')) { ytxCloseComments(); return 1; }
@@ -10732,6 +10844,12 @@ function playAudioDirect(video, url, token) {
         <p class="tv-modal-sub" id="ytxSumSub"></p>
         <div id="ytxSumBody" class="ytx-cbody" style="text-align:left"></div>
         <div class="ytx-row" style="justify-content:center;margin-top:10px"><button type="button" class="ytx-chip ytx-go" id="ytxSumClose" data-ym="x" onclick="ytxSumClose()">✕ Kapat</button></div>
+    </div>
+</div>
+<div id="ytxHomeModal" class="tv-modal-backdrop" onclick="if(Date.now()-modalOpenedAt>400) ytxHomeClose()">
+    <div class="tv-modal-card" style="text-align:left;max-height:92vh;overflow:auto;" onclick="event.stopPropagation()">
+        <p class="tv-modal-title">🧩 Ana sayfa düzeni</p>
+        <div id="ytxHomeBody"></div>
     </div>
 </div>
 <div id="ytxFilterModal" class="tv-modal-backdrop" onclick="if(Date.now()-modalOpenedAt>400) ytxFilterClose()">
