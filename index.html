@@ -8,7 +8,8 @@
     <meta name="mobile-web-app-capable" content="yes">
     <meta name="theme-color" content="#000000">
     <script>try{var __th=localStorage.getItem("tv_theme");if(__th)document.documentElement.setAttribute("data-theme",__th);}catch(e){}</script>
-    <title>TV Cast - Smart Player OS</title>
+    <title>TeleVideon</title>
+    <!-- TV Cast (eski ad): eski surumlerin guncelleme kontrolu bu metni arar, silmeyin -->
     <script src="https://cdn.jsdelivr.net/npm/hls.js@1.5.17"></script>
     <script src="https://www.youtube.com/iframe_api"></script>
     <link href="https://fonts.googleapis.com/icon?family=Material+Icons+Round" rel="stylesheet">
@@ -396,7 +397,7 @@
         <p id="castOnlySubtitle">TV'de Oynatılıyor</p>
     </div>
     <div id="bufSpinner"></div>
-    <div id="osdTitle" class="osd-title">TV Cast OS</div>
+    <div id="osdTitle" class="osd-title">TeleVideon</div>
     <div id="controlsOverlay" onclick="event.stopPropagation()">
         <div class="top-bar">
             <div class="top-title">
@@ -6002,7 +6003,7 @@ async function resetQuarantine() {
             // cache:'reload' önbelleği atlar ve tarayıcı/WebView önbelleğindeki kaydı yeni sürümle değiştirir
             const r = await fetch(APP_PAGES_URL + '?t=' + Date.now(), { cache: 'reload' });
             const t = r.ok ? await r.text() : '';
-            ok = t.length > 50000 && t.includes('TV Cast');
+            ok = t.length > 50000 && (t.includes('TeleVideon') || t.includes('TV Cast'));
             if (ok) { try { await fetch(APP_PAGES_URL, { cache: 'reload' }); } catch (e) {} }
         } catch (e) {}
         try { if (window.caches && caches.keys) { const ks = await caches.keys(); await Promise.all(ks.map(k => caches.delete(k))); } } catch (e) {}
@@ -6426,11 +6427,11 @@ async function resetQuarantine() {
             return;
         }
         const ch = (curIdx >= 0) ? allChannels[curIdx] : null;
-        const title = ch ? ch.name : 'TV Cast';
+        const title = ch ? ch.name : 'TeleVideon';
         const playing = currentIsPlaying();
         try {
             if ('mediaSession' in navigator) {
-                navigator.mediaSession.metadata = new MediaMetadata({ title, artist: getActiveListDisplayName(), album: 'TV Cast', artwork: (ch && ch.logo && /^https?:/.test(ch.logo)) ? [{ src: ch.logo, sizes: '192x192' }] : [] });
+                navigator.mediaSession.metadata = new MediaMetadata({ title, artist: getActiveListDisplayName(), album: 'TeleVideon', artwork: (ch && ch.logo && /^https?:/.test(ch.logo)) ? [{ src: ch.logo, sizes: '192x192' }] : [] });
                 navigator.mediaSession.playbackState = playing ? 'playing' : 'paused';
             }
         } catch (e) {}
