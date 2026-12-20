@@ -299,6 +299,7 @@
         #chLoad.show { display:flex; }
         #chLoad .cl-n { font-size:clamp(16px,2.6vw,26px); font-weight:700; max-width:80vw; white-space:nowrap; overflow:hidden; text-overflow:ellipsis; text-shadow:0 2px 10px rgba(0,0,0,.7); }
         #chLoad .cl-t { display:none; }
+        #bufSpinner { display:none !important; } /* dönen daire kaldırıldı: cam çubuk yeterli */
         #chLoad .cl-b { position:relative; width:min(380px,64vw); height:16px; border-radius:16px; overflow:hidden; background:linear-gradient(180deg,#05070f 0%,#141a3a 100%); border:1px solid rgba(120,150,255,.28); box-shadow:inset 0 3px 6px rgba(0,0,0,.85), inset 0 -1px 0 rgba(255,255,255,.07), 0 10px 26px rgba(0,0,0,.65), 0 0 28px rgba(0,206,201,.22); transform:perspective(520px) rotateX(24deg); }
         #chLoad .cl-b::after { content:''; position:absolute; left:6px; right:6px; top:2px; height:4px; border-radius:4px; background:linear-gradient(180deg,rgba(255,255,255,.34),rgba(255,255,255,0)); pointer-events:none; }
         #chLoad .cl-b i { position:absolute; top:0; bottom:0; left:0; width:42%; border-radius:16px; background:linear-gradient(180deg,#7ffcf2 0%,#00cec9 46%,#0a6f9e 54%,#5b6bff 100%); box-shadow:0 0 18px rgba(0,229,212,.85), inset 0 1px 0 rgba(255,255,255,.75), inset 0 -3px 5px rgba(0,0,40,.55); animation:clSlide 1.25s cubic-bezier(.45,.05,.35,1) infinite; will-change:transform; }
