@@ -67,7 +67,7 @@ const s = await seeds();
 console.log(`Aday: Piped ${s.piped.length}, Invidious ${s.inv.length}`);
 const p = rank(await pool(s.piped, checkPiped)), v = rank(await pool(s.inv, checkInv));
 console.log(`Çalışan: Piped ${p.length} (akış ok ${p.filter(x => x.sok).length}), Invidious ${v.length} (akış ok ${v.filter(x => x.sok).length})`);
-if (!p.length && !v.length) { console.error('HİÇBİR yöntem çalışmıyor — ytconfig.json yazılmadı.'); process.exit(1); }
+if (!p.length && !v.length) { console.log('::warning::Actions sunucularından hiçbir yöntem yanıt vermedi (veri merkezi IP engeli olabilir) — ytconfig.json güncellenmedi, önceki hali korunur.'); process.exit(0); }
 const cfg = {
   v: 1, updated: new Date().toISOString(),
   note: 'Actions veri merkezinden ölçüldü; uygulama kendi sağlık kontrolünü de yapar.',

@@ -28,6 +28,7 @@ jobs:
       # Sonuc ayri bir 'ytconfig' dalina yazilir: ana dal ve APK derlemesi tetiklenmez.
       - name: ytconfig dalina yayinla
         run: |
+          if [ ! -f "$RUNNER_TEMP/ytconfig.json" ]; then echo "Yeni sonuc yok, yayin atlandi."; exit 0; fi
           git config user.name "github-actions[bot]"
           git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
           if git ls-remote --exit-code --heads origin ytconfig >/dev/null 2>&1; then
