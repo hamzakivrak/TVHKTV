@@ -295,6 +295,14 @@
         .q-test { position:absolute; bottom:4px; right:24px; color:#aaa; font-size:16px; }
         .osd-title { position:absolute; top:10%; left:50%; transform:translateX(-50%); background:rgba(12,13,18,.95); color:#fff; padding:14px 32px; border-radius:20px; font-size:1.4rem; font-weight:600; opacity:0; transition:opacity 0.2s ease; z-index:80; pointer-events:none; border:2px solid rgba(0,206,201,0.35); white-space:nowrap; max-width:88%; overflow:hidden; text-overflow:ellipsis; text-align:center; }
         .osd-title.show { opacity:1; }
+        #chLoad { position:absolute; inset:0; z-index:11; display:none; flex-direction:column; align-items:center; justify-content:center; gap:14px; pointer-events:none; background:radial-gradient(ellipse at center, rgba(0,206,201,.10), rgba(0,0,0,0) 62%); color:#e6ecff; text-align:center; padding:0 6vw; }
+        #chLoad.show { display:flex; }
+        #chLoad .cl-n { font-size:clamp(16px,2.6vw,26px); font-weight:700; max-width:80vw; white-space:nowrap; overflow:hidden; text-overflow:ellipsis; text-shadow:0 2px 10px rgba(0,0,0,.7); }
+        #chLoad .cl-t { font-size:clamp(12px,1.6vw,16px); opacity:.7; }
+        #chLoad .cl-b { width:min(240px,50vw); height:4px; border-radius:4px; background:rgba(255,255,255,.14); overflow:hidden; }
+        #chLoad .cl-b i { display:block; width:40%; height:100%; border-radius:4px; background:linear-gradient(90deg,transparent,var(--accent2,#00cec9),transparent); animation:clSlide 1.1s ease-in-out infinite; will-change:transform; }
+        @keyframes clSlide { from { transform:translateX(-120%); } to { transform:translateX(260%); } }
+        @media (prefers-reduced-motion: reduce) { #chLoad .cl-b i { animation-duration:2.4s; } }
         #bufSpinner { position:absolute; left:50%; top:50%; width:46px; height:46px; margin:-23px 0 0 -23px; border:4px solid rgba(255,255,255,.2); border-top-color:var(--accent2); border-radius:50%; animation:spin .8s linear infinite; z-index:12; display:none; pointer-events:none; }
         @keyframes spin { to { transform:rotate(360deg); } }
         button:focus, select:focus, input:focus, textarea:focus, .module-header:focus, .yt-search-item:focus { outline:3px solid var(--accent2) !important; outline-offset:2px; }
@@ -397,6 +405,7 @@
         <p id="castOnlySubtitle">TV'de Oynatılıyor</p>
     </div>
     <div id="bufSpinner"></div>
+    <div id="chLoad"><div class="cl-n" id="clName"></div><div class="cl-b"><i></i></div><div class="cl-t" id="clTxt">Kanal açılıyor…</div></div>
     <div id="osdTitle" class="osd-title">TeleVideon</div>
     <div id="controlsOverlay" onclick="event.stopPropagation()">
         <div class="top-bar">
@@ -4128,6 +4137,27 @@ async function resetQuarantine() {
     }
 
 
+    /* Kanal açılırken siyah ekran yerine hafif yükleme göstergesi (sadece transform animasyonu, ~0 CPU) */
+    var _clT = null, _clPoll = null, _clStart = 0;
+    function chLoadHide() { clearInterval(_clPoll); clearTimeout(_clT); _clPoll = _clT = null; const e = document.getElementById('chLoad'); if (e) e.classList.remove('show'); }
+    function chLoadShow(name) {
+        const e = document.getElementById('chLoad'); if (!e) return;
+        clearInterval(_clPoll); clearTimeout(_clT);
+        document.getElementById('clName').textContent = name || '';
+        const tx = document.getElementById('clTxt'); tx.textContent = 'Kanal açılıyor…'; e.classList.add('show'); _clStart = Date.now();
+        _clPoll = setInterval(() => {
+            try {
+                const dt = Date.now() - _clStart, vid = document.getElementById('localPlayer'), ytc = document.getElementById('ytContainer');
+                let ok = false;
+                if (ytc && ytc.style.display === 'block' && typeof ytPlayer !== 'undefined' && ytPlayer && typeof ytPlayer.getPlayerState === 'function') { try { ok = ytPlayer.getPlayerState() === 1; } catch (x) {} }
+                else if (vid && vid.style.display !== 'none') ok = !vid.paused && vid.readyState >= 3 && (vid.currentTime > 0.05 || dt > 4000);
+                else if (dt > 6000) ok = true;
+                if (ok || dt > 30000) { chLoadHide(); return; }
+                if (dt > 8000) tx.textContent = 'Hâlâ bağlanıyor… başka kanala geçebilirsiniz';
+            } catch (x) { chLoadHide(); }
+        }, 300);
+    }
+    (function () { const v = document.getElementById('localPlayer'); if (v) { v.addEventListener('playing', () => { try { chLoadHide(); } catch (e) {} }); v.addEventListener('error', () => { try { chLoadHide(); } catch (e) {} }); } })();
     async function play(idx, dir = 0) {
         if (idx < 0 || idx >= allChannels.length) return;
         currentPlaySession++; let mySession = currentPlaySession; curIdx = idx; let ch = allChannels[curIdx]; bgUserPaused = false;
@@ -4135,6 +4165,7 @@ async function resetQuarantine() {
         if (typeof castShown !== 'undefined' && castShown && !ch._mvRaw) { castLoad(ch).catch(e => showOSD('Cast başarısız', String(e && e.message || e).slice(0, 90))); return; }
         try { if (ch.url && !ch.url.startsWith('mv_lazy:') && !ch.url.startsWith('#web_embed#')) { localStorage.setItem('tv_last_channel', ch.url); localStorage.setItem('tv_resume', JSON.stringify({ u: ch.url, n: ch.name, l: ch.logo || '' })); } } catch(e) {}
         autoPlayDirection = dir || 1;
+        try { chLoadShow(ch.name); } catch (e) {}
         if (dir === 0 && ch.broken) {
             markChannelHealthy(ch);
             sortAndRenderList(!!(ch._mvRaw || ch._yx));
@@ -6140,6 +6171,7 @@ async function resetQuarantine() {
     }
 
     function stopAllPlaybackOnTvExit() {
+        try { chLoadHide(); } catch (e) {}
         tvStoppedOnExit = true;
         bgUserPaused = true;
         ytUserPaused = true;
