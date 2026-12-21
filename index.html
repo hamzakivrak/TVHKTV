@@ -155,6 +155,8 @@
         .cf img { position:absolute; inset:0; width:100%; height:100%; object-fit:cover; }
         .cf .cf-t { position:absolute; left:0; right:0; bottom:0; padding:36px 16px 14px; background:linear-gradient(0deg,rgba(0,0,0,.9),transparent); color:#fff; font-size:calc(1.6rem * var(--cube-tk,1)); font-weight:600; line-height:1.25; max-height:60%; overflow:hidden; }
         .cf .cf-s { font-weight:400; font-size:calc(1.36rem * var(--cube-tk,1)); opacity:.75; margin-top:4px; }
+        .cf .cf-d, .cf .cf-du { position:absolute; top:10px; z-index:2; padding:3px 12px; border-radius:999px; background:rgba(0,0,0,.6); border:1px solid rgba(255,255,255,.15); color:#fff; font-weight:700; font-size:calc(1rem * var(--cube-tk,1)); }
+        .cf .cf-d { left:12px; } .cf .cf-du { right:12px; }
         .cf::after { content:''; position:absolute; inset:0; background:linear-gradient(135deg,rgba(255,255,255,.2),rgba(255,255,255,0) 38%); pointer-events:none; }
         .cf.sd::before { content:''; position:absolute; inset:0; z-index:2; background:rgba(5,8,30,.42); pointer-events:none; }
         .cube-rsec { margin:0; padding:0; } .cube-rsec .ytx-sec { font-size:calc(.7rem * var(--sec-k,1)); line-height:1.1; margin:0; padding:2px 10px 0; opacity:.7; }
@@ -519,6 +521,7 @@
                     <button type="button" class="speed-opt" onclick="moreDo('q',event)"><i class="material-icons-round">hd</i><span id="qPrefTxt">Kalite: Otomatik</span></button>
                     <button type="button" class="speed-opt" onclick="moreDo('rel',event)"><i class="material-icons-round">playlist_play</i>Önerilen videolar</button>
                     <button type="button" class="speed-opt" onclick="moreDo('auto',event)"><i class="material-icons-round">skip_next</i><span id="relAutoTxt">Otomatik oynat: kapalı</span></button>
+                    <button type="button" class="speed-opt" onclick="moreDo('nsrc',event)"><i class="material-icons-round">low_priority</i><span id="nsrcTxt">Sıradaki: aynı liste</span></button>
                     <button type="button" class="speed-opt" onclick="moreDo('guide',event)"><i class="material-icons-round">help_outline</i>Kullanım rehberi</button>
                 </div>
             </div>
@@ -1900,6 +1903,7 @@
     function moreDo(a, ev) {
         if (ev) ev.stopPropagation();
         if (a === 'q') { qCycle(); return; }
+        if (a === 'nsrc') { ytNextSrcCycle(); return; }
         closeSpeedMenu();
         const mb = document.getElementById('moreBtn');
         if (a === 'search') { try { openYtSearch(); } catch (e) {} return; }
@@ -4854,6 +4858,27 @@ async function resetQuarantine() {
         if (ytLoopMode === 'all' && !(tempListActive && ch._yx)) ytLoopMode = 'off';
         ytLoopApply();
     }
+    var ytNextSrc = 'same'; try { const v = localStorage.getItem('tv_yt_nextsrc'); if (['same', 'favfeed', 'favv', 'rel'].includes(v)) ytNextSrc = v; } catch (e) {}
+    const NSRC_LBL = { same: 'aynı liste', favfeed: 'favori kanallardan en yeni', favv: 'kaydettiğim videolar', rel: 'önerilenler' };
+    function ytNextSrcPaint() { const el = document.getElementById('nsrcTxt'); if (el) el.textContent = 'Sıradaki: ' + NSRC_LBL[ytNextSrc]; }
+    function ytNextSrcCycle() {
+        const o = ['same', 'favfeed', 'favv', 'rel']; ytNextSrc = o[(o.indexOf(ytNextSrc) + 1) % o.length];
+        try { localStorage.setItem('tv_yt_nextsrc', ytNextSrc); } catch (e) {} ytNextSrcPaint();
+        showOSD('Sıradaki video: ' + NSRC_LBL[ytNextSrc], ytNextSrc === 'same' ? 'Video bitince listedeki sonraki açılır' : 'Video bitince bu kaynaktan devam eder');
+    }
+    setTimeout(ytNextSrcPaint, 0);
+    async function ytNextFrom(mode) {
+        const cur = ytCurVid();
+        if (mode === 'rel') { relAutoNext(); return; }
+        if (mode === 'favv') {
+            try {
+                const full = ytxFavItems('v').filter(x => x && x.k === 'v' && !x.upcoming), k = full.findIndex(x => x.id === cur);
+                const list = (k >= 0 ? full.slice(k + 1).concat(full.slice(0, k)) : full).filter(x => x.id !== cur);
+                if (list.length) { showOSD('⏭ Sıradaki (kaydettiklerin)', list[0].title); relPlayFrom(list, 0); return; }
+            } catch (e) {}
+        }
+        ytxContinue(true);
+    }
     function ytEndedNext() {
         const ch = allChannels[curIdx];
         if (ytLoopMode === 'one' && ch && extractYTId(ch.url) === ytLoopId) {
@@ -4862,6 +4887,10 @@ async function resetQuarantine() {
                 else { const v = document.getElementById('localPlayer'); v.currentTime = 0; v.play(); }
                 return;
             } catch (e) {}
+        }
+        if (ytNextSrc !== 'same' && ytLoopMode !== 'all' && ytCurVid() && !(ch && ch.live)) {
+            const cv = ytCurVid(); if (Date.now() - (window._endNextAt || 0) < 2500 && window._endNextId === cv) return;
+            window._endNextAt = Date.now(); window._endNextId = cv; ytNextFrom(ytNextSrc); return;
         }
         if (ytLoopMode !== 'all') {
             const cur = ytCurVid();
@@ -4877,7 +4906,7 @@ async function resetQuarantine() {
     }
     /* Liste bitince (döngü/öneri kapalı): önce videonun açıldığı satırdan, olmazsa 'Favori kanallardan en yeni' satırından devam eder */
     var _ytxContBusy = false;
-    async function ytxContinue() {
+    async function ytxContinue(skipSrc) {
         if (_ytxContBusy) return; _ytxContBusy = true;
         const cur = ytCurVid(), stillSame = () => ytCurVid() === cur;
         try {
@@ -4885,7 +4914,7 @@ async function resetQuarantine() {
             const pickFrom = (items) => { const l = (items || []).filter(x => x && x.k !== 'c' && x.k !== 'p' && x.id && !x.upcoming && !x.live); let k = l.findIndex(x => !seen.has(x.id)); return k < 0 ? null : l.slice(k); };
             let list = null;
             const src = window._ytxSrcRow ? ytxRowGet(window._ytxSrcRow) : null;
-            if (src && src.key !== 'hist') {
+            if (src && src.key !== 'hist' && !skipSrc) {
                 try {
                     if (src.local) { const before = ytxRowLocal(src).length; src.lim = (src.lim || 20) + 20; list = pickFrom(src.full()); }
                     else {
@@ -8187,7 +8216,8 @@ async function resetQuarantine() {
         let h = '';
         for (let f = 0; f < 4; f++) {
             const c = cubeItem(r, t, f), it = c.it;
-            h += `<div class="cf${c.d !== 0 ? ' sd' : ''}" data-f="${f}" data-d="${c.d}"><img src="${esc(it.thumb || '')}" alt=""><div class="cf-t">${esc(it.title || '')}<div class="cf-s">${esc(it.channel || it.sub || '')}</div></div></div>`;
+            const dt = it.live ? '● CANLI' : (it.pub ? ytxWhen(it.pub) : ''), du = (!it.live && it.dur) ? ytsDur(it.dur) : '';
+            h += `<div class="cf${c.d !== 0 ? ' sd' : ''}" data-f="${f}" data-d="${c.d}"><img src="${esc(it.thumb || '')}" alt="">${dt ? `<span class="cf-d">${esc(dt)}</span>` : ''}${du ? `<span class="cf-du">${esc(du)}</span>` : ''}<div class="cf-t">${esc(it.title || '')}<div class="cf-s">${esc(it.channel || it.sub || '')}</div></div></div>`;
         }
         return h;
     }
