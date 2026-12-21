@@ -8066,13 +8066,6 @@ async function resetQuarantine() {
             r.token = d.nextPageToken || '';
         };
         const rows = [
-            { key: 'channels', title: '📺 Kanallar', kind: 'c', type: 'channel', eager: true, state: 'idle', items: [], token: '', load: async (r, more) => {
-                const my = YTX.rseq, p = { part: 'snippet', type: 'channel', q: YTX.q, maxResults: 20, regionCode: 'TR', relevanceLanguage: 'tr' }; if (more && r.token) p.pageToken = r.token;
-                const d = await ytxApi('search', p); if (my !== YTX.rseq) return;
-                const ids = (d.items || []).map(i => i.id && i.id.channelId).filter(x => YTX_ID.test(x || ''));
-                const det = ids.length ? await ytxApi('channels', { part: 'snippet,statistics', id: ids.join(','), maxResults: 50 }) : { items: [] }; if (my !== YTX.rseq) return;
-                const map = {}; (det.items || []).forEach(c => { map[c.id] = ytxChan(c); }); r.items = r.items.concat(ids.map(i => map[i]).filter(Boolean)); r.token = d.nextPageToken || '';
-                if (!r.items.length) r.msg = 'Kanal bulunamadı.'; } },
             { key: 'videos', title: '🎬 Videolar', kind: 'v', type: 'video', eager: true, state: 'idle', items: [], token: '', pool: null, load: (r, more) => fvid(r, more, false) },
             { key: 'live', title: '🔴 Canlı yayınlar', kind: 'v', type: 'live', state: 'idle', items: [], token: '', load: (r, more) => fvid(r, more, true) },
             { key: 'lists', title: '📃 Listeler', kind: 'p', type: 'playlist', state: 'idle', items: [], token: '', load: async (r, more) => {
@@ -8081,7 +8074,14 @@ async function resetQuarantine() {
                 const ids = (d.items || []).map(i => i.id && i.id.playlistId).filter(Boolean);
                 const det = ids.length ? await ytxApi('playlists', { part: 'snippet,contentDetails', id: ids.join(','), maxResults: 50 }) : { items: [] }; if (my !== YTX.rseq) return;
                 const map = {}; (det.items || []).forEach(x => { map[x.id] = ytxPl(x); }); r.items = r.items.concat(ids.map(i => map[i]).filter(Boolean)); r.token = d.nextPageToken || '';
-                if (!r.items.length) r.msg = 'Liste bulunamadı.'; } }
+                if (!r.items.length) r.msg = 'Liste bulunamadı.'; } },
+            { key: 'channels', title: '📺 Kanallar', kind: 'c', type: 'channel', eager: true, state: 'idle', items: [], token: '', load: async (r, more) => {
+                const my = YTX.rseq, p = { part: 'snippet', type: 'channel', q: YTX.q, maxResults: 20, regionCode: 'TR', relevanceLanguage: 'tr' }; if (more && r.token) p.pageToken = r.token;
+                const d = await ytxApi('search', p); if (my !== YTX.rseq) return;
+                const ids = (d.items || []).map(i => i.id && i.id.channelId).filter(x => YTX_ID.test(x || ''));
+                const det = ids.length ? await ytxApi('channels', { part: 'snippet,statistics', id: ids.join(','), maxResults: 50 }) : { items: [] }; if (my !== YTX.rseq) return;
+                const map = {}; (det.items || []).forEach(c => { map[c.id] = ytxChan(c); }); r.items = r.items.concat(ids.map(i => map[i]).filter(Boolean)); r.token = d.nextPageToken || '';
+                if (!r.items.length) r.msg = 'Kanal bulunamadı.'; } }
         ];
         rows.forEach(r => { r.all = () => ytxGridFrom(r); });
         YTX.rows = rows; YTX.ffRows = !!ff;
