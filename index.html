@@ -8161,7 +8161,7 @@ async function resetQuarantine() {
         return `<div class="cube-stage ytx-card cubecard" tabindex="0" data-yx="cu:${r.key}" data-cube="${r.key}" data-i="${idx}" data-s="${sc}"${r.items[idx] && r.items[idx].k === 'c' ? ' data-cid="' + esc(r.items[idx].id) + '"' : ''} onclick="cubeClick(event,this)">` +
             `<div class="cube-obl"><div class="cube" style="--ry:${-t * 90}deg">${cubeFacesHtml(r, t)}</div></div>` +
             `<button type="button" class="cube-arr l" tabindex="-1" onclick="event.stopPropagation();cubeRot(this.parentNode,-1)">◀</button><button type="button" class="cube-arr r" tabindex="-1" onclick="event.stopPropagation();cubeRot(this.parentNode,1)">▶</button></div>` +
-            `<div class="cube-meta"><span class="cube-cnt" style="display:none">${idx + 1} / ${n}${hasMore ? '+' : ''}</span><button type="button" class="ytx-mini" data-yx="rh:${r.key}" onclick="ytxRowAll('${r.key}')">Tümünü gör ▸</button></div>`;
+            `<div class="cube-meta"><span class="cube-cnt" style="display:none">${idx + 1} / ${n}${hasMore ? '+' : ''}</span></div>`;
     }
     function cubeRot(st, d) {
         const key = st.dataset.cube, r = ytxRowGet(key); if (!r || !r.items.length) return;
@@ -8614,6 +8614,11 @@ async function resetQuarantine() {
             return true;
         }
         if (ae && ae.classList && ae.classList.contains('cubecard') && (k === 'ArrowLeft' || k === 'ArrowRight')) { cubeRot(ae, k === 'ArrowRight' ? 1 : -1); return true; }
+        if (ae && ae.classList && ae.classList.contains('cubecard') && (k === 'ArrowUp' || k === 'ArrowDown')) {
+            const all = Array.from(document.querySelectorAll('#ytxPanel .cube-stage')), j = all.indexOf(ae) + (k === 'ArrowDown' ? 1 : -1);
+            if (j >= 0 && j < all.length) { const t = all[j]; try { t.focus({ preventScroll: true }); } catch (x) { t.focus(); } try { t.scrollIntoView({ block: 'center', behavior: 'instant' }); } catch (x) { t.scrollIntoView({ block: 'center' }); } return true; }
+            if (k === 'ArrowDown') return true;
+        }
         ytxMove(k, ae); return true;
     }
     window.addEventListener('keyup', function (e) {
