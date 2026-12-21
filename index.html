@@ -4947,6 +4947,18 @@ async function resetQuarantine() {
         const s = ytPosGet()[id];
         if (s && s.t > 40 && s.d && s.t < s.d - 30 && Date.now() - s.ts < 14 * 86400000) ytResume = { id, t: Math.max(0, s.t - 15), until: Date.now() + 30000 };
     }
+    /* Güvenlik ağı: video bitti/başa sardı ama bitiş olayı sonraki videoya geçirmediyse (döngü kapalıyken) zorla sonrakine geç */
+    var _ew = null;
+    function ytEndWatch() {
+        if (ytLoopMode === 'one') return;
+        const id = ytCurVid(); if (!id) { _ew = null; return; }
+        const st = getMediaTimeState(); if (!st || !st.seekable || !isFinite(st.duration) || st.duration < 5) return;
+        if (!_ew || _ew.id !== id || _ew.sess !== currentPlaySession) _ew = { id, sess: currentPlaySession, near: 0, fired: false };
+        if (_ew.fired) return;
+        if (st.current >= st.duration - 1) { if (!_ew.near) _ew.near = Date.now(); if (Date.now() - _ew.near > 3500) { _ew.fired = true; ytEndedNext(); } }
+        else if (_ew.near && st.current < 3) { _ew.fired = true; ytEndedNext(); }
+        else if (st.current < st.duration - 4) _ew.near = 0;
+    }
     function ytPosTick() {
         const ch = allChannels[curIdx]; if (!ch || !ch._yx) return;
         const id = ytCurVid(); if (!id) return;
@@ -8224,6 +8236,14 @@ async function resetQuarantine() {
     function ytxRowsHtml() {
         let h = '', keyBtn = false; const cube = ytxView() === 'cube';
         (YTX.rows || []).forEach(r => { if (r.local) r.items = ytxRowLocal(r); });
+        if (cube) {
+            const cv = ytCurVid();
+            if (cv && YTX._cubeSync !== cv) {
+                YTX._cubeSync = cv; let best = null, bi = -1;
+                (YTX.rows || []).forEach(r => { if (r.hide || !r.items || !r.items.length) return; const k = r.items.findIndex(x => x.id === cv); if (k >= 0 && (!best || r.key === window._ytxSrcRow)) { best = r; bi = k; } });
+                if (best) { YTX.cubeKey = best.key; YTX.cubeT[best.key] = bi; }
+            }
+        }
         const act = cube ? cubeActRow() : null;
         (YTX.rows || []).forEach(r => {
             if (r.hide || (r.local && !r.items.length)) return;
@@ -9038,7 +9058,7 @@ async function resetQuarantine() {
         const i = allChannels.findIndex(c => c.url === r.u); if (i >= 0) play(i, 0);
     }
     function enterYtxMode() {
-        ytxMode = true;
+        ytxMode = true; YTX._cubeSync = null;
         document.getElementById('rightSidebar').classList.add('ytx-mode');
         try { const rsel = document.getElementById('rightCountrySelect'); if (rsel) rsel.value = '__ytx__'; } catch (e) {}
         const inp = document.getElementById('filterInput');
@@ -10915,7 +10935,7 @@ function playAudioDirect(video, url, token) {
         });
         ['timeupdate', 'loadedmetadata', 'durationchange', 'progress'].forEach(ev => vid.addEventListener(ev, () => updateSeekBarUI(false)));
         setInterval(() => updateSeekBarUI(false), 500);
-        setInterval(() => { try { muteSync(); subSync(); favSync(); ytLoopApply(); ytPosTick(); ytRelWatch(); } catch (e) {} }, 700);
+        setInterval(() => { try { muteSync(); subSync(); favSync(); ytLoopApply(); ytPosTick(); ytEndWatch(); ytRelWatch(); } catch (e) {} }, 700);
         vid.addEventListener('volumechange', () => { try { muteSync(); } catch (e) {} });
         const rwBtn = document.getElementById('rewindBtn');
         const fwBtn = document.getElementById('forwardBtn');
