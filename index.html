@@ -8088,7 +8088,8 @@ async function resetQuarantine() {
         rows.forEach(r => { r.all = () => ytxGridFrom(r); });
         YTX.rows = rows; YTX.ffRows = !!ff;
         ytxRender();
-        rows.filter(r => r.eager).forEach(r => ytxRowLoad(r));
+        const cu = ytxView() === 'cube';   /* 3D görünümde tek satır gösterilir; liste/canlı satırları da baştan yüklensin */
+        rows.filter(r => r.eager || cu).forEach(r => ytxRowLoad(r));
     }
     function ytxGridFrom(r) {
         ytxSaveRows(); YTX.view = 'results'; YTX.type = r.type || 'video'; YTX.items = (r.items || []).slice(); YTX.token = r.token || ''; YTX.pool = r.pool || null; YTX.trending = false; YTX.home = ''; YTX.err = ''; YTX.msg = ''; YTX.ff = true; YTX.gridTitle = r.title.replace(/ — .*$/, '') + (YTX.q ? ' · “' + YTX.q + '”' : '');
