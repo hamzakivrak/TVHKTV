@@ -146,7 +146,7 @@
         .cin-dn .cube-obl { animation:cin-dn .45s cubic-bezier(.22,.8,.2,1); } .cin-up .cube-obl { animation:cin-up .45s cubic-bezier(.22,.8,.2,1); }
         .cube-obl { transform-style:preserve-3d; transform:none; transition:filter .25s; }
         .cubecard:focus .cube-obl { filter:drop-shadow(0 0 14px rgba(0,229,212,.55)) drop-shadow(0 18px 18px rgba(0,0,0,.55)); }
-        .cube { position:relative; width:var(--cw); height:calc(var(--cw) * .5625); transform-style:preserve-3d; transform:translateZ(calc(var(--cw) / -2)) rotateY(var(--ry,0deg)); transition:transform .72s cubic-bezier(.22,.8,.2,1); }
+        .cube { position:relative; width:var(--cw); height:calc(var(--cw) * .5625); transform-style:preserve-3d; transform:translateZ(calc(var(--cw) / -2)) rotateY(var(--ry,0deg)); transition:transform var(--cdur,.72s) cubic-bezier(.22,.8,.2,1); }
         .cf { position:absolute; inset:0; border-radius:12px; overflow:hidden; backface-visibility:hidden; -webkit-backface-visibility:hidden; background:#0b1030; border:2px solid rgba(255,255,255,.14); }
         .cf[data-f="0"] { transform:translateZ(calc(var(--cw) / 2)); }
         .cf[data-f="1"] { transform:rotateY(90deg) translateZ(calc(var(--cw) / 2)); }
@@ -159,6 +159,18 @@
         .cf .cf-d { left:12px; } .cf .cf-du { right:12px; }
         .cf::after { content:''; position:absolute; inset:0; background:linear-gradient(135deg,rgba(255,255,255,.2),rgba(255,255,255,0) 38%); pointer-events:none; }
         .cf.sd::before { content:''; position:absolute; inset:0; z-index:2; background:rgba(5,8,30,.42); pointer-events:none; }
+        .cube-stage[data-cst="ring"] { perspective:650px; } .cubecard:focus[data-cst="ring"] .cube-obl, .cubecard:focus[data-cst="flow"] .cube-obl, .cubecard:focus[data-cst="fan"] .cube-obl { filter:none; } .cube-stage[data-cst="flow"] { perspective:1500px; }
+        .cube.cs-ring, .cube.cs-flow, .cube.cs-fan { transition:none; transform:none; }
+        .cs-ring, .cs-flow, .cs-fan { --fw:.5; --fs:.6; }
+        .cs-ring .cf, .cs-flow .cf, .cs-fan .cf { inset:auto; width:calc(var(--cw) * var(--fw)); height:calc(var(--cw) * var(--fw) * .5625); left:calc(50% - var(--cw) * var(--fw) / 2); top:calc(50% - var(--cw) * var(--fw) * .28125); transition:transform var(--cdur,.72s) cubic-bezier(.22,.8,.2,1), opacity var(--cdur,.72s); }
+        .cs-ring .cf-t, .cs-flow .cf-t, .cs-fan .cf-t { font-size:calc(1.6rem * var(--cube-tk,1) * var(--fs)); } .cs-ring .cf-s, .cs-flow .cf-s, .cs-fan .cf-s { font-size:calc(1.36rem * var(--cube-tk,1) * var(--fs)); }
+        .cs-ring .cf-d, .cs-ring .cf-du, .cs-flow .cf-d, .cs-flow .cf-du, .cs-fan .cf-d, .cs-fan .cf-du { font-size:calc(1rem * var(--cube-tk,1) * var(--fs)); }
+        .cube.cs-ring { --fw:.4; transform:translateZ(calc(var(--cw) * -.49)); }
+        .cs-ring .cf { transform:rotateY(calc(var(--d) * 45deg)) translateZ(calc(var(--cw) * .49)); }
+        .cube.cs-flow { --fw:.56; --fs:.7; }
+        .cs-flow .cf { transform:translateX(calc(var(--d) * 64%)) translateZ(calc(var(--ad) * var(--cw) * -.1)) rotateY(calc(var(--d) * -52deg)) scale(calc(1.08 - var(--ad) * .04)); opacity:calc(1 - var(--ad) * .2); }
+        .cube.cs-fan { --fw:.52; --fs:.68; }
+        .cs-fan .cf { transform:translateX(calc(var(--d) * 46%)) translateY(calc(var(--ad) * var(--ad) * 2.2%)) translateZ(calc(var(--ad) * var(--cw) * -.05)) rotateZ(calc(var(--d) * 5deg)) rotateY(calc(var(--d) * -10deg)); opacity:calc(1 - var(--ad) * .18); }
         .cube-rsec { margin:0; padding:0; } .cube-rsec .ytx-sec { font-size:calc(.7rem * var(--sec-k,1)); line-height:1.1; margin:0; padding:2px 10px 0; opacity:.7; }
         .cube-meta { text-align:center; font-size:.7rem; line-height:1; margin-top:0; color:#9aa0b4; margin-top:2px; }
         .cube-arr { position:absolute; top:50%; transform:translateY(-50%); width:34px; height:56px; border-radius:10px; border:1px solid rgba(255,255,255,.2); background:rgba(0,0,0,.45); color:#fff; font-size:20px; z-index:3; }
@@ -5029,12 +5041,16 @@ async function resetQuarantine() {
     /* ---- İzleme geçmişi (yalnızca bu cihazda) ---- */
     function ytHistGet() { try { const a = JSON.parse(localStorage.getItem('tv_yt_hist') || '[]'); return Array.isArray(a) ? a : []; } catch (e) { return []; } }
     function ytHistSet(a) { try { localStorage.setItem('tv_yt_hist', JSON.stringify(a.slice(0, 80))); } catch (e) {} }
+    var _ytSeen = null;
+    function ytSeenGet() { if (!_ytSeen) { try { _ytSeen = JSON.parse(localStorage.getItem('tv_yt_seen') || '[]'); } catch (e) { _ytSeen = []; } if (!Array.isArray(_ytSeen)) _ytSeen = []; } return _ytSeen; }
+    function ytSeenAdd(id) { const a = ytSeenGet(); const i = a.indexOf(id); if (i >= 0) a.splice(i, 1); a.push(id); if (a.length > 1500) a.splice(0, a.length - 1500); try { localStorage.setItem('tv_yt_seen', JSON.stringify(a)); } catch (e) {} }
     function ytHistAdd(ch) {
         try {
             const id = ch && extractYTId(ch.url); if (!id || !/^[\w-]{11}$/.test(id)) return;
             const yi = (typeof YTX !== 'undefined' ? ytxAllItems() : []).find(x => x.id === id) || {};
             const m = ytMetaCache[id] || {};
             if (yi.live || m.live) return;
+            ytSeenAdd(id);
             const a = ytHistGet(), old = a.find(x => x.id === id);
             const e = Object.assign({}, old || {}, { id, title: ch.name || yi.title || '', thumb: yi.thumb || ch.logo || ('https://i.ytimg.com/vi/' + id + '/mqdefault.jpg'), t: Date.now() });
             if (yi.channel) e.channel = yi.channel; else if (m.channel && !e.channel) e.channel = m.channel;
@@ -8137,14 +8153,14 @@ async function resetQuarantine() {
     /* ---- Ana sayfa düzeni (sıra / göster-gizle / görünüm) ---- */
     const HOME_GROUPS = [['for', '✨ Sana özel'], ['favfeed', '⭐ Favori kanallardan en yeni'], ['hist', '⏱ Son izlenenler'], ['favv', '⭐ Kaydettiğim videolar'], ['favc', '⭐ Favori kanallar'], ['cat', '🎯 Kategori satırları'], ['trend', '🔥 Gündem']];
     /* [anahtar, etiket, varsayılan, min, max, adım, birim, grup] */
-    const HOME_NUM = [['cs', 'Küp boyutu', 100, 40, 140, 10, '%', 'c'], ['cy', 'Küp dikey konum', 0, -200, 200, 20, 'px', 'c'], ['ct', 'Küp yazı boyutu', 100, 50, 200, 10, '%', 'c'],
+    const HOME_NUM = [['cs', 'Küp boyutu', 100, 40, 140, 10, '%', 'c'], ['cy', 'Küp dikey konum', 0, -200, 200, 20, 'px', 'c'], ['ct', 'Küp yazı boyutu', 100, 50, 200, 10, '%', 'c'], ['cd', 'Dönme süresi (yavaş = büyük)', 720, 200, 2500, 100, 'ms', 'c'],
         ['sk', 'Üst başlık yazı boyutu', 100, 60, 250, 10, '%', 'a'], ['sh', 'Üst başlık yüksekliği', 0, 0, 120, 10, 'px', 'a'],
         ['cw', 'Satır kart genişliği', 190, 120, 360, 10, 'px', 'r'], ['rt', 'Satır kart yazı boyutu', 100, 60, 220, 10, '%', 'r'],
         ['gc', 'Izgara sütun sayısı (0 = otomatik)', 0, 0, 10, 1, '', 'g']];
     function ytxHomeVars() {
         const el = document.getElementById('ytxPanel'); if (!el) return; const o = ytxHomeGet(), st = el.style, cu = o.view === 'cube';
         if (cu && el.clientHeight > 100) { st.setProperty('--avail', el.clientHeight + 'px'); st.setProperty('--availw', el.clientWidth + 'px'); }
-        st.setProperty('--cube-k', o.cs / 100); st.setProperty('--cube-y', o.cy + 'px'); st.setProperty('--cube-tk', o.ct / 100);
+        st.setProperty('--cube-k', o.cs / 100); st.setProperty('--cdur', o.cd + 'ms'); st.setProperty('--cube-y', o.cy + 'px'); st.setProperty('--cube-tk', o.ct / 100);
         st.setProperty('--sec-k', o.sk / 100); st.setProperty('--sec-h', o.sh + 'px'); st.setProperty('--card-w', o.cw + 'px'); st.setProperty('--row-tk', o.rt / 100); st.setProperty('--gc', o.gc || 1);
         el.classList.toggle('gc', o.gc > 0); el.classList.toggle('cubec', cu && o.cb !== 'show');
         el.classList.toggle('tb-hide', cu && o.cb === 'hide'); el.classList.toggle('tb-over', cu && o.cb === 'over');
@@ -8155,7 +8171,7 @@ async function resetQuarantine() {
         keys.forEach(k => { if (!ord.includes(k)) ord.push(k); });
         const r = { order: ord, hide: Array.isArray(o.hide) ? o.hide.filter(k => keys.includes(k)) : [], view: ['rows', 'grid', 'cube'].includes(o.view) ? o.view : 'rows' };
         HOME_NUM.forEach(n => { const v = +o[n[0]]; r[n[0]] = isFinite(v) && o[n[0]] != null ? Math.max(n[3], Math.min(n[4], v)) : n[2]; });
-        r.cb = ['hide', 'over', 'show'].includes(o.cb) ? o.cb : 'hide';
+        r.cb = ['hide', 'over', 'show'].includes(o.cb) ? o.cb : 'hide'; r.cst = ['cube', 'ring', 'flow', 'fan'].includes(o.cst) ? o.cst : 'cube';
         return r;
     }
     function ytxHomeSet(o) { try { localStorage.setItem('tv_ytx_home', JSON.stringify(o)); } catch (e) {} }
@@ -8179,7 +8195,8 @@ async function resetQuarantine() {
                 `<button type="button" class="ytx-chip${hid ? '' : ' on'}" data-ym="tg:${k}" onclick="ytxHomeAct('tg','${k}')">${hid ? 'Gizli' : 'Açık'}</button></div>`;
         });
         const grp = { c: '🧊 3D küp', a: '🔠 Üst başlık', r: '▭ Satır modu', g: '▦ Izgara modu' }; let lg = '';
-        if (true) h += '<div class="ytx-sec">Küp: filtre çubuğu</div><div class="ytx-row">' + [['hide', 'Gizli (ortalı)'], ['over', 'Küpün üstünde'], ['show', 'Üstte, ayrı']].map(x => `<button type="button" class="ytx-chip${o.cb === x[0] ? ' on' : ''}" data-ym="cb:${x[0]}" onclick="ytxHomeAct('cb','${x[0]}')">${x[1]}</button>`).join('') + '</div>';
+        h += '<div class="ytx-sec">3D görünüm stili</div><div class="ytx-row">' + [['cube', '🧊 Küp'], ['ring', '🎠 Halka'], ['flow', '🎞 Coverflow'], ['fan', '🃏 Yelpaze']].map(x => `<button type="button" class="ytx-chip${o.cst === x[0] ? ' on' : ''}" data-ym="st:${x[0]}" onclick="ytxHomeAct('st','${x[0]}')">${x[1]}</button>`).join('') + '</div>';
+        h += '<div class="ytx-sec">Küp: filtre çubuğu</div><div class="ytx-row">' + [['hide', 'Gizli (ortalı)'], ['over', 'Küpün üstünde'], ['show', 'Üstte, ayrı']].map(x => `<button type="button" class="ytx-chip${o.cb === x[0] ? ' on' : ''}" data-ym="cb:${x[0]}" onclick="ytxHomeAct('cb','${x[0]}')">${x[1]}</button>`).join('') + '</div>';
         HOME_NUM.forEach(n => {
             if (n[7] !== lg) { lg = n[7]; h += `<div class="ytx-sec">${grp[lg]}</div>`; }
             h += `<div class="ytx-row" style="align-items:center;gap:6px;flex-wrap:nowrap"><span style="flex:1;min-width:0">${n[1]}</span><button type="button" class="ytx-chip ytx-soft" data-ym="n:${n[0]}:-" onclick="ytxHomeAct('n','${n[0]}:-')">−</button><span style="min-width:64px;text-align:center;font-weight:700">${o[n[0]]}${n[6]}</span><button type="button" class="ytx-chip ytx-soft" data-ym="n:${n[0]}:+" onclick="ytxHomeAct('n','${n[0]}:+')">+</button></div>`;
@@ -8190,8 +8207,9 @@ async function resetQuarantine() {
     function ytxHomeAct(a, k) {
         const o = ytxHomeGet(); const fk = (document.activeElement && document.activeElement.dataset) ? document.activeElement.dataset.ym : null;
         if (a === 'vw') o.view = k;
-        else if (a === 'rs') { o.order = HOME_GROUPS.map(g => g[0]); o.hide = []; o.view = 'rows'; o.cb = 'hide'; HOME_NUM.forEach(n => { o[n[0]] = n[2]; }); }
+        else if (a === 'rs') { o.order = HOME_GROUPS.map(g => g[0]); o.hide = []; o.view = 'rows'; o.cb = 'hide'; o.cst = 'cube'; HOME_NUM.forEach(n => { o[n[0]] = n[2]; }); }
         else if (a === 'cb') o.cb = k;
+        else if (a === 'st') o.cst = k;
         else if (a === 'n') { const q = k.split(':'), n = HOME_NUM.find(x => x[0] === q[0]); if (n) o[n[0]] = Math.max(n[3], Math.min(n[4], +(o[n[0]] + (q[1] === '+' ? n[5] : -n[5])).toFixed(2))); }
         else if (a === 'tg') { const i = o.hide.indexOf(k); if (i >= 0) o.hide.splice(i, 1); else o.hide.push(k); }
         else { const i = o.order.indexOf(k), j = a === 'up' ? i - 1 : i + 1; if (i >= 0 && j >= 0 && j < o.order.length) { const t = o.order[i]; o.order[i] = o.order[j]; o.order[j] = t; } }
@@ -8212,13 +8230,20 @@ async function resetQuarantine() {
         const idx = ((t % n) + n) % n, d = (((f - t) % 4) + 4) % 4, dm = d === 3 ? -1 : d;
         return { it: r.items[(((idx + dm) % n) + n) % n], d: dm };
     }
-    function cubeFacesHtml(r, t) {
-        let h = '';
-        for (let f = 0; f < 4; f++) {
-            const c = cubeItem(r, t, f), it = c.it;
-            const dt = it.live ? '● CANLI' : (it.pub ? ytxWhen(it.pub) : ''), du = (!it.live && it.dur) ? ytsDur(it.dur) : '';
-            h += `<div class="cf${c.d !== 0 ? ' sd' : ''}" data-f="${f}" data-d="${c.d}"><img src="${esc(it.thumb || '')}" alt="">${dt ? `<span class="cf-d">${esc(dt)}</span>` : ''}${du ? `<span class="cf-du">${esc(du)}</span>` : ''}<div class="cf-t">${esc(it.title || '')}<div class="cf-s">${esc(it.channel || it.sub || '')}</div></div></div>`;
+    function cubeFaceInner(it) {
+        const dt = it.live ? '● CANLI' : (it.pub ? ytxWhen(it.pub) : ''), du = (!it.live && it.dur) ? ytsDur(it.dur) : '';
+        return `<img src="${esc(it.thumb || '')}" alt="">${dt ? `<span class="cf-d">${esc(dt)}</span>` : ''}${du ? `<span class="cf-du">${esc(du)}</span>` : ''}<div class="cf-t">${esc(it.title || '')}<div class="cf-s">${esc(it.channel || it.sub || '')}</div></div>`;
+    }
+    const CUBE_NS = { ring: 8, flow: 7, fan: 7 };
+    function cubeSlotD(s, t, ns) { const m = (((s - t) % ns) + ns) % ns; return m > (ns - 1) / 2 ? m - ns : m; }
+    function cubeFacesHtml(r, t, cst) {
+        cst = cst || ytxHomeGet().cst; let h = '';
+        if (CUBE_NS[cst]) {
+            const ns = CUBE_NS[cst], n = r.items.length, idx = ((t % n) + n) % n;
+            for (let sl = 0; sl < ns; sl++) { const d = cubeSlotD(sl, t, ns), it = r.items[(((idx + d) % n) + n) % n]; h += `<div class="cf${d !== 0 ? ' sd' : ''}" data-f="${sl}" data-d="${d}" style="--d:${d};--ad:${Math.abs(d)}">${cubeFaceInner(it)}</div>`; }
+            return h;
         }
+        for (let f = 0; f < 4; f++) { const c = cubeItem(r, t, f); h += `<div class="cf${c.d !== 0 ? ' sd' : ''}" data-f="${f}" data-d="${c.d}">${cubeFaceInner(c.it)}</div>`; }
         return h;
     }
     function cubeVisRows() { return (YTX.rows || []).filter(r => !r.hide && r.items && r.items.length); }
@@ -8231,10 +8256,10 @@ async function resetQuarantine() {
         return true;
     }
     function cubeStageHtml(r, sc, ttl) {
-        const t = YTX.cubeT[r.key] || 0, n = r.items.length, idx = ((t % n) + n) % n;
+        const t = YTX.cubeT[r.key] || 0, n = r.items.length, idx = ((t % n) + n) % n, cst = ytxHomeGet().cst;
         const hasMore = !r.local && !!r.token && r.state === 'ok';
-        return `<div class="cube-stage ytx-card cubecard" tabindex="0" data-yx="cu:${r.key}" data-cube="${r.key}" data-i="${idx}" data-s="${sc}"${r.items[idx] && r.items[idx].k === 'c' ? ' data-cid="' + esc(r.items[idx].id) + '"' : ''} onclick="cubeClick(event,this)">` +
-            `<div class="cube-obl"><div class="cube" style="--ry:${-t * 90}deg">${cubeFacesHtml(r, t)}</div></div>` +
+        return `<div class="cube-stage ytx-card cubecard" tabindex="0" data-yx="cu:${r.key}" data-cube="${r.key}" data-cst="${cst}" data-i="${idx}" data-s="${sc}"${r.items[idx] && r.items[idx].k === 'c' ? ' data-cid="' + esc(r.items[idx].id) + '"' : ''} onclick="cubeClick(event,this)">` +
+            `<div class="cube-obl"><div class="cube cs-${cst}" style="--ry:${-t * 90}deg">${cubeFacesHtml(r, t, cst)}</div></div>` +
             `<button type="button" class="cube-arr l" tabindex="-1" onclick="event.stopPropagation();cubeRot(this.parentNode,-1)">◀</button><button type="button" class="cube-arr r" tabindex="-1" onclick="event.stopPropagation();cubeRot(this.parentNode,1)">▶</button>` +
             `<button type="button" class="cube-arr u" tabindex="-1" onclick="event.stopPropagation();cubeSwitchRow(-1)">▲</button><div class="cube-ttl">${esc(ttl || '')}</div><button type="button" class="cube-arr d" tabindex="-1" onclick="event.stopPropagation();cubeSwitchRow(1)">▼</button></div>`;
     }
@@ -8243,8 +8268,16 @@ async function resetQuarantine() {
         const n = r.items.length, t = (YTX.cubeT[key] || 0) + d; YTX.cubeT[key] = t;
         const idx = ((t % n) + n) % n; st.dataset.i = idx;
         const c = cubeItem(r, t, ((t % 4) + 4) % 4); if (c && c.it && c.it.k === 'c') st.dataset.cid = c.it.id; else delete st.dataset.cid;
-        st.querySelector('.cube').innerHTML = cubeFacesHtml(r, t);
-        st.querySelector('.cube').style.setProperty('--ry', (-t * 90) + 'deg');
+        const cst = st.dataset.cst || 'cube', cb = st.querySelector('.cube');
+        if (CUBE_NS[cst]) {
+            const ns = CUBE_NS[cst];
+            cb.querySelectorAll('.cf').forEach(el => {
+                const sl = +el.dataset.f, od = +el.dataset.d, nd = cubeSlotD(sl, t, ns), wrap = Math.abs(nd - od) > 1;
+                if (wrap) { el.style.transition = 'none'; el.innerHTML = cubeFaceInner(r.items[(((idx + nd) % n) + n) % n]); }
+                el.dataset.d = nd; el.style.setProperty('--d', nd); el.style.setProperty('--ad', Math.abs(nd)); el.classList.toggle('sd', nd !== 0);
+                if (wrap) { void el.offsetWidth; el.style.transition = ''; }
+            });
+        } else { cb.innerHTML = cubeFacesHtml(r, t, 'cube'); cb.style.setProperty('--ry', (-t * 90) + 'deg'); }
         const cn = st.parentNode.querySelector('.cube-cnt'); if (cn) cn.textContent = (idx + 1) + ' / ' + n + ((!r.local && r.token && r.state === 'ok') ? '+' : '');
         if (d > 0 && !r.local && r.token && r.state === 'ok' && !r.more && idx >= n - 3) { ytxRowLoad(r, true).then(() => { const s2 = document.querySelector('#ytxPanel [data-yx="cu:' + key + '"]'); if (s2) try { s2.focus({ preventScroll: true }); } catch (e) {} }); }
     }
@@ -8261,11 +8294,16 @@ async function resetQuarantine() {
     function cubeClick(e, st) {
         if (Date.now() - (window._cubeSw || 0) < 500) return;
         const f = e.target && e.target.closest ? e.target.closest('.cf') : null, d = f ? +f.dataset.d : 0;
-        if (d === 1) cubeRot(st, 1); else if (d === -1) cubeRot(st, -1); else ytxCardActivate(st);
+        if (d === 0) { ytxCardActivate(st); return; }
+        const sg = d > 0 ? 1 : -1; for (let q = 0; q < Math.abs(d); q++) setTimeout(() => cubeRot(st, sg), q * 120);
     }
     function ytxRowsHtml() {
         let h = '', keyBtn = false; const cube = ytxView() === 'cube';
         (YTX.rows || []).forEach(r => { if (r.local) r.items = ytxRowLocal(r); });
+        try {   /* İzlenenler 'Sana özel' ve 'Favori kanallardan en yeni' satırlarında tekrar çıkmasın */
+            const sn = new Set(ytSeenGet().concat(ytHistGet().map(x => x.id))), cvv = ytCurVid();
+            (YTX.rows || []).forEach(r => { if ((r.key === 'for' || r.key === 'favfeed') && Array.isArray(r.items) && r.items.some(x => x && x.k === 'v' && sn.has(x.id) && x.id !== cvv)) r.items = r.items.filter(x => !(x && x.k === 'v' && sn.has(x.id) && x.id !== cvv)); });
+        } catch (e) {}
         if (cube) {
             const cv = ytCurVid();
             if (cv && YTX._cubeSync !== cv) {
