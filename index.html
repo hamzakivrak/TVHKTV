@@ -1062,6 +1062,7 @@
         </div>
         <div id="infoActions"></div>
         <div class="acc" id="accInfo"><button type="button" class="acc-h" onclick="accToggle(this)">▸ Bilgiler</button><div class="acc-b"><div id="infoBody"></div><div id="infoDesc"></div></div></div>
+        <div class="acc" id="accSync"><button type="button" class="acc-h" onclick="accToggle(this)">▸ Ses senkronu</button><div class="acc-b"><div id="infoSync"></div></div></div>
         <div class="acc" id="accQual"><button type="button" class="acc-h" onclick="accToggle(this)">▸ Görüntü kalitesi</button><div class="acc-b"><div id="infoQuality"></div></div></div>
         <div class="btn-group" style="margin-top:16px;">
             <button class="btn" id="infoCloseBtn" onclick="closeInfoModal()" style="background:var(--card);"><i class="material-icons-round" style="margin-right:6px;">close</i> Kapat</button>
@@ -6114,7 +6115,44 @@ async function resetQuarantine() {
         infoOpen(rows, ch.logo, ch.name, type);
         renderQualityButtons();
     }
+    /* ---- Ses senkronu (kanal başına ses gecikmesi; yalnızca HLS/MSE yayınlarda) ---- */
+    var _adMap = null;
+    function adMap() { if (!_adMap) { try { _adMap = JSON.parse(localStorage.getItem('tv_audio_delay') || '{}') || {}; } catch (e) { _adMap = {}; } } return _adMap; }
+    function adKey(ch) { return ch && ch.url ? String(ch.url).split('#')[0].split('?')[0] : ''; }
+    function adGet() { const k = adKey(allChannels[curIdx]); return k ? (adMap()[k] || 0) : 0; }
+    function adCanApply() { const v = document.getElementById('localPlayer'); const ytc = document.getElementById('ytContainer'); return !!v && !(ytc && ytc.style.display === 'block') && String(v.currentSrc || v.src || '').startsWith('blob:'); }
+    function audioSyncApply() {
+        try {
+            const v = document.getElementById('localPlayer'), ms = adGet();
+            if (!v || (!ms && !v._adGraph)) return;
+            if (!adCanApply()) { if (v._adGraph) v._adGraph.dly.delayTime.value = 0; return; }
+            if (!v._adGraph) {
+                const AC = window.AudioContext || window.webkitAudioContext; if (!AC) return;
+                const ctx = window._adCtx || (window._adCtx = new AC()), src = ctx.createMediaElementSource(v), dly = ctx.createDelay(5);
+                src.connect(dly); dly.connect(ctx.destination); v._adGraph = { dly, ctx };
+            }
+            v._adGraph.dly.delayTime.value = ms / 1000; try { v._adGraph.ctx.resume(); } catch (e) {}
+        } catch (e) {}
+    }
+    function adStep(d) {
+        const ch = allChannels[curIdx], k = adKey(ch); if (!k) return;
+        let ms = d === 0 ? 0 : Math.max(0, Math.min(3000, (adMap()[k] || 0) + d));
+        if (ms) adMap()[k] = ms; else delete adMap()[k];
+        try { localStorage.setItem('tv_audio_delay', JSON.stringify(adMap())); } catch (e) {}
+        audioSyncApply(); renderAudioSync();
+        showOSD('🔊 Ses gecikmesi: ' + ms + ' ms', ms ? 'Bu kanal için kaydedildi' : 'Kapalı');
+        const f = document.querySelector('#infoSync [data-ad="' + d + '"]'); if (f) try { f.focus(); } catch (e) {}
+    }
+    function renderAudioSync() {
+        const box = document.getElementById('infoSync'); if (!box) return;
+        const ch = allChannels[curIdx], ok = adCanApply(), ms = adGet();
+        const b = (d, l) => `<button type="button" class="tv-modal-btn info-q-btn" data-ad="${d}" onclick="adStep(${d})">${l}</button>`;
+        box.innerHTML = `<div class="info-q-title">Ses gecikmesi: <b>${ms} ms</b> <small style="opacity:.7">(ses görüntüden önce geliyorsa artır)</small></div><div class="info-q-btns">${b(-100, '−100')}${b(-20, '−20')}${b(20, '+20')}${b(100, '+100')}${b(0, 'Sıfırla')}</div>` +
+            (ok || ms ? '' : '<div class="ytx-sub" style="margin-top:6px">Bu yayında ses gecikmesi uygulanamıyor (YouTube oynatıcısı veya doğrudan dosya bağlantısı). Çoğu canlı TV kanalında çalışır.</div>');
+    }
+    (function () { const v = document.getElementById('localPlayer'); if (v) { v.addEventListener('playing', audioSyncApply); v.addEventListener('loadedmetadata', audioSyncApply); } })();
     function renderQualityButtons() {
+        try { renderAudioSync(); } catch (e) {}
         const box = document.getElementById('infoQuality');
         if (!box) return;
         const levels = (typeof hls !== 'undefined' && hls && Array.isArray(hls.levels)) ? hls.levels : [];
@@ -8493,21 +8531,22 @@ async function resetQuarantine() {
         });
         return out.join(' ');
     }
+    var _txCache = {};
     async function ytxTranscript(vid) {
+        if (_txCache[vid]) return _txCache[vid];
         const pick = (arr, get) => { for (const p of ['tr', 'en']) { const x = arr.find(s => String(get(s) || '').toLowerCase().startsWith(p)); if (x) return x; } return arr[0]; };
-        for (const h of ytSortHosts(PIPED).slice(0, 4)) {
-            try {
-                const d = await (await fetchTO(h + '/streams/' + vid, 8000)).json(); const subs = (d && d.subtitles) || []; if (!subs.length) continue;
-                const s = pick(subs, x => x.code), txt = ytxVttToText(await (await fetchTO(s.url, 10000)).text()); if (txt.length > 200) return txt;
-            } catch (e) {}
-        }
-        for (const h of ytSortHosts(INVID).slice(0, 4)) {
-            try {
-                const d = await (await fetchTO(h + '/api/v1/captions/' + vid, 8000)).json(); const caps = (d && d.captions) || []; if (!caps.length) continue;
-                const s = pick(caps, x => x.language_code || x.languageCode), u = /^https?:/.test(s.url) ? s.url : h + s.url, txt = ytxVttToText(await (await fetchTO(u, 10000)).text()); if (txt.length > 200) return txt;
-            } catch (e) {}
-        }
-        return '';
+        const tasks = [];
+        ytSortHosts(PIPED).slice(0, 3).forEach(h => tasks.push((async () => {
+            const d = await (await fetchTO(h + '/streams/' + vid, 6000)).json(); const subs = (d && d.subtitles) || []; if (!subs.length) throw 0;
+            const s = pick(subs, x => x.code), txt = ytxVttToText(await (await fetchTO(s.url, 8000)).text()); if (txt.length > 200) return txt; throw 0;
+        })()));
+        ytSortHosts(INVID).slice(0, 3).forEach(h => tasks.push((async () => {
+            const d = await (await fetchTO(h + '/api/v1/captions/' + vid, 6000)).json(); const caps = (d && d.captions) || []; if (!caps.length) throw 0;
+            const s = pick(caps, x => x.language_code || x.languageCode), u = /^https?:/.test(s.url) ? s.url : h + s.url, txt = ytxVttToText(await (await fetchTO(u, 8000)).text()); if (txt.length > 200) return txt; throw 0;
+        })()));
+        /* ilk başarılı yanıt kazanır (sıralı bekleme yok) */
+        const first = await new Promise(res => { let n = tasks.length; if (!n) res(''); tasks.forEach(t => t.then(v => res(v), () => { if (--n === 0) res(''); })); });
+        if (first) _txCache[vid] = first; return first || '';
     }
     function ytxTrim(tx, L) { if (tx.length <= L) return tx; const a = Math.floor(L * 0.4), m = Math.floor(L * 0.3), c = Math.floor(tx.length / 2 - m / 2); return tx.slice(0, a) + ' […] ' + tx.slice(c, c + m) + ' […] ' + tx.slice(tx.length - (L - a - m)); }
     const YTX_SUM_PROMPT = 'Bu YouTube videosunu Türkçe özetle. Biçim: 1) "Kısa özet": 2-3 cümle. 2) "Ana başlıklar": videoda anlatılan ana konular, madde madde, kısa. 3) Varsa "Önemli bilgiler": rakamlar, öneriler, sonuç. Gereksiz uzatma, doğrudan içeriğe odaklan.';
@@ -8524,7 +8563,33 @@ async function resetQuarantine() {
         const my = ++_sumSeq, sleep = ms => new Promise(r => setTimeout(r, ms));
         const show = (txt, src) => { _sumCache.set(vid, txt + '\n\n— ' + src); ytxSumRender('<div class="ytx-ct">' + ytxSumText(txt) + '</div><div class="ytx-sub" style="margin-top:10px">' + esc(src) + '</div>'); };
         ytxSumRender('<div class="ytx-msg">⏳ Video inceleniyor ve özetleniyor… (yarım dakikaya kadar sürebilir)</div>');
-        let lastErr = '', tries = 0;
+        let lastErr = '', tries = 0, txCached = null;
+        /* Hızlı yol: altyazı metni varsa (birkaç sn) metinden özetle; videoyu baştan işletmek çok daha yavaş */
+        try {
+            txCached = await Promise.race([ytxTranscript(vid), sleep(5000).then(() => '')]); if (my !== _sumSeq) return;
+            if (txCached) {
+                ytxSumRender('<div class="ytx-msg">⏳ Altyazı bulundu, özetleniyor…</div>');
+                const userMsg = YTX_SUM_PROMPT + '\n\nVideo başlığı: ' + (title || '') + '\n\nAltyazı metni:\n';
+                for (let ki = 0; ki < qk.length; ki++) {
+                    try {
+                        const r = await fetch('https://api.groq.com/openai/v1/chat/completions', { method: 'POST', headers: { 'Content-Type': 'application/json', 'Authorization': 'Bearer ' + qk[ki] }, body: JSON.stringify({ model: 'llama-3.3-70b-versatile', temperature: 0.3, max_tokens: 900, messages: [{ role: 'system', content: 'Sen kısa ve doğru özetler çıkaran bir asistansın. Yalnızca verilen altyazı metnine dayan.' }, { role: 'user', content: userMsg + ytxTrim(txCached, 14000) }] }) });
+                        const d = await r.json().catch(() => null); if (my !== _sumSeq) return;
+                        const txt = r.ok && d && d.choices && d.choices[0] && d.choices[0].message ? String(d.choices[0].message.content || '').trim() : '';
+                        if (txt) { show(txt, 'Groq · altyazı metninden (hızlı)'); return; }
+                        if (r.status === 401) continue;
+                    } catch (e) { if (my !== _sumSeq) return; }
+                }
+                for (let ki = 0; ki < gk.length; ki++) {
+                    try {
+                        const r = await fetch('https://generativelanguage.googleapis.com/v1beta/models/gemini-2.5-flash-lite:generateContent?key=' + encodeURIComponent(gk[ki]), { method: 'POST', headers: { 'Content-Type': 'application/json' }, body: JSON.stringify({ contents: [{ parts: [{ text: userMsg + ytxTrim(txCached, 40000) }] }] }) });
+                        const d = await r.json().catch(() => null); if (my !== _sumSeq) return;
+                        const txt = r.ok && d && d.candidates && d.candidates[0] ? ((d.candidates[0].content || {}).parts || []).map(p => p.text || '').join('').trim() : '';
+                        if (txt) { show(txt, 'Gemini · altyazı metninden (hızlı)'); return; }
+                    } catch (e) { if (my !== _sumSeq) return; }
+                }
+                ytxSumRender('<div class="ytx-msg">⏳ Hızlı yol olmadı, video inceleniyor… (yarım dakikaya kadar sürebilir)</div>');
+            }
+        } catch (e) {}
         if (gk.length) {
             const body = JSON.stringify({ contents: [{ parts: [{ file_data: { file_uri: 'https://www.youtube.com/watch?v=' + vid } }, { text: YTX_SUM_PROMPT }] }] });
             const start = (parseInt(localStorage.getItem('tv_ai_gi') || '0', 10) || 0) % gk.length;
@@ -8554,7 +8619,7 @@ async function resetQuarantine() {
         }
         if (qk.length) {
             ytxSumRender('<div class="ytx-msg">⏳ ' + (lastErr ? esc(lastErr) + ' ' : '') + 'Groq için altyazı metni alınıyor…</div>');
-            const tx = await ytxTranscript(vid); if (my !== _sumSeq) return;
+            const tx = txCached || _txCache[vid] || await ytxTranscript(vid); if (my !== _sumSeq) return;
             if (!tx) { lastErr = (lastErr ? lastErr + ' ' : '') + 'Groq için altyazı metni alınamadı (videoda altyazı yok veya sunuculara erişilemedi).'; }
             else {
                 let gerr = '';
