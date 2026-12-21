@@ -95,7 +95,7 @@
         #voiceBtn.rec { background:#e74c3c !important; border-color:#e74c3c !important; animation:ytxPulse 1s infinite; }
         @keyframes ytxPulse { 50% { opacity:0.55; } }
         .ytx-chip:focus, .ytx-card:focus, .ytx-com:focus, .ytx-mbtn:focus { outline:none; border-color:var(--accent2) !important; box-shadow:0 0 0 3px var(--accent2); }
-        .ytx-sec { font-weight:600; color:#9aa0b4; font-size:0.78rem; margin:6px 2px; letter-spacing:0.3px; }
+        .ytx-sec { min-height:var(--sec-h,0px); font-weight:600; color:#9aa0b4; font-size:calc(0.78rem * var(--sec-k,1)); margin:6px 2px; letter-spacing:0.3px; }
         .ytx-msg { font-size:0.85rem; color:#aaa; text-align:center; margin:10px 0; min-height:1.2em; }
         .ytx-msg.err { color:#ff8a80; }
         .ytx-grid { display:grid; grid-template-columns:repeat(auto-fill,minmax(210px,1fr)); gap:12px; }
@@ -120,7 +120,14 @@
         .ytx-rsec { margin:0 0 6px; }
         .ytx-hrow { display:flex; gap:12px; overflow-x:auto; overflow-y:hidden; padding:12px 8px 18px; scrollbar-width:none; perspective:900px; }
         .ytx-hrow::-webkit-scrollbar { display:none; }
-        .ytx-hrow > .ytx-card { flex:0 0 190px; width:190px; }
+        .ytx-hrow > .ytx-card { flex:0 0 var(--card-w,190px); width:var(--card-w,190px); }
+        #ytxPanel .ytx-hrow .ytx-title { font-size:calc(.8rem * var(--row-tk,1)); } #ytxPanel .ytx-hrow .ytx-sub { font-size:calc(.68rem * var(--row-tk,1)); }
+        #ytxPanel.vgrid.gc .ytx-hrow > .ytx-card { flex:0 0 calc((100% - 12px * (var(--gc) - 1)) / var(--gc)); width:calc((100% - 12px * (var(--gc) - 1)) / var(--gc)); }
+        #ytxPanel { position:relative; }
+        #ytxPanel.cubec .cube-stage { height:calc(100vh - 176px); }
+        #ytxPanel.tb-over .ytx-top, #ytxPanel.tb-hide .ytx-top { position:absolute; top:6px; left:14px; right:14px; z-index:6; }
+        #ytxPanel.tb-hide .ytx-top { opacity:0; transition:opacity .2s; } #ytxPanel.tb-hide .ytx-top:focus-within { opacity:1; background:rgba(10,12,20,.85); border-radius:12px; }
+        #ytxPanel.tb-over .ytx-top { background:rgba(10,12,20,.45); border-radius:12px; }
         .ytx-hrow > .ytx-chcard { flex:0 0 150px; width:150px; }
         #ytxPanel.vgrid .ytx-hrow { flex-wrap:wrap; overflow:visible; }
         #ytxFilterBody .fx-sum { font-size:.8rem; color:#9aa0b4; margin:-4px 0 10px; }
@@ -134,7 +141,7 @@
         /* 3D küp satırı */
         .cubecard.ytx-card, .cubecard.ytx-card:hover, .cubecard.ytx-card:focus, .cubecard.ytx-card.active { display:block; flex:none; width:auto; min-height:0; overflow:visible; background:none !important; border:0 !important; box-shadow:none !important; border-radius:0; transform:none !important; will-change:auto; padding:6px 0 4px; position:relative; outline:none; }
         .cubecard.ytx-card.cube-stage { display:flex; }
-        .cube-stage { --cw:clamp(320px,min(62vw,118vh),1100px); perspective:1900px; height:calc(var(--cw) * .5625 * 1.3 + 40px); display:flex; justify-content:center; align-items:center; }
+        .cube-stage { --cw:calc(clamp(320px,min(62vw,118vh),1100px) * var(--cube-k,1)); perspective:1900px; height:calc(var(--cw) * .5625 * 1.3 + 40px); transform:translateY(var(--cube-y,0px)); display:flex; justify-content:center; align-items:center; }
         .cube-obl { transform-style:preserve-3d; transform:none; transition:filter .25s; }
         .cubecard:focus .cube-obl { filter:drop-shadow(0 0 14px rgba(0,229,212,.55)) drop-shadow(0 18px 18px rgba(0,0,0,.55)); }
         .cube { position:relative; width:var(--cw); height:calc(var(--cw) * .5625); transform-style:preserve-3d; transform:translateZ(calc(var(--cw) / -2)) rotateY(var(--ry,0deg)); transition:transform .72s cubic-bezier(.22,.8,.2,1); }
@@ -144,11 +151,11 @@
         .cf[data-f="2"] { transform:rotateY(180deg) translateZ(calc(var(--cw) / 2)); }
         .cf[data-f="3"] { transform:rotateY(270deg) translateZ(calc(var(--cw) / 2)); }
         .cf img { position:absolute; inset:0; width:100%; height:100%; object-fit:cover; }
-        .cf .cf-t { position:absolute; left:0; right:0; bottom:0; padding:36px 16px 14px; background:linear-gradient(0deg,rgba(0,0,0,.9),transparent); color:#fff; font-size:1.6rem; font-weight:600; line-height:1.25; max-height:60%; overflow:hidden; }
-        .cf .cf-s { font-weight:400; font-size:1.36rem; opacity:.75; margin-top:4px; }
+        .cf .cf-t { position:absolute; left:0; right:0; bottom:0; padding:36px 16px 14px; background:linear-gradient(0deg,rgba(0,0,0,.9),transparent); color:#fff; font-size:calc(1.6rem * var(--cube-tk,1)); font-weight:600; line-height:1.25; max-height:60%; overflow:hidden; }
+        .cf .cf-s { font-weight:400; font-size:calc(1.36rem * var(--cube-tk,1)); opacity:.75; margin-top:4px; }
         .cf::after { content:''; position:absolute; inset:0; background:linear-gradient(135deg,rgba(255,255,255,.2),rgba(255,255,255,0) 38%); pointer-events:none; }
         .cf.sd::before { content:''; position:absolute; inset:0; z-index:2; background:rgba(5,8,30,.42); pointer-events:none; }
-        .cube-rsec { margin:0; padding:0; } .cube-rsec .ytx-sec { font-size:.7rem; line-height:1; margin:0; padding:2px 10px 0; opacity:.7; }
+        .cube-rsec { margin:0; padding:0; } .cube-rsec .ytx-sec { font-size:calc(.7rem * var(--sec-k,1)); line-height:1.1; margin:0; padding:2px 10px 0; opacity:.7; }
         .cube-meta { text-align:center; font-size:.7rem; line-height:1; margin-top:0; color:#9aa0b4; margin-top:2px; }
         .cube-arr { position:absolute; top:50%; transform:translateY(-50%); width:34px; height:56px; border-radius:10px; border:1px solid rgba(255,255,255,.2); background:rgba(0,0,0,.45); color:#fff; font-size:20px; z-index:3; }
         .cube-arr.l { left:2%; } .cube-arr.r { right:2%; }
@@ -8065,11 +8072,26 @@ async function resetQuarantine() {
     }
     /* ---- Ana sayfa düzeni (sıra / göster-gizle / görünüm) ---- */
     const HOME_GROUPS = [['for', '✨ Sana özel'], ['favfeed', '⭐ Favori kanallardan en yeni'], ['hist', '⏱ Son izlenenler'], ['favv', '⭐ Kaydettiğim videolar'], ['favc', '⭐ Favori kanallar'], ['cat', '🎯 Kategori satırları'], ['trend', '🔥 Gündem']];
+    /* [anahtar, etiket, varsayılan, min, max, adım, birim, grup] */
+    const HOME_NUM = [['cs', 'Küp boyutu', 100, 40, 140, 10, '%', 'c'], ['cy', 'Küp dikey konum', 0, -200, 200, 20, 'px', 'c'], ['ct', 'Küp yazı boyutu', 100, 50, 200, 10, '%', 'c'],
+        ['sk', 'Üst başlık yazı boyutu', 100, 60, 250, 10, '%', 'a'], ['sh', 'Üst başlık yüksekliği', 0, 0, 120, 10, 'px', 'a'],
+        ['cw', 'Satır kart genişliği', 190, 120, 360, 10, 'px', 'r'], ['rt', 'Satır kart yazı boyutu', 100, 60, 220, 10, '%', 'r'],
+        ['gc', 'Izgara sütun sayısı (0 = otomatik)', 0, 0, 10, 1, '', 'g']];
+    function ytxHomeVars() {
+        const el = document.getElementById('ytxPanel'); if (!el) return; const o = ytxHomeGet(), st = el.style, cu = o.view === 'cube';
+        st.setProperty('--cube-k', o.cs / 100); st.setProperty('--cube-y', o.cy + 'px'); st.setProperty('--cube-tk', o.ct / 100);
+        st.setProperty('--sec-k', o.sk / 100); st.setProperty('--sec-h', o.sh + 'px'); st.setProperty('--card-w', o.cw + 'px'); st.setProperty('--row-tk', o.rt / 100); st.setProperty('--gc', o.gc || 1);
+        el.classList.toggle('gc', o.gc > 0); el.classList.toggle('cubec', cu && o.cb !== 'show');
+        el.classList.toggle('tb-hide', cu && o.cb === 'hide'); el.classList.toggle('tb-over', cu && o.cb === 'over');
+    }
     function ytxHomeGet() {
         let o = {}; try { o = JSON.parse(localStorage.getItem('tv_ytx_home') || '{}') || {}; } catch (e) {}
         const keys = HOME_GROUPS.map(g => g[0]); let ord = Array.isArray(o.order) ? o.order.filter(k => keys.includes(k)) : [];
         keys.forEach(k => { if (!ord.includes(k)) ord.push(k); });
-        return { order: ord, hide: Array.isArray(o.hide) ? o.hide.filter(k => keys.includes(k)) : [], view: ['rows', 'grid', 'cube'].includes(o.view) ? o.view : 'rows' };
+        const r = { order: ord, hide: Array.isArray(o.hide) ? o.hide.filter(k => keys.includes(k)) : [], view: ['rows', 'grid', 'cube'].includes(o.view) ? o.view : 'rows' };
+        HOME_NUM.forEach(n => { const v = +o[n[0]]; r[n[0]] = isFinite(v) && o[n[0]] != null ? Math.max(n[3], Math.min(n[4], v)) : n[2]; });
+        r.cb = ['hide', 'over', 'show'].includes(o.cb) ? o.cb : 'hide';
+        return r;
     }
     function ytxHomeSet(o) { try { localStorage.setItem('tv_ytx_home', JSON.stringify(o)); } catch (e) {} }
     function ytxView() { return ytxHomeGet().view; }
@@ -8091,16 +8113,24 @@ async function resetQuarantine() {
                 `<button type="button" class="ytx-chip ytx-soft" data-ym="dn:${k}" onclick="ytxHomeAct('dn','${k}')"${i === o.order.length - 1 ? ' disabled' : ''}>▼</button>` +
                 `<button type="button" class="ytx-chip${hid ? '' : ' on'}" data-ym="tg:${k}" onclick="ytxHomeAct('tg','${k}')">${hid ? 'Gizli' : 'Açık'}</button></div>`;
         });
+        const grp = { c: '🧊 3D küp', a: '🔠 Üst başlık', r: '▭ Satır modu', g: '▦ Izgara modu' }; let lg = '';
+        if (true) h += '<div class="ytx-sec">Küp: filtre çubuğu</div><div class="ytx-row">' + [['hide', 'Gizli (ortalı)'], ['over', 'Küpün üstünde'], ['show', 'Üstte, ayrı']].map(x => `<button type="button" class="ytx-chip${o.cb === x[0] ? ' on' : ''}" data-ym="cb:${x[0]}" onclick="ytxHomeAct('cb','${x[0]}')">${x[1]}</button>`).join('') + '</div>';
+        HOME_NUM.forEach(n => {
+            if (n[7] !== lg) { lg = n[7]; h += `<div class="ytx-sec">${grp[lg]}</div>`; }
+            h += `<div class="ytx-row" style="align-items:center;gap:6px;flex-wrap:nowrap"><span style="flex:1;min-width:0">${n[1]}</span><button type="button" class="ytx-chip ytx-soft" data-ym="n:${n[0]}:-" onclick="ytxHomeAct('n','${n[0]}:-')">−</button><span style="min-width:64px;text-align:center;font-weight:700">${o[n[0]]}${n[6]}</span><button type="button" class="ytx-chip ytx-soft" data-ym="n:${n[0]}:+" onclick="ytxHomeAct('n','${n[0]}:+')">+</button></div>`;
+        });
         h += '<div class="ytx-row" style="margin-top:8px"><button type="button" class="ytx-chip ytx-soft" data-ym="rs" onclick="ytxHomeAct(\'rs\')">↺ Varsayılan</button><button type="button" class="ytx-chip" data-ym="cl" onclick="ytxHomeClose()">Tamam</button></div>';
         document.getElementById('ytxHomeBody').innerHTML = h;
     }
     function ytxHomeAct(a, k) {
         const o = ytxHomeGet(); const fk = (document.activeElement && document.activeElement.dataset) ? document.activeElement.dataset.ym : null;
         if (a === 'vw') o.view = k;
-        else if (a === 'rs') { o.order = HOME_GROUPS.map(g => g[0]); o.hide = []; o.view = 'rows'; }
+        else if (a === 'rs') { o.order = HOME_GROUPS.map(g => g[0]); o.hide = []; o.view = 'rows'; o.cb = 'hide'; HOME_NUM.forEach(n => { o[n[0]] = n[2]; }); }
+        else if (a === 'cb') o.cb = k;
+        else if (a === 'n') { const q = k.split(':'), n = HOME_NUM.find(x => x[0] === q[0]); if (n) o[n[0]] = Math.max(n[3], Math.min(n[4], +(o[n[0]] + (q[1] === '+' ? n[5] : -n[5])).toFixed(2))); }
         else if (a === 'tg') { const i = o.hide.indexOf(k); if (i >= 0) o.hide.splice(i, 1); else o.hide.push(k); }
         else { const i = o.order.indexOf(k), j = a === 'up' ? i - 1 : i + 1; if (i >= 0 && j >= 0 && j < o.order.length) { const t = o.order[i]; o.order[i] = o.order[j]; o.order[j] = t; } }
-        ytxHomeSet(o); ytxHomeRender();
+        ytxHomeSet(o); ytxHomeRender(); ytxHomeVars();
         let n = fk ? document.querySelector('#ytxHomeBody [data-ym="' + fk + '"]') : null; if (n && n.disabled) n = document.querySelector('#ytxHomeBody [data-ym="' + fk.replace(/^(up|dn):/, (m, x) => (x === 'up' ? 'dn:' : 'up:')) + '"]');
         if (!n) n = document.querySelector('#ytxHomeBody [data-ym]'); if (n) try { n.focus(); } catch (e) {}
     }
@@ -8213,7 +8243,7 @@ async function resetQuarantine() {
     }
     function ytxRender() {
         const el = document.getElementById('ytxPanel'); if (!el) return;
-        el.classList.toggle('vgrid', ytxView() === 'grid' && !!YTX.rowsMode && YTX.view === 'results');
+        el.classList.toggle('vgrid', ytxView() === 'grid' && !!YTX.rowsMode && YTX.view === 'results'); ytxHomeVars();
         const ae = document.activeElement, inside = ae && el.contains(ae), fk = inside ? ae.dataset.yx : null, st = el.scrollTop;
         const hs = {}; el.querySelectorAll('.ytx-hrow').forEach(x => { hs[x.dataset.row] = x.scrollLeft; });
         el.innerHTML = ytxHtml(); el.scrollTop = st;
@@ -8601,12 +8631,20 @@ async function resetQuarantine() {
         if (!m) return false;
         e.preventDefault(); e.stopImmediatePropagation();
         if (['Escape', 'BrowserBack', 'GoBack'].includes(k) || kc === 4 || kc === 27) { if (!e.repeat) { if (m === mm) ytxCloseMenu(); else if (m === hm) ytxHomeClose(); else if (m === fm) ytxFilterClose(); else if (m === sm) ytxSumClose(); else ytxCloseComments(); } return true; }
-        const items = Array.from(m.querySelectorAll('[data-ym]')).filter(el => el.getClientRects().length), i = items.indexOf(ae);
+        const items = Array.from(m.querySelectorAll('[data-ym]')).filter(el => el.getClientRects().length && !el.disabled), i = items.indexOf(ae);
         if (k === 'Enter' || k === ' ' || kc === 23 || kc === 13 || kc === 66) { if (!e.repeat && Date.now() - modalOpenedAt > 350 && i >= 0) items[i].click(); return true; }
         const fwd = k === 'ArrowDown' || k === 'ArrowRight';
         if (m === sm) { const sb = document.getElementById('ytxSumBody'); if (sb && ['ArrowUp', 'ArrowDown'].includes(k)) sb.scrollTop += (fwd ? 120 : -120); return true; }
         if (!['ArrowUp', 'ArrowDown', 'ArrowLeft', 'ArrowRight'].includes(k)) return true;
         const fo = el => { try { el.focus({ preventScroll: true }); } catch (x) { el.focus(); } try { el.scrollIntoView({ block: 'nearest' }); } catch (x) {} };
+        if (m === hm) {
+            const fo2 = el => { try { el.focus({ preventScroll: true }); } catch (x) { el.focus(); } try { el.scrollIntoView({ block: 'nearest' }); } catch (x) {} };
+            if (!items.length) return true; if (i < 0) { fo2(items[0]); return true; }
+            if (k === 'ArrowLeft' || k === 'ArrowRight') { fo2(items[Math.max(0, Math.min(items.length - 1, i + (k === 'ArrowRight' ? 1 : -1)))]); return true; }
+            const cx = ae.getBoundingClientRect(), cy = cx.top + cx.height / 2, cxm = cx.left + cx.width / 2, dn = k === 'ArrowDown'; let best = null, bd = 1e9;
+            items.forEach(el => { if (el === ae) return; const r = el.getBoundingClientRect(), y = r.top + r.height / 2, dy = dn ? y - cy : cy - y; if (dy < 8) return; const d = dy * 3 + Math.abs(r.left + r.width / 2 - cxm); if (d < bd) { bd = d; best = el; } });
+            if (best) fo2(best); return true;
+        }
         if (m !== cm) { if (items.length) fo(items[Math.max(0, Math.min(items.length - 1, (i < 0 ? 0 : i) + (fwd ? 1 : -1)))]); return true; }
         const topB = items.filter(el => el.closest('#ytxCTop')), body = items.filter(el => !el.closest('#ytxCTop'));
         if (i < 0) { fo(body[0] || topB[0]); return true; }
