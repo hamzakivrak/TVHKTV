@@ -4863,7 +4863,16 @@ async function resetQuarantine() {
                 return;
             } catch (e) {}
         }
-        if (ch && ch._yx && ytLoopMode !== 'all' && curIdx >= allChannels.length - 1) { if (ytAutoRel && ytCurVid()) { relAutoNext(); return; } ytxContinue(); return; }
+        if (ytLoopMode !== 'all') {
+            const cur = ytCurVid();
+            if (cur && !(ch && ch.live)) {
+                if (Date.now() - (window._endNextAt || 0) < 2500 && window._endNextId === cur) return;
+                // Sıradaki gerçekten başka bir video mu? (tek videolu liste / liste sonu / aynı video tekrarı → döngüye girmesin)
+                let nx = -1; for (let k = 1; k <= allChannels.length; k++) { const j = (curIdx + k) % allChannels.length; if (!allChannels[j].broken) { nx = j; break; } }
+                const nId = nx >= 0 ? extractYTId(allChannels[nx].url) : '', wraps = curIdx >= allChannels.length - 1;
+                if (nx < 0 || nId === cur || (wraps && (tempListActive || (ch && ch._yx)))) { window._endNextAt = Date.now(); window._endNextId = cur; if (ytAutoRel) relAutoNext(); else ytxContinue(); return; }
+            }
+        }
         nextCh();
     }
     /* Liste bitince (döngü/öneri kapalı): önce videonun açıldığı satırdan, olmazsa 'Favori kanallardan en yeni' satırından devam eder */
