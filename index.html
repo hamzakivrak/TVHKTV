@@ -124,7 +124,6 @@
         #ytxPanel .ytx-hrow .ytx-title { font-size:calc(.8rem * var(--row-tk,1)); } #ytxPanel .ytx-hrow .ytx-sub { font-size:calc(.68rem * var(--row-tk,1)); }
         #ytxPanel.vgrid.gc .ytx-hrow > .ytx-card { flex:0 0 calc((100% - 12px * (var(--gc) - 1)) / var(--gc)); width:calc((100% - 12px * (var(--gc) - 1)) / var(--gc)); }
         #ytxPanel { position:relative; }
-        #ytxPanel.cubec .cube-stage { height:calc(100vh - 176px); }
         #ytxPanel.tb-over .ytx-top, #ytxPanel.tb-hide .ytx-top { position:absolute; top:6px; left:14px; right:14px; z-index:6; }
         #ytxPanel.tb-hide .ytx-top { opacity:0; transition:opacity .2s; } #ytxPanel.tb-hide .ytx-top:focus-within { opacity:1; background:rgba(10,12,20,.85); border-radius:12px; }
         #ytxPanel.tb-over .ytx-top { background:rgba(10,12,20,.45); border-radius:12px; }
@@ -161,7 +160,13 @@
         .cube-rsec { margin:0; padding:0; } .cube-rsec .ytx-sec { font-size:calc(.7rem * var(--sec-k,1)); line-height:1.1; margin:0; padding:2px 10px 0; opacity:.7; }
         .cube-meta { text-align:center; font-size:.7rem; line-height:1; margin-top:0; color:#9aa0b4; margin-top:2px; }
         .cube-arr { position:absolute; top:50%; transform:translateY(-50%); width:34px; height:56px; border-radius:10px; border:1px solid rgba(255,255,255,.2); background:rgba(0,0,0,.45); color:#fff; font-size:20px; z-index:3; }
-        .cube-arr.l { left:2%; } .cube-arr.r { right:2%; }
+        .cube-arr.l { left:1%; } .cube-arr.r { right:1%; }
+        .cube-arr.u, .cube-arr.d { left:50%; right:auto; top:auto; width:56px; height:26px; font-size:14px; transform:translateX(-50%); } .cube-arr.u { top:3px; } .cube-arr.d { bottom:3px; }
+        .cube-ttl { position:absolute; top:34px; left:50%; transform:translateX(-50%); z-index:3; max-width:70%; padding:3px 14px; border-radius:999px; background:rgba(8,10,24,.55); border:1px solid rgba(255,255,255,.18); backdrop-filter:blur(6px); color:#fff; font-size:calc(.85rem * var(--sec-k,1)); min-height:var(--sec-h,0px); font-weight:600; letter-spacing:.3px; white-space:nowrap; overflow:hidden; text-overflow:ellipsis; pointer-events:none; }
+        .cube-arr { opacity:.55; } .cubecard:focus .cube-arr { opacity:.9; }
+        #ytxPanel.cubec { padding:0; overflow:hidden; }
+        #ytxPanel.cubec .cube-rsec { height:100%; }
+        #ytxPanel.cubec .cube-stage { --cw:calc(min(var(--availw,100vw), var(--avail,calc(100vh - 72px)) * 1.7778) * var(--cube-k,1)); height:var(--avail,calc(100vh - 72px)); padding:0; touch-action:none; }
         @media (prefers-reduced-motion: reduce) { .cube { transition-duration:.01s; } }
         .ytx-endtile { flex:0 0 110px; align-self:stretch; border-radius:14px !important; display:flex; align-items:center; justify-content:center; text-align:center; line-height:1.5; }
         .ytx-rmore { flex:0 0 60px; align-self:center; text-align:center; color:#9aa0b4; }
@@ -8082,6 +8087,7 @@ async function resetQuarantine() {
         ['gc', 'Izgara sütun sayısı (0 = otomatik)', 0, 0, 10, 1, '', 'g']];
     function ytxHomeVars() {
         const el = document.getElementById('ytxPanel'); if (!el) return; const o = ytxHomeGet(), st = el.style, cu = o.view === 'cube';
+        if (cu && el.clientHeight > 100) { st.setProperty('--avail', el.clientHeight + 'px'); st.setProperty('--availw', el.clientWidth + 'px'); }
         st.setProperty('--cube-k', o.cs / 100); st.setProperty('--cube-y', o.cy + 'px'); st.setProperty('--cube-tk', o.ct / 100);
         st.setProperty('--sec-k', o.sk / 100); st.setProperty('--sec-h', o.sh + 'px'); st.setProperty('--card-w', o.cw + 'px'); st.setProperty('--row-tk', o.rt / 100); st.setProperty('--gc', o.gc || 1);
         el.classList.toggle('gc', o.gc > 0); el.classList.toggle('cubec', cu && o.cb !== 'show');
@@ -8167,13 +8173,13 @@ async function resetQuarantine() {
         const el = document.getElementById('ytxPanel'); if (el) { el.scrollTop = 0; const st = el.querySelector('.cube-stage'); if (st) try { st.focus({ preventScroll: true }); } catch (x) { st.focus(); } }
         return true;
     }
-    function cubeStageHtml(r, sc) {
+    function cubeStageHtml(r, sc, ttl) {
         const t = YTX.cubeT[r.key] || 0, n = r.items.length, idx = ((t % n) + n) % n;
         const hasMore = !r.local && !!r.token && r.state === 'ok';
         return `<div class="cube-stage ytx-card cubecard" tabindex="0" data-yx="cu:${r.key}" data-cube="${r.key}" data-i="${idx}" data-s="${sc}"${r.items[idx] && r.items[idx].k === 'c' ? ' data-cid="' + esc(r.items[idx].id) + '"' : ''} onclick="cubeClick(event,this)">` +
             `<div class="cube-obl"><div class="cube" style="--ry:${-t * 90}deg">${cubeFacesHtml(r, t)}</div></div>` +
-            `<button type="button" class="cube-arr l" tabindex="-1" onclick="event.stopPropagation();cubeRot(this.parentNode,-1)">◀</button><button type="button" class="cube-arr r" tabindex="-1" onclick="event.stopPropagation();cubeRot(this.parentNode,1)">▶</button></div>` +
-            `<div class="cube-meta"><span class="cube-cnt" style="display:none">${idx + 1} / ${n}${hasMore ? '+' : ''}</span></div>`;
+            `<button type="button" class="cube-arr l" tabindex="-1" onclick="event.stopPropagation();cubeRot(this.parentNode,-1)">◀</button><button type="button" class="cube-arr r" tabindex="-1" onclick="event.stopPropagation();cubeRot(this.parentNode,1)">▶</button>` +
+            `<button type="button" class="cube-arr u" tabindex="-1" onclick="event.stopPropagation();cubeSwitchRow(-1)">▲</button><div class="cube-ttl">${esc(ttl || '')}</div><button type="button" class="cube-arr d" tabindex="-1" onclick="event.stopPropagation();cubeSwitchRow(1)">▼</button></div>`;
     }
     function cubeRot(st, d) {
         const key = st.dataset.cube, r = ytxRowGet(key); if (!r || !r.items.length) return;
@@ -8185,7 +8191,18 @@ async function resetQuarantine() {
         const cn = st.parentNode.querySelector('.cube-cnt'); if (cn) cn.textContent = (idx + 1) + ' / ' + n + ((!r.local && r.token && r.state === 'ok') ? '+' : '');
         if (d > 0 && !r.local && r.token && r.state === 'ok' && !r.more && idx >= n - 3) { ytxRowLoad(r, true).then(() => { const s2 = document.querySelector('#ytxPanel [data-yx="cu:' + key + '"]'); if (s2) try { s2.focus({ preventScroll: true }); } catch (e) {} }); }
     }
+    (function () {
+        let sx = 0, sy = 0, on = null;
+        document.addEventListener('touchstart', e => { const st = e.target.closest && e.target.closest('.cube-stage'); on = st && e.touches.length === 1 ? st : null; if (on) { sx = e.touches[0].clientX; sy = e.touches[0].clientY; } }, { passive: true });
+        document.addEventListener('touchend', e => {
+            if (!on) return; const st = on; on = null; const t = e.changedTouches[0], dx = t.clientX - sx, dy = t.clientY - sy;
+            if (Math.max(Math.abs(dx), Math.abs(dy)) < 40) return; window._cubeSw = Date.now();
+            if (Math.abs(dx) > Math.abs(dy)) cubeRot(st, dx < 0 ? 1 : -1); else cubeSwitchRow(dy < 0 ? 1 : -1);
+        }, { passive: true });
+        window.addEventListener('resize', () => { try { ytxHomeVars(); } catch (x) {} });
+    })();
     function cubeClick(e, st) {
+        if (Date.now() - (window._cubeSw || 0) < 500) return;
         const f = e.target && e.target.closest ? e.target.closest('.cf') : null, d = f ? +f.dataset.d : 0;
         if (d === 1) cubeRot(st, 1); else if (d === -1) cubeRot(st, -1); else ytxCardActivate(st);
     }
@@ -8208,7 +8225,7 @@ async function resetQuarantine() {
             if (r.state === 'loading') msg = '⏳ Yükleniyor…';
             else if (r.state === 'err') msg = r.err;
             else if (r.state === 'ok' && !r.items.length) msg = r.msg || 'Sonuç yok.';
-            if (cube && r.items.length) h += `<div class="ytx-rsec cube-rsec${YTX._cubeAnim ? ' cin-' + YTX._cubeAnim : ''}"><div class="ytx-sec">${esc(t)}</div>${cubeStageHtml(r, sc)}`;
+            if (cube && r.items.length) h += `<div class="ytx-rsec cube-rsec${YTX._cubeAnim ? ' cin-' + YTX._cubeAnim : ''}">${cubeStageHtml(r, sc, t)}`;
             else h += `<div class="ytx-rsec"><div class="ytx-sec">${esc(t)}</div><div class="ytx-hrow" data-row="${r.key}">${cards}${end}${r.more ? '<div class="ytx-rmore">⏳</div>' : ''}</div>`;
             if (msg) h += `<div class="ytx-msg${r.state === 'err' ? ' err' : ''}">${esc(msg)}</div>`;
             if (r.state === 'err' && /API anahtarı/.test(r.err || '') && !keyBtn) { keyBtn = true; h += '<div class="ytx-row" style="justify-content:center"><button type="button" class="ytx-chip" data-yx="setk" onclick="requestSettingsOpen()">⚙ Ayarları aç</button></div>'; }
@@ -8631,7 +8648,9 @@ async function resetQuarantine() {
         if (ae && ae.classList && ae.classList.contains('cubecard') && (k === 'ArrowUp' || k === 'ArrowDown')) {
             if (cubeSwitchRow(k === 'ArrowDown' ? 1 : -1)) return true;
             if (k === 'ArrowDown') return true;
+            const tb = document.querySelector('#ytxPanel .ytx-top .ytx-chip'); if (tb) { try { tb.focus({ preventScroll: true }); } catch (x) { tb.focus(); } return true; }
         }
+        if (k === 'ArrowDown' && ae && ae.closest && ae.closest('.ytx-top') && ytxView() === 'cube') { const st = document.querySelector('#ytxPanel .cube-stage'); if (st) { try { st.focus({ preventScroll: true }); } catch (x) { st.focus(); } return true; } }
         ytxMove(k, ae); return true;
     }
     window.addEventListener('keyup', function (e) {
