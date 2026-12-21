@@ -4885,7 +4885,7 @@ async function resetQuarantine() {
             const pickFrom = (items) => { const l = (items || []).filter(x => x && x.k !== 'c' && x.k !== 'p' && x.id && !x.upcoming && !x.live); let k = l.findIndex(x => !seen.has(x.id)); return k < 0 ? null : l.slice(k); };
             let list = null;
             const src = window._ytxSrcRow ? ytxRowGet(window._ytxSrcRow) : null;
-            if (src) {
+            if (src && src.key !== 'hist') {
                 try {
                     if (src.local) { const before = ytxRowLocal(src).length; src.lim = (src.lim || 20) + 20; list = pickFrom(src.full()); }
                     else {
@@ -4902,9 +4902,15 @@ async function resetQuarantine() {
                     list = pickFrom(items);
                 } catch (e) {}
             }
+            /* Son çare: izlenmiş olsa bile 'Sana özel' / 'Gündem' satırlarından, yoksa önerilenlerden devam (aynı videoyu tekrar etme) */
+            const any = items => { const l = (items || []).filter(x => x && x.k !== 'c' && x.k !== 'p' && x.id && x.id !== cur && !x.upcoming && !x.live); return l.length ? l : null; };
+            for (const key of ['for', 'trend']) {
+                if (list) break;
+                try { const r = ytxRowGet(key); if (!r) continue; if (r.state === 'idle') await ytxRowLoad(r, false); list = pickFrom(r.items) || any(r.items); } catch (e) {}
+            }
             if (!stillSame()) return;
             if (list && list.length) { showOSD('⏭ Sıradaki', list[0].title); relPlayFrom(list, 0); }
-            else showOSD('Liste bitti', 'Devam edecek video bulunamadı');
+            else { _ytxContBusy = false; showOSD('⏭ Önerilenlerden devam…', ''); relAutoNext(); }
         } finally { _ytxContBusy = false; }
     }
     function openYtSearch(listen) {
