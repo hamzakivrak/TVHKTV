@@ -2073,6 +2073,7 @@
 
 
     function getActiveListDisplayName() {
+        try { if (tempListActive && allChannels.length && allChannels.some(c => c && c._yx)) { const l = String(window._ytxSrcLabel || '').trim(); return '▶ YouTube' + (l ? ' · ' + l : ''); } } catch (e) {}
         const selL = document.getElementById('countrySelect');
         if (selL) {
             const match = Array.from(selL.options).find(o => o.value === currentListContext);
@@ -2559,7 +2560,8 @@
             item.style.display = show ? 'flex' : 'none';
             if (show) visibleCount++;
         });
-        const countTxt = (favFilterOnly || term) ? `${visibleCount} / ${allChannels.length} Kanal` : `${allChannels.length} Kanal`;
+        const _kw = allChannels.some(c => c && c._yx) ? 'Video' : 'Kanal';
+        const countTxt = (favFilterOnly || term) ? `${visibleCount} / ${allChannels.length} ${_kw}` : `${allChannels.length} ${_kw}`;
         const titleEl = document.getElementById('listCountTitle');
         if (titleEl) titleEl.innerText = `${getActiveListDisplayName()} · ${countTxt}`;
         const hintEl = document.getElementById('activeFilterHint');
