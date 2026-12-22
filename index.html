@@ -9079,8 +9079,23 @@ async function resetQuarantine() {
             if (isOk && !e.repeat && Date.now() - _relOpenedAt > 350 && cards[ai]) relPlay(+cards[ai].dataset.i);
             return;
         }
-        if (k === 'ArrowDown' && !e.repeat && relCanOpen()) { e.preventDefault(); e.stopImmediatePropagation(); relOpen(); }
+        const kn = (typeof ytNormKey === 'function') ? ytNormKey(e) : k;
+        if (kn === 'ArrowDown' && (_relDnH || relCanOpen())) {
+            /* alt çubuk açıkken: ▼ tek tık = normal davranış (keyup'ta yeniden gönderilir); ▼ BASILI TUT (0,5 sn) = öneriler. Mi Stick e.repeat göndermez, süreyle ölçülür */
+            e.preventDefault(); e.stopImmediatePropagation();
+            if (!_relDnH) { _relDnAe = document.activeElement; _relDnH = setTimeout(() => { _relDnH = null; _relDnFired = true; if (relCanOpen()) relOpen(); }, 500); }
+            return;
+        }
     }, true);
+    window.addEventListener('keyup', function (e) {
+        const kn = (typeof ytNormKey === 'function') ? ytNormKey(e) : e.key; if (kn !== 'ArrowDown') return;
+        if (_relDnFired) { _relDnFired = false; e.preventDefault(); e.stopImmediatePropagation(); return; }
+        if (_relDnH) {
+            clearTimeout(_relDnH); _relDnH = null; e.preventDefault(); e.stopImmediatePropagation();
+            try { prevCh(); } catch (x) {}   /* ana ekrandaki ▼ tek tık davranışı: önceki/sonraki video */
+        }
+    }, true);
+    var _relDnH = null, _relDnAe = null, _relDnFired = false;
 
     /* ---- Oynatma kalitesi tercihi: otomatik / en düşük / orta / en yüksek ---- */
     var qPref = 'auto'; try { const q = localStorage.getItem('tv_q_pref'); if (['auto', 'low', 'mid', 'high'].includes(q)) qPref = q; } catch (e) {}
@@ -9245,7 +9260,7 @@ async function resetQuarantine() {
         if (rs && !rs.classList.contains('open')) {
             /* ana ekran: ▲ basılı tut = YouTube, ▼ basılı tut = TV kanalları çekmecesi (kayarak açılır) */
             const co = document.getElementById('controlsOverlay'), ls = document.getElementById('leftSidebar'), ae = document.activeElement, t0 = Date.now();
-            if (easyMode || document.querySelector('.tv-modal-backdrop.show') || (ls && ls.classList.contains('open')) || (co && !co.classList.contains('hide') && ae && ae.closest && ae.closest('#bottomControlBar') && !(Date.now() - (window._hsAt || 0) < 25000)) || (document.getElementById('relStrip') || {}).classList && document.getElementById('relStrip').classList.contains('show') || (ae && /^(INPUT|SELECT|TEXTAREA)$/.test(ae.tagName))) { clearTimeout(_dblK.h); return; }
+            if (easyMode || (k === 'ArrowDown' && relCanOpen() && !(Date.now() - (window._hsAt || 0) < 25000)) || document.querySelector('.tv-modal-backdrop.show') || (ls && ls.classList.contains('open')) || (co && !co.classList.contains('hide') && ae && ae.closest && ae.closest('#bottomControlBar') && !(Date.now() - (window._hsAt || 0) < 25000)) || (document.getElementById('relStrip') || {}).classList && document.getElementById('relStrip').classList.contains('show') || (ae && /^(INPUT|SELECT|TEXTAREA)$/.test(ae.tagName))) { clearTimeout(_dblK.h); return; }
             if (Date.now() - (window._hsAt || 0) < 25000 && co && !co.classList.contains('hide')) { try { hideControlsNow(); if (ae && ae.blur) ae.blur(); } catch (x) {} }
             clearTimeout(_dblK.h); _dblK.hk = k; _dblK.mode = 'main'; e.preventDefault(); e.stopImmediatePropagation();
             _dblK.h = setTimeout(() => { _dblK.h = null; _dblK.fired = k; ytHoldSwitch(k); }, 600);
