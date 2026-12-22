@@ -180,6 +180,7 @@
         .cube-stage[data-cst="cube"] .cube-ttl { top:34px; } .cube-stage[data-cst="cube"] .cube-arr.u { top:3px; } .cube-stage[data-cst="cube"] .cube-arr.d { bottom:3px; }
         .cube-arr { opacity:.55; } .cubecard:focus .cube-arr { opacity:.9; }
         #ytxPanel.cubec { padding:0; overflow:hidden; min-height:0; }
+        #ytxPanel.cubec .ytx-chhead, #ytxPanel.cubec .ytx-chhead + .ytx-row { padding-left:14px; padding-right:14px; }
         .ytx-row.ytx-top { overflow-x:visible !important; flex-wrap:wrap !important; padding:4px 10px 6px !important; }
         #ytxPanel.cubec .cube-rsec { height:100%; }
         #ytxPanel.cubec .cube-stage { --ch:calc(var(--cw) * .5625); --cw:calc(min(var(--availw,100vw), var(--avail,calc(100vh - 72px)) * 1.7778) * var(--cube-k,1)); height:var(--avail,calc(100vh - 72px)); padding:0; touch-action:none; }
@@ -8028,7 +8029,15 @@ async function resetQuarantine() {
 
     /* ---- Satırlar (Netflix tarzı ana sayfa / arama) ---- */
     function ytxRowLocal(r) { const f = r.full(); r.fullCount = f.length; return f.slice(0, r.lim || 20); }
-    function ytxRowGet(k) { return (YTX.rows || []).find(r => r.key === k); }
+    function ytxChRow() {
+        if (YTX.view !== 'channel') return null;
+        const c = YTX.channel || {}, r = YTX._chRow || (YTX._chRow = { key: 'chan', state: 'ok', more: false, _noAll: true, hide: false, load: async (rr, more) => { await ytxChanLoad(true, ++YTX.seq); } });
+        r.title = (c.isPl ? '📃 ' : (YTX.chTab === 'pop' ? '🔥 ' : (YTX.chTab === 'pl' ? '📃 ' : '🆕 '))) + (c.title || 'Kanal');
+        Object.defineProperty(r, 'items', { get: () => YTX.cItems || [], configurable: true });
+        Object.defineProperty(r, 'token', { get: () => YTX.cToken || '', configurable: true });
+        return r;
+    }
+    function ytxRowGet(k) { if (k === 'chan') return ytxChRow(); return (YTX.rows || []).find(r => r.key === k); }
     function ytxAllItems() { let a = YTX.items.concat(YTX.cItems || []); (YTX.rows || []).forEach(r => { if (r.items) a = a.concat(r.items); }); return a; }
     async function ytxForFetch(cat) {
         if (!getActiveApiKey()) throw new Error('NOKEY');
@@ -8227,7 +8236,7 @@ async function resetQuarantine() {
     document.addEventListener('scroll', e => { const t = e.target; if (t && t.id === 'ytxPanel' && t.scrollLeft) t.scrollLeft = 0; if (t && t.classList && t.classList.contains('ytx-top') && t.scrollLeft) t.scrollLeft = 0; }, true);
     function ytxHomeVars() {
         const el = document.getElementById('ytxPanel'); if (!el) return; const o = ytxHomeGet(), st = el.style, cu = o.view === 'cube';
-        if (cu && el.clientHeight > 100) { st.setProperty('--avail', el.clientHeight + 'px'); st.setProperty('--availw', el.clientWidth + 'px'); }
+        if (cu && el.clientHeight > 100) { st.setProperty('--avail', (el.clientHeight - (YTX.view === 'channel' ? ((YTX.channel && YTX.channel.isPl) ? 66 : 116) : 0)) + 'px'); st.setProperty('--availw', el.clientWidth + 'px'); }
         st.setProperty('--cube-k', o.cs / 100); st.setProperty('--cdur', o.cd + 'ms'); st.setProperty('--cube-y', o.cy + 'px'); st.setProperty('--cube-tk', o.ct / 100);
         st.setProperty('--sec-k', o.sk / 100); st.setProperty('--sec-h', o.sh + 'px'); st.setProperty('--card-w', o.cw + 'px'); st.setProperty('--row-tk', o.rt / 100); st.setProperty('--gc', o.gc || 1);
         el.classList.toggle('gc', o.gc > 0); el.classList.toggle('cubec', cu && o.cb !== 'show');
@@ -8314,7 +8323,7 @@ async function resetQuarantine() {
         for (let f = 0; f < 4; f++) { const c = cubeItem(r, t, f); h += `<div class="cf${c.d !== 0 ? ' sd' : ''}" data-f="${f}" data-d="${c.d}">${cubeFaceInner(c.it)}</div>`; }
         return h;
     }
-    function cubeVisRows() { return (YTX.rows || []).filter(r => !r.hide && r.items && r.items.length); }
+    function cubeVisRows() { const cr = ytxChRow(); if (cr) return cr.items.length ? [cr] : []; return (YTX.rows || []).filter(r => !r.hide && r.items && r.items.length); }
     function cubeActRow() { const v = cubeVisRows(); if (!v.length) return null; return v.find(r => r.key === YTX.cubeKey) || v[0]; }
     function cubeSwitchRow(dir) {
         const v = cubeVisRows(), a = cubeActRow(); if (!a) return false; const j = v.indexOf(a) + dir;
@@ -8434,7 +8443,7 @@ async function resetQuarantine() {
             const hasMore = r.local ? (r.fullCount || 0) > r.items.length : (!!r.token && r.state === 'ok');
             let end = '';
             if (hasMore) end += `<button type="button" class="ytx-chip ytx-endtile" data-yx="rm:${r.key}" onclick="ytxRowMoreBtn('${r.key}')">${r.more ? '⏳<br>Yükleniyor' : 'Daha fazla<br>▸'}</button>`;
-            if (r.items.length || r.state === 'idle') end += `<button type="button" class="ytx-chip ytx-endtile" data-yx="rh:${r.key}" onclick="ytxRowAll('${r.key}')">${r.items.length ? 'Tümünü gör' : 'Yükle'}<br>▸</button>`;
+            if (!r._noAll && (r.items.length || r.state === 'idle')) end += `<button type="button" class="ytx-chip ytx-endtile" data-yx="rh:${r.key}" onclick="ytxRowAll('${r.key}')">${r.items.length ? 'Tümünü gör' : 'Yükle'}<br>▸</button>`;
             let msg = '';
             if (r.state === 'loading') msg = '⏳ Yükleniyor…';
             else if (r.state === 'err') msg = r.err;
@@ -8472,6 +8481,10 @@ async function resetQuarantine() {
             const lbl = (!YTX.q && YTX.home === 'fav') ? '⭐ Favoriler' : (!YTX.q && YTX.home === 'hist') ? '⏱ Son izlenenler' : ((!YTX.q && YTX.home === 'for') ? '✨ Sana özel — izlediğin kanallardan yeni videolar' : (YTX.trending ? '🔥 Gündem — Türkiye\'de popüler' : (YTX.q ? `🔎 “${esc(YTX.q)}” · ${YTX.type === 'channel' ? 'Kanallar' : (YTX.type === 'live' ? 'Canlı yayınlar' : (SORTS[YTX.sort] + (YTX.sort === 'smart' && YTX.intent ? ' (' + { date: 'güncel', edu: 'öğretici', pop: 'popüler' }[YTX.intent] + ')' : '')))}` : '')));
             if (lbl && !YTX.rowsMode) h += `<div class="ytx-sec">${lbl}</div>`; else if (!YTX.rowsMode && YTX.gridTitle) h += `<div class="ytx-sec">${esc(YTX.gridTitle)}</div>`;
             if (YTX.rowsMode) return h + ytxRowsHtml();
+        }
+        if (YTX.view === 'channel' && ytxView() !== 'grid' && (YTX.cItems || []).length) {
+            const cr = ytxChRow(), sv = YTX.rows, sm = YTX.rowsMode; YTX.rows = [cr]; YTX.rowsMode = 'chan';
+            try { return h + ytxRowsHtml(); } finally { YTX.rows = sv; YTX.rowsMode = sm; }
         }
         const items = YTX.view === 'channel' ? YTX.cItems : YTX.items, scope = YTX.view === 'channel' ? 'c' : 'r';
         let msg = YTX.loading ? '⏳ Yükleniyor…' : (YTX.err || YTX.msg || '');
