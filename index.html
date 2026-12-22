@@ -6234,7 +6234,7 @@ async function resetQuarantine() {
         const ch = allChannels[curIdx], ok = adCanApply(), ms = adGet();
         const b = (d, l) => `<button type="button" class="tv-modal-btn info-q-btn" data-ad="${d}" onclick="adStep(${d})">${l}</button>`;
         box.innerHTML = `<div class="info-q-title">Ses gecikmesi: <b>${ms} ms</b> <small style="opacity:.7">(ses görüntüden ÖNCE geliyorsa + yönünde artır; ses GERİDEN geliyorsa − yönünde: görüntü geciktirilir, deneysel, en çok 1000 ms)</small></div><div class="info-q-btns">${b(-100, '−100')}${b(-20, '−20')}${b(20, '+20')}${b(100, '+100')}${b(0, 'Sıfırla')}<button type="button" class="tv-modal-btn info-q-btn" data-ad="lat" onclick="adLatNext()">Ses motoru: ${AD_LAT_TR[adLat()]}</button></div>` +
-            (ok || ms ? '' : '<div class="ytx-sub" style="margin-top:6px">Bu yayında ses gecikmesi uygulanamıyor (YouTube oynatıcısı veya doğrudan dosya bağlantısı). Çoğu canlı TV kanalında çalışır.</div>');
+            ((ok || ms < 0) ? '' : '<div class="ytx-sub" style="margin-top:6px">Bu yayında ses gecikmesi (+) uygulanamıyor (YouTube oynatıcısı veya doğrudan dosya bağlantısı). Çoğu canlı TV kanalında çalışır. Bu yayında yalnızca eksi (−) yön çalışır.</div>') + (ok && ms > 0 ? '<div class="ytx-sub" style="margin-top:6px">Durum: ses gecikmesi ' + ((document.getElementById('localPlayer') || {})._adGraph ? 'uygulanıyor (' + (((document.getElementById('localPlayer') || {})._adGraph.ctx || {}).state || '?') + ')' : 'henüz uygulanmadı') + '</div>' : '');
     }
     (function () { const v = document.getElementById('localPlayer'); if (v) { v.addEventListener('playing', audioSyncApply); v.addEventListener('loadedmetadata', audioSyncApply); } })();
     function renderQualityButtons() {
