@@ -1073,6 +1073,7 @@
 
 
 <script>
+(function () { try { const v = document.getElementById('localPlayer'); if (!v || v._lsRec) return; v._lsRec = []; const o = v.addEventListener.bind(v); v.addEventListener = function (t, f, op) { v._lsRec.push([t, f, op]); return o(t, f, op); }; } catch (e) {} })();
     const DEFAULT_CLOUD_PROXY = "https://quiet-cell-a027.hamzakivrak.workers.dev/?url=";
     // İsteğe bağlı: kendi alan adınız / yedek sunucu adresi (Ayarlar > Ağ & Yedekleme). Boşsa varsayılan kullanılır.
     const MY_CLOUD_PROXY = (() => {
@@ -4414,6 +4415,7 @@ async function resetQuarantine() {
         const sbw = document.getElementById('seekBarWrap'); if (sbw) sbw.classList.remove('show');
         document.getElementById('previewTitle').innerText = ch.name; updateMainFavBtn(); updateChannelMeta();
         document.getElementById('pStatus').innerText = "Bağlanıyor...";
+        try { const _lv = document.getElementById('localPlayer'); if (_lv && _lv._adGraph && !(adMap()[adKey(ch)] > 0)) adRestoreOriginal(); } catch (e) {}   /* gecikme ayarı olmayan kanalda ses yolu orijinale dönsün */
         const _isYtv = !!(ch.url && extractYTId(ch.url));
         if (!_isYtv) showOSD((curIdx + 1) + ". " + ch.name, "");
         try { ytLoopOnPlay(ch); } catch (e) {}
@@ -6142,14 +6144,31 @@ async function resetQuarantine() {
             if (!adCanApply()) { if (v._adGraph) v._adGraph.dly.delayTime.value = 0; return; }
             if (!v._adGraph) {
                 const AC = window.AudioContext || window.webkitAudioContext; if (!AC) return;
-                const ctx = window._adCtx || (window._adCtx = new AC()), src = ctx.createMediaElementSource(v), dly = ctx.createDelay(5);
+                const ctx = window._adCtx || (window._adCtx = new AC({ latencyHint: 'playback' })), src = ctx.createMediaElementSource(v), dly = ctx.createDelay(5);
                 src.connect(dly); dly.connect(ctx.destination); v._adGraph = { dly, ctx };
             }
-            v._adGraph.dly.delayTime.value = ms / 1000; try { v._adGraph.ctx.resume(); } catch (e) {}
+            try { v._adGraph.dly.delayTime.setTargetAtTime(ms / 1000, v._adGraph.ctx.currentTime, 0.08); } catch (e) { v._adGraph.dly.delayTime.value = ms / 1000; } try { v._adGraph.ctx.resume(); } catch (e) {}
         } catch (e) {}
+    }
+    /* Sıfırla: Web Audio bağı bir kez kurulunca geri alınamaz -> video öğesi yenilenir (orijinal ses yolu) ve kanal yeniden açılır */
+    function adRestoreOriginal() {
+        const old = document.getElementById('localPlayer'); if (!old || !old._adGraph) return false;
+        try {
+            const nv = document.createElement('video');
+            Array.from(old.attributes).forEach(a => { try { nv.setAttribute(a.name, a.value); } catch (e) {} });
+            nv.volume = old.volume; nv.muted = old.muted; nv.loop = old.loop; nv.defaultMuted = old.defaultMuted;
+            const rec = old._lsRec || []; nv._lsRec = rec.slice(); const o = nv.addEventListener.bind(nv); nv.addEventListener = function (t, f, op) { nv._lsRec.push([t, f, op]); return o(t, f, op); };
+            rec.forEach(r => { try { o(r[0], r[1], r[2]); } catch (e) {} });
+            try { if (typeof hls !== 'undefined' && hls) { hls.destroy(); hls = null; } } catch (e) {}
+            try { old.pause(); old.removeAttribute('src'); old.load(); } catch (e) {}
+            old.parentNode.replaceChild(nv, old);
+            try { if (window._adCtx) { window._adCtx.close(); window._adCtx = null; } } catch (e) {}
+            return true;
+        } catch (e) { return false; }
     }
     function adStep(d) {
         const ch = allChannels[curIdx], k = adKey(ch); if (!k) return;
+        if (d === 0 && adRestoreOriginal()) { delete adMap()[k]; try { localStorage.setItem('tv_audio_delay', JSON.stringify(adMap())); } catch (e) {} showOSD('🔊 Orijinal ses geri yüklendi', 'Yayın yeniden açılıyor'); try { play(curIdx); } catch (e) {} setTimeout(renderAudioSync, 800); return; }
         let ms = d === 0 ? 0 : Math.max(0, Math.min(3000, (adMap()[k] || 0) + d));
         if (ms) adMap()[k] = ms; else delete adMap()[k];
         try { localStorage.setItem('tv_audio_delay', JSON.stringify(adMap())); } catch (e) {}
@@ -6161,7 +6180,7 @@ async function resetQuarantine() {
         const box = document.getElementById('infoSync'); if (!box) return;
         const ch = allChannels[curIdx], ok = adCanApply(), ms = adGet();
         const b = (d, l) => `<button type="button" class="tv-modal-btn info-q-btn" data-ad="${d}" onclick="adStep(${d})">${l}</button>`;
-        box.innerHTML = `<div class="info-q-title">Ses gecikmesi: <b>${ms} ms</b> <small style="opacity:.7">(ses görüntüden önce geliyorsa artır)</small></div><div class="info-q-btns">${b(-100, '−100')}${b(-20, '−20')}${b(20, '+20')}${b(100, '+100')}${b(0, 'Sıfırla')}</div>` +
+        box.innerHTML = `<div class="info-q-title">Ses gecikmesi: <b>${ms} ms</b> <small style="opacity:.7">(ses görüntüden ÖNCE geliyorsa artır. Ses geriden geliyorsa düzeltilemez: ses ancak geciktirilebilir, öne alınamaz)</small></div><div class="info-q-btns">${b(-100, '−100')}${b(-20, '−20')}${b(20, '+20')}${b(100, '+100')}${b(0, 'Sıfırla')}</div>` +
             (ok || ms ? '' : '<div class="ytx-sub" style="margin-top:6px">Bu yayında ses gecikmesi uygulanamıyor (YouTube oynatıcısı veya doğrudan dosya bağlantısı). Çoğu canlı TV kanalında çalışır.</div>');
     }
     (function () { const v = document.getElementById('localPlayer'); if (v) { v.addEventListener('playing', audioSyncApply); v.addEventListener('loadedmetadata', audioSyncApply); } })();
