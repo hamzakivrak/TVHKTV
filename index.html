@@ -8587,7 +8587,9 @@ async function resetQuarantine() {
     function ytxTrim(tx, L) { if (tx.length <= L) return tx; const a = Math.floor(L * 0.4), m = Math.floor(L * 0.3), c = Math.floor(tx.length / 2 - m / 2); return tx.slice(0, a) + ' […] ' + tx.slice(c, c + m) + ' […] ' + tx.slice(tx.length - (L - a - m)); }
     const YTX_SUM_PROMPT = 'Bu YouTube videosunu Türkçe özetle. Biçim: 1) "Kısa özet": 2-3 cümle. 2) "Ana başlıklar": videoda anlatılan ana konular, madde madde, kısa. 3) Varsa "Önemli bilgiler": rakamlar, öneriler, sonuç. Gereksiz uzatma, doğrudan içeriğe odaklan.';
     const YTX_SUM_VIDEO = false;   /* altyazı yoksa Gemini'ye videoyu işletme (çok kota yer) */
-    async function ytxSummarize(vid, title) {
+    var _sumPend = null;
+    function ytxSumVideo() { if (_sumPend) ytxSummarize(_sumPend.vid, _sumPend.title, true); }
+    async function ytxSummarize(vid, title, forceVideo) {
         if (!YTX_ID.test(vid || '')) return;
         const im = document.getElementById('infoModal'); if (im && im.classList.contains('show')) closeInfoModal();
         modalOpenedAt = Date.now();
@@ -8602,7 +8604,8 @@ async function resetQuarantine() {
         ytxSumRender('<div class="ytx-msg">⏳ Video inceleniyor ve özetleniyor… (yarım dakikaya kadar sürebilir)</div>');
         let lastErr = '', tries = 0, txCached = null;
         /* Hızlı yol: altyazı metni varsa (birkaç sn) metinden özetle; videoyu baştan işletmek çok daha yavaş */
-        try {
+        if (forceVideo) lastErr = '';
+        else try {
             txCached = await Promise.race([ytxTranscript(vid), sleep(5000).then(() => '')]); if (my !== _sumSeq) return;
             if (txCached) {
                 ytxSumRender('<div class="ytx-msg">⏳ Altyazı bulundu, özetleniyor…</div>');
@@ -8625,9 +8628,12 @@ async function resetQuarantine() {
                     } catch (e) { if (my !== _sumSeq) return; }
                 }
                 lastErr = 'Özet servisleri yanıt vermedi (ücretsiz kota dolmuş olabilir). Biraz sonra tekrar deneyin.';
-            } else lastErr = 'Bu videoda altyazı bulunamadı; kota harcamamak için videodan özet çıkarılmıyor.';
+            } else {
+                if (gk.length) { _sumPend = { vid, title }; ytxSumRender('<div class="ytx-msg">Bu videoda altyazı bulunamadı.</div><div class="ytx-row" style="justify-content:center;margin-top:8px"><button type="button" class="ytx-chip ytx-go" id="ytxSumVid" data-ym="v" onclick="ytxSumVideo()">🎞 Videodan özetle (Gemini kotası harcar)</button></div>'); setTimeout(() => { const b = document.getElementById('ytxSumVid'); if (b) b.focus(); }, 30); return; }
+                lastErr = 'Bu videoda altyazı bulunamadı. Videodan özet için bir Gemini anahtarı gerekir (Ayarlar ▸ Sistem ▸ Yapay Zekâ Özeti).';
+            }
         } catch (e) {}
-        if (YTX_SUM_VIDEO && gk.length) {
+        if ((YTX_SUM_VIDEO || forceVideo) && gk.length) {
             const body = JSON.stringify({ contents: [{ parts: [{ file_data: { file_uri: 'https://www.youtube.com/watch?v=' + vid } }, { text: YTX_SUM_PROMPT }] }] });
             const start = (parseInt(localStorage.getItem('tv_ai_gi') || '0', 10) || 0) % gk.length;
             outer: for (let ki = 0; ki < gk.length; ki++) {
