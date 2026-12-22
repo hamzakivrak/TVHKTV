@@ -358,10 +358,10 @@
         .q-test { position:absolute; bottom:4px; right:24px; color:#aaa; font-size:16px; }
         .osd-title { position:absolute; top:10%; left:50%; transform:translateX(-50%); background:rgba(12,13,18,.95); color:#fff; padding:14px 32px; border-radius:20px; font-size:1.4rem; font-weight:600; opacity:0; transition:opacity 0.2s ease; z-index:80; pointer-events:none; border:2px solid rgba(0,206,201,0.35); white-space:nowrap; max-width:88%; overflow:hidden; text-overflow:ellipsis; text-align:center; }
         .osd-title.show { opacity:1; }
-        .osd-title.yn { display:flex; align-items:center; gap:14px; padding:10px 22px 10px 12px; text-align:left; white-space:normal; background:linear-gradient(135deg,rgba(18,24,64,.88),rgba(8,10,28,.88)); border:1px solid rgba(255,255,255,.16); box-shadow:0 10px 30px rgba(0,0,0,.5), inset 0 1px 0 rgba(255,255,255,.12); }
+        .osd-title.yn { max-width:94%; width:max-content; box-sizing:border-box; display:flex; align-items:center; gap:14px; padding:10px 22px 10px 12px; text-align:left; white-space:normal; background:linear-gradient(135deg,rgba(18,24,64,.88),rgba(8,10,28,.88)); border:1px solid rgba(255,255,255,.16); box-shadow:0 10px 30px rgba(0,0,0,.5), inset 0 1px 0 rgba(255,255,255,.12); }
         .osd-title.yn .yn-n { flex:0 0 auto; min-width:56px; padding:8px 12px; border-radius:14px; background:linear-gradient(135deg,#00cec9,#6c5ce7); color:#fff; font-weight:800; font-size:1.15rem; text-align:center; white-space:nowrap; }
-        .osd-title.yn .yn-b { min-width:0; } .osd-title.yn .yn-t { color:#fff; font-weight:700; font-size:1.2rem; line-height:1.25; overflow:hidden; text-overflow:ellipsis; display:-webkit-box; -webkit-line-clamp:2; -webkit-box-orient:vertical; }
-        .osd-title.yn .yn-l { color:#9fe7e4; font-size:.92rem; font-weight:400; margin-top:3px; white-space:nowrap; overflow:hidden; text-overflow:ellipsis; }
+        .osd-title.yn .yn-b { min-width:0; flex:1 1 auto; } .osd-title.yn .yn-t { color:#fff; font-weight:700; font-size:1.2rem; line-height:1.25; overflow:hidden; text-overflow:ellipsis; display:-webkit-box; -webkit-line-clamp:2; -webkit-box-orient:vertical; }
+        .osd-title.yn .yn-l { color:#9fe7e4; font-size:.92rem; font-weight:400; margin-top:3px; white-space:normal; overflow:hidden; display:-webkit-box; -webkit-line-clamp:2; -webkit-box-orient:vertical; line-height:1.3; }
         #chLoad { position:absolute; inset:0; z-index:11; display:none; flex-direction:column; align-items:center; justify-content:center; gap:14px; pointer-events:none; background:radial-gradient(ellipse at center, rgba(0,206,201,.10), rgba(0,0,0,0) 62%); color:#e6ecff; text-align:center; padding:0 6vw; }
         #chLoad.show { display:flex; }
         #chLoad .cl-n { font-size:clamp(16px,2.6vw,26px); font-weight:700; max-width:80vw; white-space:nowrap; overflow:hidden; text-overflow:ellipsis; text-shadow:0 2px 10px rgba(0,0,0,.7); }
@@ -4379,7 +4379,8 @@ async function resetQuarantine() {
     function ytNowShow(ch) {
         const osd = document.getElementById('osdTitle'); if (!osd || !ch || !ch.url || !extractYTId(ch.url)) return false;
         const lab = ch._yx ? (window._ytxSrcLabel || 'YouTube') : ('📂 ' + getActiveListDisplayName());
-        osd.innerHTML = '<div class="yn-n">' + (curIdx + 1) + ' / ' + allChannels.length + '</div><div class="yn-b"><div class="yn-t">' + esc(ch.name || '') + '</div><div class="yn-l">' + esc((/^[^\w\s]/.test(lab) ? '' : '📂 ') + lab) + '</div></div>';
+        const meta = [ch._ych ? '📺 ' + ch._ych : '', ch._ypub ? '🗓 ' + ytxWhen(ch._ypub) : '', (/^[^\w\s]/.test(lab) ? '' : '📂 ') + lab].filter(Boolean).join('  ·  ');
+        osd.innerHTML = '<div class="yn-n">' + (curIdx + 1) + ' / ' + allChannels.length + '</div><div class="yn-b"><div class="yn-t">' + esc(ch.name || '') + '</div><div class="yn-l">' + esc(meta) + '</div></div>';
         osd.classList.add('yn', 'show'); clearTimeout(osdTimer); osdTimer = setTimeout(() => osd.classList.remove('show'), 4500);
         return true;
     }
@@ -7833,7 +7834,7 @@ async function resetQuarantine() {
                 if (fi >= 0 && fl.length > 1) { vids = fl.slice(fi).concat(fl.slice(0, fi)); start = 0; window._ytxSrcLabel = '⭐ Kaydettiğim videolar'; showOSD('⭐ Kaydettiklerin listesinden devam', 'Sıradaki: kaydettiğin diğer videolar'); }
             }
         } catch (e) {}
-        const chs = vids.map((v, n) => { const u = 'https://www.youtube.com/watch?v=' + v.id; return { id: 'ch_' + (globalIdCounter++), originalIndex: n, name: v.title, url: u, logo: v.thumb, broken: false, isFavorite: favUrls.includes(u), _yx: true, _yxIdx: n }; });
+        const chs = vids.map((v, n) => { const u = 'https://www.youtube.com/watch?v=' + v.id; return { id: 'ch_' + (globalIdCounter++), originalIndex: n, name: v.title, url: u, logo: v.thumb, broken: false, isFavorite: favUrls.includes(u), _yx: true, _yxIdx: n, _ych: v.channel || '', _ypub: v.pub || '' }; });
         closeAllDrawers(); tempListActive = true; curIdx = -1; allChannels = chs; sortAndRenderList(true);
         rememberVideo(chs[start]); play(start, 0);
         if (loop === 'one') ytLoopSet('one', it.id); else if (loop === 'all') ytLoopSet('all', it.id); else ytLoopSet('off', it.id);
@@ -9001,7 +9002,7 @@ async function resetQuarantine() {
     }
     function relPlayFrom(list, i) {
         const vids = list.slice(i); if (!vids.length) return;
-        const chs = vids.map((v, n) => { const u = 'https://www.youtube.com/watch?v=' + v.id; return { id: 'ch_' + (globalIdCounter++), originalIndex: n, name: v.title, url: u, logo: v.thumb, broken: false, isFavorite: favUrls.includes(u), _yx: true, _yxIdx: n }; });
+        const chs = vids.map((v, n) => { const u = 'https://www.youtube.com/watch?v=' + v.id; return { id: 'ch_' + (globalIdCounter++), originalIndex: n, name: v.title, url: u, logo: v.thumb, broken: false, isFavorite: favUrls.includes(u), _yx: true, _yxIdx: n, _ych: v.channel || '', _ypub: v.pub || '' }; });
         window._ytxSrcLabel = window._ytxSrcLabelNext || '↪ Önerilen videolar'; window._ytxSrcLabelNext = '';
         closeAllDrawers(); tempListActive = true; curIdx = -1; allChannels = chs; sortAndRenderList(true);
         rememberVideo(chs[0]); play(0, 0); ytLoopSet('off', vids[0].id);
