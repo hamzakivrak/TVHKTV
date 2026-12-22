@@ -9015,6 +9015,7 @@ async function resetQuarantine() {
     }
     function relCanOpen() {
         if (!ytCurVid()) return false;
+        const _c = allChannels[curIdx]; if (!_c || !_c._yx) return false;   /* TV kanalları listesinden açılanlarda öneri çubuğu çıkmasın */
         const co = document.getElementById('controlsOverlay'); if (!co || co.classList.contains('hide')) return false;
         if (document.querySelector('.tv-modal-backdrop.show, #speedPopup.show, #moreMenu.show')) return false;
         if (document.getElementById('rightSidebar').classList.contains('open') || document.getElementById('leftSidebar').classList.contains('open')) return false;
