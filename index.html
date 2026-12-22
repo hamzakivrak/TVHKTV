@@ -8544,11 +8544,26 @@ async function resetQuarantine() {
         el.innerHTML = h; try { invalidateLeftNav(); } catch (e) {}
     }
     window.addEventListener('DOMContentLoaded', () => { try { renderAiKeys(); } catch (e) {} });
-    function ytxSumRender(html) { document.getElementById('ytxSumBody').innerHTML = html; }
+    function ytxSumRender(html, final) {
+        document.getElementById('ytxSumBody').innerHTML = html;
+        if (final) {
+            _sumBusy = false;
+            const m = document.getElementById('ytxSumModal');
+            if (m && !m.classList.contains('show')) { /* arka planda tamamlandı: özete geç */
+                try { closeAllDrawers(); } catch (e) {}
+                modalOpenedAt = Date.now(); m.classList.add('show'); showOSD('✅ Yapay zekâ özeti hazır', '');
+                setTimeout(() => { const b = document.getElementById('ytxSumClose'); if (b) b.focus(); }, 30);
+            }
+        }
+    }
     function ytxSumText(s) {
         return esc(s).replace(/\*\*(.+?)\*\*/g, '<b>$1</b>').replace(/^[ \t]*[*-] /gm, '• ').replace(/^#+\s*(.+)$/gm, '<b>$1</b>').replace(/\n/g, '<br>');
     }
-    function ytxSumClose() { _sumSeq++; document.getElementById('ytxSumModal').classList.remove('show'); }
+    var _sumBusy = false, _sumBusyVid = '';
+    function ytxSumClose() {
+        document.getElementById('ytxSumModal').classList.remove('show');
+        if (_sumBusy) showOSD('⏳ Özet arka planda hazırlanıyor', 'Hazır olunca otomatik açılacak');
+    }
     function ytxVttToText(v) {
         const out = []; let last = '';
         String(v).split(/\r?\n/).forEach(l => {
@@ -8561,18 +8576,25 @@ async function resetQuarantine() {
     var _txCache = {};
     async function ytxTranscript(vid) {
         if (_txCache[vid]) return _txCache[vid];
-        const pick = (arr, get) => { for (const p of ['tr', 'en']) { const x = arr.find(s => String(get(s) || '').toLowerCase().startsWith(p)); if (x) return x; } return arr[0]; };
+        /* dil önceliği: Türkçe > İngilizce > diğerleri */
+        const rank = c => { c = String(c || '').toLowerCase(); return c.startsWith('tr') ? 0 : (c.startsWith('en') ? 1 : 2); };
+        const order = (arr, get) => arr.map((x, i) => ({ x, i, r: rank(get(x)) })).sort((a, b) => a.r - b.r || a.i - b.i).slice(0, 3);
         const tasks = [];
+        const grab = async (list, get, urlOf) => { for (const o of order(list, get)) { try { const txt = ytxVttToText(await (await fetchTO(urlOf(o.x), 12000)).text()); if (txt.length > 200) return { r: o.r, txt }; } catch (e) {} } throw 0; };
         ytSortHosts(PIPED).slice(0, 3).forEach(h => tasks.push((async () => {
-            const d = await (await fetchTO(h + '/streams/' + vid, 6000)).json(); const subs = (d && d.subtitles) || []; if (!subs.length) throw 0;
-            const s = pick(subs, x => x.code), txt = ytxVttToText(await (await fetchTO(s.url, 8000)).text()); if (txt.length > 200) return txt; throw 0;
+            const d = await (await fetchTO(h + '/streams/' + vid, 10000)).json(); const subs = (d && d.subtitles) || []; if (!subs.length) throw 0;
+            return grab(subs, x => x.code, x => x.url);
         })()));
         ytSortHosts(INVID).slice(0, 3).forEach(h => tasks.push((async () => {
-            const d = await (await fetchTO(h + '/api/v1/captions/' + vid, 6000)).json(); const caps = (d && d.captions) || []; if (!caps.length) throw 0;
-            const s = pick(caps, x => x.language_code || x.languageCode), u = /^https?:/.test(s.url) ? s.url : h + s.url, txt = ytxVttToText(await (await fetchTO(u, 8000)).text()); if (txt.length > 200) return txt; throw 0;
+            const d = await (await fetchTO(h + '/api/v1/captions/' + vid, 10000)).json(); const caps = (d && d.captions) || []; if (!caps.length) throw 0;
+            return grab(caps, x => x.language_code || x.languageCode, x => /^https?:/.test(x.url) ? x.url : h + x.url);
         })()));
-        /* ilk başarılı yanıt kazanır (sıralı bekleme yok) */
-        const first = await new Promise(res => { let n = tasks.length; if (!n) res(''); tasks.forEach(t => t.then(v => res(v), () => { if (--n === 0) res(''); })); });
+        /* Türkçe gelirse hemen kullan; başka dil gelirse Türkçe için kısa süre (4 sn) daha bekle */
+        const first = await new Promise(res => {
+            let n = tasks.length, best = null, timer = null; if (!n) return res('');
+            const fin = () => { clearTimeout(timer); res(best ? best.txt : ''); };
+            tasks.forEach(t => t.then(v => { if (!best || v.r < best.r) best = v; if (best.r === 0) return fin(); if (!timer) timer = setTimeout(fin, 4000); if (--n === 0) fin(); }, () => { if (--n === 0) fin(); }));
+        });
         if (first) _txCache[vid] = first; return first || '';
     }
     function ytxTrim(tx, L) { if (tx.length <= L) return tx; const a = Math.floor(L * 0.4), m = Math.floor(L * 0.3), c = Math.floor(tx.length / 2 - m / 2); return tx.slice(0, a) + ' […] ' + tx.slice(c, c + m) + ' […] ' + tx.slice(tx.length - (L - a - m)); }
@@ -8590,14 +8612,16 @@ async function resetQuarantine() {
         const gk = geminiKeys(), qk = groqKeys();
         if (!gk.length && !qk.length) { ytxSumRender('<div class="ytx-msg err">Önce yapay zekâ anahtarı girin: Ayarlar ▸ Sistem ▸ Yapay Zekâ Özeti. Gemini için aistudio.google.com, Groq için console.groq.com adresinden ücretsiz anahtar alabilirsiniz.</div>'); return; }
         if (_sumCache.has(vid)) { ytxSumRender('<div class="ytx-ct">' + ytxSumText(_sumCache.get(vid)) + '</div>'); return; }
+        if (_sumBusy && _sumBusyVid === vid) { ytxSumRender(document.getElementById('ytxSumBody').innerHTML); return; }   /* aynı video için çalışan işlem sürüyor */
         const my = ++_sumSeq, sleep = ms => new Promise(r => setTimeout(r, ms));
-        const show = (txt, src) => { _sumCache.set(vid, txt + '\n\n— ' + src); ytxSumRender('<div class="ytx-ct">' + ytxSumText(txt) + '</div><div class="ytx-sub" style="margin-top:10px">' + esc(src) + '</div>'); };
+        _sumBusy = true; _sumBusyVid = vid;
+        const show = (txt, src) => { _sumCache.set(vid, txt + '\n\n— ' + src); ytxSumRender('<div class="ytx-ct">' + ytxSumText(txt) + '</div><div class="ytx-sub" style="margin-top:10px">' + esc(src) + '</div>', true); };
         ytxSumRender('<div class="ytx-msg">⏳ Video inceleniyor ve özetleniyor… (yarım dakikaya kadar sürebilir)</div>');
         let lastErr = '', tries = 0, txCached = null;
         /* Hızlı yol: altyazı metni varsa (birkaç sn) metinden özetle; videoyu baştan işletmek çok daha yavaş */
         if (forceVideo) lastErr = '';
         else try {
-            txCached = await Promise.race([ytxTranscript(vid), sleep(5000).then(() => '')]); if (my !== _sumSeq) return;
+            txCached = await Promise.race([ytxTranscript(vid), sleep(25000).then(() => '')]); if (my !== _sumSeq) return;
             if (txCached) {
                 ytxSumRender('<div class="ytx-msg">⏳ Altyazı bulundu, özetleniyor…</div>');
                 const userMsg = YTX_SUM_PROMPT + '\n\nVideo başlığı: ' + (title || '') + '\n\nAltyazı metni:\n';
@@ -8620,7 +8644,7 @@ async function resetQuarantine() {
                 }
                 lastErr = 'Özet servisleri yanıt vermedi (ücretsiz kota dolmuş olabilir). Biraz sonra tekrar deneyin.';
             } else {
-                if (gk.length) { _sumPend = { vid, title }; ytxSumRender('<div class="ytx-msg">Bu videoda altyazı bulunamadı.</div><div class="ytx-row" style="justify-content:center;margin-top:8px"><button type="button" class="ytx-chip ytx-go" id="ytxSumVid" data-ym="v" onclick="ytxSumVideo()">🎞 Videodan özetle (Gemini kotası harcar)</button></div>'); setTimeout(() => { const b = document.getElementById('ytxSumVid'); if (b) b.focus(); }, 30); return; }
+                if (gk.length) { _sumPend = { vid, title }; ytxSumRender('<div class="ytx-msg">Bu videoda altyazı bulunamadı.</div><div class="ytx-row" style="justify-content:center;margin-top:8px"><button type="button" class="ytx-chip ytx-go" id="ytxSumVid" data-ym="v" onclick="ytxSumVideo()">🎞 Videodan özetle (Gemini kotası harcar)</button></div>', true); setTimeout(() => { const b = document.getElementById('ytxSumVid'); if (b) b.focus(); }, 30); return; }
                 lastErr = 'Bu videoda altyazı bulunamadı. Videodan özet için bir Gemini anahtarı gerekir (Ayarlar ▸ Sistem ▸ Yapay Zekâ Özeti).';
             }
         } catch (e) {}
@@ -8674,7 +8698,7 @@ async function resetQuarantine() {
                 lastErr = (lastErr ? lastErr + ' ' : '') + gerr;
             }
         }
-        if (my === _sumSeq) ytxSumRender('<div class="ytx-msg err">' + esc((lastErr || 'Özet alınamadı.').trim()) + '</div>');
+        if (my === _sumSeq) ytxSumRender('<div class="ytx-msg err">' + esc((lastErr || 'Özet alınamadı.').trim()) + '</div>', true);
     }
     /* ---- Filtre penceresi ---- */
     var _ytxFDirty = false, _ytxFMode = '';
