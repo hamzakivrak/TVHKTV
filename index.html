@@ -9074,7 +9074,13 @@ async function resetQuarantine() {
             if (!(isOk || isBack || ['ArrowUp', 'ArrowDown', 'ArrowLeft', 'ArrowRight'].includes(k))) return;
             e.preventDefault(); e.stopImmediatePropagation();
             if (isBack || k === 'ArrowUp') { if (!e.repeat) relClose(); return; }
-            if (k === 'ArrowDown') { if (!e.repeat) { relClose(); openRightSidebar(); } return; }
+            if (k === 'ArrowDown') {
+                /* basılı tutarak açıldıysa tuş bırakılana kadar (tekrarlar aralıksa) aşağı inme yok */
+                const _n = Date.now(), held = _relDnFired && (_n - _relDnLast < 450); _relDnLast = _n;
+                if (held) return;
+                _relDnFired = false;
+                if (!e.repeat) { relClose(); openRightSidebar(); } return;
+            }
             if (k === 'ArrowLeft' || k === 'ArrowRight') { if (!cards.length) return; const n = Math.max(0, Math.min(cards.length - 1, (ai < 0 ? 0 : ai) + (k === 'ArrowRight' ? 1 : -1))); try { cards[n].focus({ preventScroll: true }); cards[n].scrollIntoView({ block: 'nearest', inline: 'center' }); } catch (er) {} return; }
             if (isOk && !e.repeat && Date.now() - _relOpenedAt > 350 && cards[ai]) relPlay(+cards[ai].dataset.i);
             return;
@@ -9083,6 +9089,7 @@ async function resetQuarantine() {
         if (kn === 'ArrowDown' && (_relDnH || relCanOpen())) {
             /* alt çubuk açıkken: ▼ tek tık = normal davranış (keyup'ta yeniden gönderilir); ▼ BASILI TUT (0,5 sn) = öneriler. Mi Stick e.repeat göndermez, süreyle ölçülür */
             e.preventDefault(); e.stopImmediatePropagation();
+            _relDnLast = Date.now();
             if (!_relDnH) { _relDnAe = document.activeElement; _relDnH = setTimeout(() => { _relDnH = null; _relDnFired = true; if (relCanOpen()) relOpen(); }, 500); }
             return;
         }
@@ -9095,7 +9102,7 @@ async function resetQuarantine() {
             try { prevCh(); } catch (x) {}   /* ana ekrandaki ▼ tek tık davranışı: önceki/sonraki video */
         }
     }, true);
-    var _relDnH = null, _relDnAe = null, _relDnFired = false;
+    var _relDnH = null, _relDnAe = null, _relDnFired = false, _relDnLast = 0;
 
     /* ---- Oynatma kalitesi tercihi: otomatik / en düşük / orta / en yüksek ---- */
     var qPref = 'auto'; try { const q = localStorage.getItem('tv_q_pref'); if (['auto', 'low', 'mid', 'high'].includes(q)) qPref = q; } catch (e) {}
