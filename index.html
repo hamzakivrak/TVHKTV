@@ -6195,7 +6195,7 @@ async function resetQuarantine() {
             if (!adCanApply()) { if (v._adGraph) v._adGraph.dly.delayTime.value = 0; return; }
             if (!v._adGraph) {
                 const AC = window.AudioContext || window.webkitAudioContext; if (!AC) return;
-                const ctx = window._adCtx || (window._adCtx = new AC({ latencyHint: adLat() })), src = ctx.createMediaElementSource(v), dly = ctx.createDelay(5);
+                const ctx = window._adCtx || (window._adCtx = new AC({ latencyHint: adLat() })), src = ctx.createMediaElementSource(v), dly = ctx.createDelay(10);
                 src.connect(dly); dly.connect(ctx.destination); v._adGraph = { dly, ctx };
             }
             try { v._adGraph.dly.delayTime.setTargetAtTime(ms / 1000, v._adGraph.ctx.currentTime, 0.08); } catch (e) { v._adGraph.dly.delayTime.value = ms / 1000; } try { v._adGraph.ctx.resume(); } catch (e) {}
@@ -6221,7 +6221,7 @@ async function resetQuarantine() {
         const ch = allChannels[curIdx], k = adKey(ch); if (!k) return;
         if (d === 0) vdStop();
         if (d === 0 && adRestoreOriginal()) { delete adMap()[k]; try { localStorage.setItem('tv_audio_delay', JSON.stringify(adMap())); } catch (e) {} showOSD('🔊 Orijinal ses geri yüklendi', 'Yayın yeniden açılıyor'); try { play(curIdx); } catch (e) {} setTimeout(renderAudioSync, 800); return; }
-        let ms = d === 0 ? 0 : Math.max(-1000, Math.min(3000, (adMap()[k] || 0) + d));
+        let ms = d === 0 ? 0 : Math.max(-1000, Math.min(10000, (adMap()[k] || 0) + d));
         if (ms) adMap()[k] = ms; else delete adMap()[k];
         try { localStorage.setItem('tv_audio_delay', JSON.stringify(adMap())); } catch (e) {}
         if (ms < 0 && document.getElementById('localPlayer')._adGraph && adRestoreOriginal()) { showOSD('🔊 Görüntü geciktirme (deneysel): ' + (-ms) + ' ms', 'Yayın yeniden açılıyor'); try { play(curIdx); } catch (e) {} setTimeout(renderAudioSync, 800); return; }
