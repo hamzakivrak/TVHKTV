@@ -6134,6 +6134,14 @@ async function resetQuarantine() {
     /* ---- Ses senkronu (kanal başına ses gecikmesi; yalnızca HLS/MSE yayınlarda) ---- */
     var _adMap = null;
     function adMap() { if (!_adMap) { try { _adMap = JSON.parse(localStorage.getItem('tv_audio_delay') || '{}') || {}; } catch (e) { _adMap = {}; } } return _adMap; }
+    var AD_LATS = ['playback', 'balanced', 'interactive'], AD_LAT_TR = { playback: 'Güvenli (büyük tampon)', balanced: 'Dengeli', interactive: 'Hızlı (küçük tampon)' };
+    function adLat() { try { const l = localStorage.getItem('tv_ad_lat'); return AD_LATS.includes(l) ? l : 'playback'; } catch (e) { return 'playback'; } }
+    function adLatNext() {
+        const n = AD_LATS[(AD_LATS.indexOf(adLat()) + 1) % AD_LATS.length]; try { localStorage.setItem('tv_ad_lat', n); } catch (e) {}
+        showOSD('🔊 Ses motoru: ' + AD_LAT_TR[n], 'Kesik ses varsa başka mod deneyin');
+        const v = document.getElementById('localPlayer');
+        if (v && v._adGraph && adRestoreOriginal()) { try { play(curIdx); } catch (e) {} setTimeout(renderAudioSync, 800); } else renderAudioSync();
+    }
     function adKey(ch) { return ch && ch.url ? String(ch.url).split('#')[0].split('?')[0] : ''; }
     function adGet() { const k = adKey(allChannels[curIdx]); return k ? (adMap()[k] || 0) : 0; }
     function adCanApply() { const v = document.getElementById('localPlayer'); const ytc = document.getElementById('ytContainer'); return !!v && !(ytc && ytc.style.display === 'block') && String(v.currentSrc || v.src || '').startsWith('blob:'); }
@@ -6187,7 +6195,7 @@ async function resetQuarantine() {
             if (!adCanApply()) { if (v._adGraph) v._adGraph.dly.delayTime.value = 0; return; }
             if (!v._adGraph) {
                 const AC = window.AudioContext || window.webkitAudioContext; if (!AC) return;
-                const ctx = window._adCtx || (window._adCtx = new AC({ latencyHint: 'playback' })), src = ctx.createMediaElementSource(v), dly = ctx.createDelay(5);
+                const ctx = window._adCtx || (window._adCtx = new AC({ latencyHint: adLat() })), src = ctx.createMediaElementSource(v), dly = ctx.createDelay(5);
                 src.connect(dly); dly.connect(ctx.destination); v._adGraph = { dly, ctx };
             }
             try { v._adGraph.dly.delayTime.setTargetAtTime(ms / 1000, v._adGraph.ctx.currentTime, 0.08); } catch (e) { v._adGraph.dly.delayTime.value = ms / 1000; } try { v._adGraph.ctx.resume(); } catch (e) {}
@@ -6225,7 +6233,7 @@ async function resetQuarantine() {
         const box = document.getElementById('infoSync'); if (!box) return;
         const ch = allChannels[curIdx], ok = adCanApply(), ms = adGet();
         const b = (d, l) => `<button type="button" class="tv-modal-btn info-q-btn" data-ad="${d}" onclick="adStep(${d})">${l}</button>`;
-        box.innerHTML = `<div class="info-q-title">Ses gecikmesi: <b>${ms} ms</b> <small style="opacity:.7">(ses görüntüden ÖNCE geliyorsa + yönünde artır; ses GERİDEN geliyorsa − yönünde: görüntü geciktirilir, deneysel, en çok 1000 ms)</small></div><div class="info-q-btns">${b(-100, '−100')}${b(-20, '−20')}${b(20, '+20')}${b(100, '+100')}${b(0, 'Sıfırla')}</div>` +
+        box.innerHTML = `<div class="info-q-title">Ses gecikmesi: <b>${ms} ms</b> <small style="opacity:.7">(ses görüntüden ÖNCE geliyorsa + yönünde artır; ses GERİDEN geliyorsa − yönünde: görüntü geciktirilir, deneysel, en çok 1000 ms)</small></div><div class="info-q-btns">${b(-100, '−100')}${b(-20, '−20')}${b(20, '+20')}${b(100, '+100')}${b(0, 'Sıfırla')}<button type="button" class="tv-modal-btn info-q-btn" data-ad="lat" onclick="adLatNext()">Ses motoru: ${AD_LAT_TR[adLat()]}</button></div>` +
             (ok || ms ? '' : '<div class="ytx-sub" style="margin-top:6px">Bu yayında ses gecikmesi uygulanamıyor (YouTube oynatıcısı veya doğrudan dosya bağlantısı). Çoğu canlı TV kanalında çalışır.</div>');
     }
     (function () { const v = document.getElementById('localPlayer'); if (v) { v.addEventListener('playing', audioSyncApply); v.addEventListener('loadedmetadata', audioSyncApply); } })();
