@@ -4416,7 +4416,7 @@ async function resetQuarantine() {
         document.getElementById('previewTitle').innerText = ch.name; updateMainFavBtn(); updateChannelMeta();
         document.getElementById('pStatus').innerText = "Bağlanıyor...";
         try { const _lv = document.getElementById('localPlayer'); if (_lv && _lv._adGraph && !(adMap()[adKey(ch)] > 0)) adRestoreOriginal(); vdStop(); } catch (e) {}   /* gecikme ayarı olmayan kanalda ses yolu orijinale dönsün */
-        const _isYtv = !!(ch.url && extractYTId(ch.url));
+        const _isYtv = !!(ch._yx && ch.url && extractYTId(ch.url));
         if (!_isYtv) showOSD((curIdx + 1) + ". " + ch.name, "");
         try { ytLoopOnPlay(ch); } catch (e) {}
         try { ytResumeOnPlay(ch); } catch (e) {}
@@ -5052,7 +5052,7 @@ async function resetQuarantine() {
         const on = ytFavToggle(o); favSync(); showOSD(on ? '⭐ Favorilere eklendi' : 'Favorilerden çıkarıldı', o.title);
     }
     function favSync() {
-        const cb = document.getElementById('ytChanBtn'); if (cb) { const sh = ytCurVid() ? '' : 'none'; if (cb.style.display !== sh) cb.style.display = sh; }
+        const cb = document.getElementById('ytChanBtn'); if (cb) { const sh = (ytCurVid() && allChannels[curIdx] && allChannels[curIdx]._yx) ? '' : 'none'; if (cb.style.display !== sh) cb.style.display = sh; }
         const ic = document.getElementById('favIcon'), b = document.getElementById('favBtn'); if (!ic) return;
         const ch = allChannels[curIdx], id = ytCurVid(); const on = id ? ytFavHas('v', id) : !!(ch && ch.isFavorite);
         const txt = on ? 'star' : 'star_border'; if (ic.innerText !== txt) ic.innerText = txt; if (b) b.classList.toggle('on', on);
@@ -5084,7 +5084,7 @@ async function resetQuarantine() {
     function updateYtMetaBadge() {
         const el = document.getElementById('ytMetaBadge'); if (!el) return;
         const ch = allChannels[curIdx], id = ch && extractYTId(ch.url);
-        if (!id || !/^[\w-]{6,}$/.test(id)) { el.innerHTML = ''; return; }
+        if (!id || !/^[\w-]{6,}$/.test(id) || !(ch && ch._yx)) { el.innerHTML = ''; return; }   /* TV listesindeki YouTube bağlantıları normal TV kanalı gibi gösterilir */
         let m = ytMetaCache[id];
         const yi0 = (typeof YTX !== 'undefined' ? ytxAllItems() : []).find(x => x.id === id);
         if (!m && ch._yx) { const yi = yi0; if (yi) m = { date: yi.pub, views: yi.views, likes: yi.likes, live: yi.live }; }
