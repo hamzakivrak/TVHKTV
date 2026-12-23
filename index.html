@@ -303,7 +303,7 @@
         .drawer .ytx-chip:not(:focus):not(.on):not(.active) { background:var(--card2); background:color-mix(in srgb, var(--card2) calc(var(--cop,80) * 1%), transparent); }
         .speed-opt { background:#222533; border:2px solid rgba(255,255,255,0.12); color:#ddd; border-radius:10px; padding:7px 11px; font-size:0.82rem; font-weight:700; cursor:pointer; white-space:nowrap; transition:all 0.15s ease; }
         .speed-opt.active { background:rgba(253,203,110,0.22); border-color:#fdcb6e; color:#fdcb6e; }
-        .speed-opt:focus, .speed-opt:focus-visible { outline:3px solid var(--accent2) !important; background:#163638 !important; color:#fff; transform:scale(1.06); }
+        .speed-opt:focus, .speed-opt:focus-visible { outline:3px solid var(--accent2) !important; background:var(--focusbg,#163638) !important; color:#fff; transform:scale(1.06); }
         .ctrl-btn i { font-size:28px; }
         .drawer { position:absolute; top:0; bottom:0; background:var(--drawer); z-index:50; transition:transform 0.2s ease-out; display:flex; flex-direction:column; border:1px solid rgba(255,255,255,0.08); will-change:transform; }
         #leftSidebar { left:0; width:min(560px,94vw); transform:translateX(-102%); border-right:2px solid var(--border); overflow-y:auto; z-index:60; }
@@ -339,7 +339,7 @@
         .channel-list { flex:1; overflow-y:auto; overflow-x:hidden; padding:18px 28px 40px; display:grid; grid-template-columns:repeat(var(--grid-cols,4), minmax(0,1fr)); gap:14px; align-content:start; width:100%; }
         .channel-item { background:var(--card); border:3px solid rgba(255,255,255,0.07); border-radius:12px; padding:10px 10px; cursor:pointer; display:flex; flex-direction:column; align-items:center; justify-content:center; text-align:center; gap:7px; color:#ececec; position:relative; height:104px; min-width:0; overflow:hidden; }
         .channel-item.active { border-color:var(--primary); background:var(--activebg); }
-        .channel-item:focus, .channel-item:focus-visible { outline:none !important; border-color:var(--accent2) !important; background:#163638 !important; color:#fff; z-index:2; }
+        .channel-item:focus, .channel-item:focus-visible { outline:none !important; border-color:var(--accent2) !important; background:var(--focusbg,#163638) !important; color:#fff; z-index:2; }
         .channel-item.broken { opacity:0.42; }
         .channel-item.broken .name { text-decoration:line-through; }
         .c-icon { width:56px; height:36px; border-radius:6px; background:rgba(255,255,255,0.05); display:flex; align-items:center; justify-content:center; overflow:hidden; flex-shrink:0; }
@@ -408,7 +408,7 @@
         #bulkOrderBanner.show { display:flex; }
         .bulk-actions-bar { display:flex; gap:8px; align-items:center; flex-wrap:wrap; }
         .bulk-btn { min-height:38px; padding:0 12px; border-radius:8px; border:2px solid var(--border); background:var(--card2); color:#fff; font-weight:600; font-size:0.84rem; cursor:pointer; display:flex; align-items:center; gap:5px; white-space:nowrap; }
-        .bulk-btn:focus { outline:3px solid var(--accent2) !important; background:#163638 !important; }
+        .bulk-btn:focus { outline:3px solid var(--accent2) !important; background:var(--focusbg,#163638) !important; }
         .channel-item.bulk-picked { border:3px solid var(--fav) !important; background:rgba(241,196,15,0.22) !important; box-shadow:0 0 16px rgba(241,196,15,0.38); }
         .bulk-rank-badge { position:absolute; top:5px; left:6px; background:var(--fav); color:#000; font-weight:800; font-size:0.75rem; padding:2px 7px; border-radius:6px; z-index:4; box-shadow:0 2px 6px rgba(0,0,0,0.6); }
         .tv-modal-backdrop { position:fixed; inset:0; z-index:100050; background:rgba(0,0,0,0.85); display:none; align-items:center; justify-content:center; padding:16px; }
@@ -434,7 +434,7 @@
         .tv-modal-sub { font-size:0.88rem; color:#aaa; margin:0 0 18px 0; line-height:1.4; }
         .tv-modal-actions { display:flex; flex-direction:column; gap:10px; }
         .tv-modal-btn { min-height:48px; border-radius:10px; border:2px solid var(--border); background:var(--card2); color:#fff; font-size:1rem; font-weight:600; display:flex; align-items:center; justify-content:center; gap:10px; cursor:pointer; padding:10px 16px; }
-        .tv-modal-btn:focus { outline:3px solid var(--accent2) !important; background:#163638 !important; border-color:var(--accent2) !important; }
+        .tv-modal-btn:focus { outline:3px solid var(--accent2) !important; background:var(--focusbg,#163638) !important; border-color:var(--accent2) !important; }
         #leftSidebar, #channelList, .yt-search-results, .tvp-card { overscroll-behavior:contain; scroll-behavior:auto; -webkit-overflow-scrolling:touch; touch-action:pan-y; }
         .yt-search-item { transition:none; }
         #smartPreviewVideo { width:100%; max-height:55vh; background:#000; border-radius:8px; display:block; }
@@ -457,6 +457,144 @@
         }
         #ytsSort { margin-bottom: 8px; }
     .yts-meta { font-size: 0.72rem; color: #8b93a7; display: block; margin-top: 2px; }
+        /* =====================================================================
+           GÖRÜNÜM v2 — ortak tasarım dili. Tuş/oynatma mantığına dokunmaz.
+           Kural: mor = seçili/ana işlem, turkuaz çerçeve = kumanda odağı, kırmızı = silme, altın = favori.
+           ===================================================================== */
+        :root { --bg:#07080c; --panel:#12141b; --surface:#151821; --card:#1a1d27; --card2:#262a38; --modal:#14171f; --drawer:#0b0d13; --drawerhead:#10131b; --border:#282c3a; --activebg:#241f4a;
+            --muted:#a3a9bd; --line:rgba(255,255,255,.08); --focusbg:#163638; --focus:0 0 0 3px var(--accent2);
+            --t-xs:.8rem; --t-sm:.9rem; --t-md:1rem; --t-lg:1.2rem; --t-xl:1.75rem; --r-s:8px; --r-m:12px; --r-l:18px; }
+        @supports (background:color-mix(in srgb, red 10%, blue)) { :root { --focusbg:color-mix(in srgb, var(--accent2) 20%, var(--card)); } }
+        button, input, select, textarea { font-family:inherit; }
+        button:focus, select:focus, input:focus, textarea:focus { outline-offset:1px; }
+
+        /* Oynatıcı */
+        .top-bar { padding:22px 32px 56px; background:linear-gradient(to bottom, rgba(0,0,0,.82), rgba(0,0,0,.34) 60%, transparent); }
+        #previewTitle { font-size:var(--t-xl); font-weight:700; letter-spacing:-.01em; line-height:1.2; }
+        .status-badge, .ch-counter, .ytmeta { font-size:var(--t-sm); padding:4px 12px; border-radius:99px; background:rgba(255,255,255,.12); border:0; color:#fff; letter-spacing:0; }
+        .center-buttons { background:rgba(14,16,23,.92); border:1px solid var(--line); border-radius:99px; padding:9px 16px; gap:8px; box-shadow:0 12px 34px rgba(0,0,0,.5); }
+        .ctrl-btn i { font-size:26px; } .ctrl-btn.main i { font-size:32px; }
+        .ctrl-btn.speed-btn { color:#fff; background:rgba(255,255,255,.1); border:0; font-weight:700; font-size:var(--t-sm); }
+        .ctrl-btn:focus, .ctrl-btn:focus-visible { outline:none !important; box-shadow:var(--focus); background:var(--focusbg) !important; transform:scale(1.1); }
+        .ctrl-hint-pill { background:none; border:0; color:rgba(255,255,255,.75); font-size:var(--t-xs); text-shadow:0 1px 3px #000; }
+        .ctrl-hint-pill.screen-active { background:none; box-shadow:none; color:#fff; }
+        .speed-popup { background:var(--modal); border:1px solid var(--border); border-radius:var(--r-m); }
+        .speed-opt { background:transparent; border:2px solid transparent; font-size:var(--t-sm); font-weight:600; color:#e8eaf2; }
+        .speed-opt.active { background:var(--primary); border-color:var(--primary); color:#fff; }
+        .seek-bar-wrap { background:rgba(14,16,23,.92); border:1px solid var(--line); }
+        .osd-title { background:rgba(14,16,23,.95); border:1px solid var(--line); border-radius:var(--r-l); font-size:var(--t-lg); padding:14px 28px; box-shadow:0 14px 40px rgba(0,0,0,.55); }
+
+        /* Üst çubuk + kanal listesi */
+        .drawer-header { padding:12px 28px; border-bottom:1px solid var(--line); }
+        input, textarea, select { background:var(--surface); border:2px solid var(--border); border-radius:var(--r-m); }
+        input[readonly], textarea[readonly] { background:var(--surface); }
+        .btn-icon, .btn-sweep, .btn { border-radius:var(--r-m); border:2px solid transparent; }
+        .btn-sweep { background:var(--card2); color:#fff; width:46px; min-height:46px; }
+        #rightCountrySelect { border-color:var(--border) !important; border-radius:var(--r-m); }
+        .subtle-count-strip { font-size:var(--t-sm); color:var(--muted); padding:10px 30px 0; }
+        .channel-list { padding:12px 28px 40px; gap:14px; }
+        .channel-item { height:122px; gap:10px; padding:12px 10px; border:2px solid transparent; border-radius:var(--r-m); }
+        .c-icon { width:92px; height:52px; background:none; border-radius:var(--r-s); }
+        .c-mono { width:100%; height:100%; display:flex; align-items:center; justify-content:center; border-radius:var(--r-s); font-weight:700; font-size:1.25rem; letter-spacing:.02em; color:#fff; background:hsl(var(--h,250),34%,30%); }
+        .name { font-size:var(--t-md); }
+        .ch-num-badge { font-size:var(--t-xs); font-weight:600; color:var(--muted); top:7px; left:10px; }
+        .channel-item.active { border-color:var(--primary); background:var(--activebg); }
+        .channel-item.active .ch-num-badge { color:#fff; }
+        .channel-item:focus, .channel-item:focus-visible { background:var(--focusbg) !important; box-shadow:0 10px 26px rgba(0,0,0,.5), 0 0 0 1px var(--accent2); }
+        .fav-icon { color:transparent; font-size:20px; top:5px; right:7px; } .fav-icon.active { color:var(--fav); }
+        body.touch-ui .fav-icon:not(.active), .channel-item:hover .fav-icon:not(.active) { color:rgba(255,255,255,.28); }
+        .del-icon { display:none; } .channel-item.broken .del-icon { display:block; }
+        .list-empty { grid-column:1 / -1; display:flex; flex-direction:column; align-items:center; text-align:center; gap:8px; padding:9vh 20px; color:var(--muted); font-size:var(--t-md); line-height:1.5; }
+        .list-empty > i { font-size:52px; color:var(--card2); } .list-empty b { color:#fff; font-size:var(--t-lg); }
+        .list-empty .btn { flex:none; padding:0 26px; margin-top:10px; background:var(--primary) !important; }
+
+        /* Kanal ızgarası */
+        #chGridModal .cg-cell { background:var(--card); border-color:transparent; }
+        #chGridModal .cg-cell .cg-no { color:#fff; } #chGridModal .cg-cell .cg-live { background:var(--primary); color:#fff; }
+        #chGridModal .cg-cell.cur { border-color:var(--primary); }
+        #chGridModal .cg-cell.sel { border-color:var(--accent2); box-shadow:0 12px 28px rgba(0,0,0,.7), 0 0 0 1px var(--accent2); }
+        #chGridModal .cg-cell .cg-nm { font-size:clamp(13px,1.6vw,17px); font-weight:600; }
+
+        /* Pencereler */
+        .tv-modal-backdrop { background:rgba(4,5,9,.8); }
+        .tv-modal-card { border:1px solid var(--border); border-radius:var(--r-l); }
+        .tv-modal-title { font-size:var(--t-lg); } .tv-modal-sub { font-size:var(--t-sm); color:var(--muted); }
+        .tv-modal-btn { border-color:transparent; border-radius:var(--r-m); }
+        .tv-modal-btn:focus { background:var(--focusbg) !important; }
+        #channelActionModal #camButtons .tv-modal-btn { justify-content:flex-start; gap:14px; padding-left:18px; }
+        #channelActionModal #camButtons .tv-modal-btn i { color:var(--muted) !important; } #channelActionModal #camDelBtn, #channelActionModal #camDelBtn i { color:#ff8a80 !important; }
+        #channelActionModal #camDelBtn { border-color:transparent !important; }
+        .acc { border-color:var(--line); border-radius:var(--r-m); } .acc-h { font-size:var(--t-md); padding:14px 16px; }
+        .rel-t { font-size:var(--t-sm); } .rel-s { font-size:var(--t-xs); } .rel-head { font-size:var(--t-md); color:#fff; } .rel-card { flex-basis:210px; border-color:transparent; }
+
+        /* YouTube paneli */
+        #ytxPanel { padding:12px 28px 40px; }
+        .ytx-chip { display:inline-flex; align-items:center; gap:7px; font-size:var(--t-sm); border-color:transparent; }
+        .ytx-chip i.material-icons-round { font-size:20px; } .ytx-chip.ytx-soft { font-size:var(--t-sm); color:#d5d8e4; min-height:36px; }
+        .ytx-endtile { justify-content:center; } #ytxFilterBody .fx-chip { justify-content:center; }
+        .ytx-sec { color:#fff; font-size:calc(1.12rem * var(--sec-k,1)); font-weight:700; letter-spacing:-.005em; margin:10px 2px 2px; }
+        .tv-modal-card .ytx-sec { font-size:var(--t-sm); color:var(--muted); font-weight:600; margin:14px 2px 6px; }
+        .cube-rsec .ytx-sec { color:#fff; }
+        .ytx-title { font-size:.95rem; line-height:1.3; padding:9px 10px 0; } .ytx-sub { font-size:var(--t-xs); color:var(--muted); padding:2px 10px; } .ytx-sub:last-of-type { padding-bottom:10px; }
+        .ytx-desc { font-size:var(--t-xs); padding:4px 10px 10px; -webkit-line-clamp:2; } .ytx-badge { font-size:var(--t-xs); }
+        #ytxPanel .ytx-hrow .ytx-title { font-size:calc(.95rem * var(--row-tk,1)); } #ytxPanel .ytx-hrow .ytx-sub { font-size:calc(.8rem * var(--row-tk,1)); }
+        .ytx-hrow { gap:14px; padding:10px 6px 18px; }
+        .ytx-card { border-color:transparent; border-radius:var(--r-m); box-shadow:none; background:var(--card); }
+        .ytx-card.active { border-color:var(--primary); box-shadow:none; } .ytx-card.active::before { display:none; }
+        .ytx-card:focus, .ytx-card:hover { transform:scale(1.05); box-shadow:0 14px 30px rgba(0,0,0,.6), var(--focus); }
+        .ytx-card:focus::after, .ytx-card:hover::after { animation:none; } .ytx-thumb::after { display:none; }
+        .ytx-msg { font-size:var(--t-sm); color:var(--muted); }
+        .ytx-hero { position:relative; height:clamp(128px,25vh,290px); border-radius:var(--r-l); overflow:hidden; background:var(--card); margin:2px 2px 6px; cursor:pointer; }
+        .ytx-hero img { position:absolute; right:0; top:0; height:100%; width:62%; object-fit:cover; }
+        .ytx-hero .hg { position:absolute; inset:0; background:linear-gradient(90deg, var(--card) 38%, rgba(0,0,0,0) 74%); }
+        .ytx-hero .hb { position:absolute; left:26px; top:0; bottom:0; width:52%; display:flex; flex-direction:column; justify-content:center; gap:7px; }
+        .ytx-hero .hk { color:var(--muted); font-size:var(--t-xs); font-weight:600; } .ytx-hero .hm { color:#d5d8e4; font-size:var(--t-sm); }
+        .ytx-hero .ht { font-size:clamp(1.25rem,2.7vw,2.1rem); font-weight:700; line-height:1.18; letter-spacing:-.015em; display:-webkit-box; -webkit-line-clamp:2; -webkit-box-orient:vertical; overflow:hidden; }
+        .ytx-sk { flex:0 0 var(--card-w,190px); border-radius:var(--r-m); overflow:hidden; background:var(--card); } .ytx-sk i { display:block; background:var(--card2); opacity:.55; }
+        .ytx-sk i:first-child { aspect-ratio:16/9; } .ytx-sk i + i { height:12px; border-radius:6px; margin:11px 10px 0; } .ytx-sk i + i + i { width:55%; margin-bottom:14px; }
+
+        /* Ayarlar */
+        #leftSidebar { border-right:1px solid var(--border); }
+        .settings-content { padding:18px 22px 40px; }
+        .settings-tab { border-radius:var(--r-m); font-size:clamp(.72rem,1.7vw,.88rem); }
+        #leftSidebar .module, #leftSidebar .sub-module { background:var(--surface); border:1px solid var(--line); border-radius:var(--r-l); padding:18px; margin-bottom:14px; }
+        #leftSidebar .module-header, #leftSidebar .module-body { padding:0 !important; border:0; background:none; }
+        #leftSidebar .module-title, #leftSidebar .sub-module-title { font-size:1.05rem; font-weight:700; color:#fff; text-transform:none; margin:0 0 12px; }
+        #leftSidebar .btn, .drawer #leftSidebar .btn { background:var(--card2); }
+        #leftSidebar .btn.settings-tab.on, #leftSidebar .btn.act { background:var(--primary); color:#fff; }
+        html[data-theme="contrast"] #leftSidebar .btn.settings-tab.on, html[data-theme="contrast"] #leftSidebar .btn.act { color:#000; }
+        #leftSidebar .btn.danger { background:rgba(231,76,60,.16); color:#ff8a80; }
+        #leftSidebar .btn.quiet { background:none; color:var(--muted); justify-content:space-between; padding:0 4px; }
+        #leftSidebar .btn:focus { background:var(--focusbg); color:#fff; }
+        .sw-line { display:flex; align-items:center; justify-content:space-between; gap:16px; font-size:var(--t-md); line-height:1.35; cursor:pointer; margin-bottom:10px; }
+        .sw-line:last-child { margin-bottom:0; } .sw-line small { display:block; color:var(--muted); font-size:var(--t-xs); margin-top:3px; line-height:1.45; }
+        .sw-line input[type="checkbox"] { order:2; appearance:none; -webkit-appearance:none; flex:none; width:50px !important; height:30px !important; margin:0; padding:0; border:0; border-radius:99px; background:var(--card2); position:relative !important; cursor:pointer; transition:background .15s; }
+        .sw-line input[type="checkbox"]::before { content:''; position:absolute; left:4px; top:4px; width:22px; height:22px; border-radius:50%; background:#fff; transition:transform .15s; }
+        .sw-line input[type="checkbox"]:checked { background:var(--primary); } .sw-line input[type="checkbox"]:checked::before { transform:translateX(20px); }
+        #leftSidebar input[type="checkbox"] { accent-color:var(--primary); }
+
+        /* Telefon */
+        @media (max-width:680px) {
+            #rightSidebar .drawer-header > div { flex-wrap:wrap; }
+            #rightSidebar .search-box-wrap { flex:1 1 100%; } #rightSidebar .search-box-wrap input { min-width:0 !important; }
+            #rightCountrySelect { flex:1 1 0 !important; max-width:none !important; font-size:var(--t-md) !important; padding:8px 12px !important; }
+            .channel-list { padding:10px 12px 32px; gap:10px; } .subtle-count-strip { padding:8px 16px 0; }
+            .channel-item { height:104px; padding:10px 6px; gap:8px; } .c-icon { width:64px; height:40px; } .c-mono { font-size:1.05rem; } .name { font-size:.84rem; }
+            #ytxPanel { padding:10px 14px 32px; } .ytx-row.ytx-top { padding:4px 0 6px !important; gap:6px; }
+            .ytx-top .ytx-chip { padding:8px 11px; } .ytx-top .tx-w { display:none; }
+            .ytx-hero { height:clamp(170px,50vw,230px); } .ytx-hero img { width:100%; } .ytx-hero .hg { background:linear-gradient(0deg, rgba(0,0,0,.88), rgba(0,0,0,.1) 75%); }
+            .ytx-hero .hb { left:16px; right:16px; width:auto; bottom:14px; justify-content:flex-end; gap:4px; }
+            .ytx-card:hover { transform:none; }
+            .settings-content { padding:14px 14px 32px; } .top-bar { padding:18px 18px 50px; } #previewTitle { font-size:1.4rem; }
+            #chGridModal .cg-wrap { overflow-y:auto; } #chGridModal .cg-hint { display:none; }
+        }
+        @media (max-width:520px) and (orientation:portrait) { #chGridModal .cg-grid { grid-template-columns:repeat(2,1fr); } #bottomControlBar.center-buttons { border-radius:30px; } }
+        .osd-title > div { white-space:normal; line-height:1.4; } #chGridModal .cg-mono { position:absolute; left:50%; top:42%; transform:translate(-50%,-50%); width:44%; height:44%; }
+        @media (max-width:520px) { #ytxPanel.vgrid:not(.gc) .ytx-hrow > .ytx-card { flex:0 0 calc((100% - 14px) / 2); width:calc((100% - 14px) / 2); } .channel-item { height:112px; padding-top:22px; } .osd-title { width:max-content; max-width:92%; padding:12px 18px; } }
+        /* Dik telefonda 3D görünüm: küp üstte, listenin kalanı altta */
+        #ytxPanel.cubep { overflow-y:auto; } #ytxPanel.cubep .cube-rsec { height:auto; } #ytxPanel.cubep .ytx-top { position:static; opacity:1; background:none; padding:10px 14px !important; }
+        #ytxPanel.cubep .cube-more { grid-template-columns:repeat(2,minmax(0,1fr)); padding:12px 14px 32px; }
+        @media (prefers-reduced-motion:reduce) { .channel-item, .ytx-card, .ctrl-btn { transition:none !important; } }
 </style>
     <script>
         let remotePlayer, remoteController;
@@ -556,8 +694,8 @@
 
 <div id="leftSidebar" class="drawer" onclick="event.stopPropagation()">
     <div class="drawer-header">
-        <span style="color:white; font-weight:600; font-size:1.15rem;">Ayarlar & Liste Yönetimi</span>
-        <button class="btn-icon" onclick="closeAllDrawers()" style="background:rgba(231,76,60,0.2); border-color:var(--red); color:var(--red);"><i class="material-icons-round">close</i> Kapat</button>
+        <span style="color:white; font-weight:600; font-size:1.15rem;">Ayarlar</span>
+        <button class="btn-icon" onclick="closeAllDrawers()"><i class="material-icons-round">close</i> Kapat</button>
     </div>
     <div class="settings-content">
         <div id="pinLockBox" style="text-align:center; padding:25px 15px; background:var(--surface); border-radius:12px; border:1px solid var(--border);">
@@ -590,7 +728,7 @@
                 <button type="button" class="btn settings-tab" data-tab="sys" onclick="setSettingsTab('sys')"><i class="material-icons-round">tune</i>Sistem</button>
             </div>
                 <div class="module" data-stab="list" style="margin-bottom:18px;">
-                    <div class="module-header"><p class="module-title">Aktif Liste (Ülke / Radyo / YouTube)</p></div>
+                    <div class="module-header"><p class="module-title">Aktif liste</p></div>
                     <div class="module-body" style="padding-top:12px;">
                         <select id="countrySelect" onchange="syncAndChangeCountry(this.value)" style="margin-bottom:0;">
                             <optgroup label="Varsayılan Listeler">
@@ -602,27 +740,27 @@
                             <optgroup label="Kişisel Listelerim (Radyo / Özel)" id="personalPresets"></optgroup>
                             <optgroup label="YouTube Listeleri" id="ytPlaylistsGroup"></optgroup>
                         </select>
-                        <div id="status" style="font-size:0.82rem; text-align:center; margin-top:10px; color:#2ecc71;">Liste Bekleniyor...</div>
+                        <div id="status" style="font-size:0.9rem; text-align:center; margin-top:10px; color:var(--muted);">Liste Bekleniyor...</div>
                         <button id="removePresetBtn" class="btn" style="width:100%; margin-top:10px; background:rgba(231,76,60,0.2); color:var(--red); border-color:var(--red); display:none;" onclick="removeCurrentPreset()">Bu Listeyi Sil (Şifre: 1111)</button>
-                        <button class="btn" id="listToolsToggleBtn" aria-expanded="false" style="width:100%; margin-top:10px; gap:8px; background:rgba(108,92,231,0.22); border-color:var(--primary);" onclick="toggleListTools()"><i class="material-icons-round" style="font-size:20px;">tune</i> <span>Liste Araçları</span> <i class="material-icons-round" id="listToolsArrow" style="font-size:24px;">expand_more</i></button>
+                        <button class="btn" id="listToolsToggleBtn" aria-expanded="false" style="width:100%; margin-top:10px; gap:8px;" onclick="toggleListTools()"><i class="material-icons-round" style="font-size:20px;">tune</i> <span>Liste Araçları</span> <i class="material-icons-round" id="listToolsArrow" style="font-size:24px;">expand_more</i></button>
                         <div id="listToolsGroup" style="display:none;">
                         <div class="btn-group" style="margin-top:10px;">
-                            <button class="btn" id="scanBtn" style="background:rgba(241,196,15,0.2); color:var(--fav); border-color:var(--fav);" onclick="scanAllChannels()"><i class="material-icons-round" style="font-size:18px; margin-right:4px;">radar</i> Hepsini Test Et</button>
-                            <button class="btn" style="background:rgba(0,206,201,0.18); color:var(--accent2); border-color:var(--accent2);" onclick="openBulkOrderFromSettings()"><i class="material-icons-round" style="font-size:18px; margin-right:4px;">format_list_numbered</i> Toplu Sırala</button>
-                            <button class="btn" style="background:rgba(241,196,15,0.18); color:var(--fav); border-color:var(--fav);" onclick="startMultiFromSettings()"><i class="material-icons-round" style="font-size:18px; margin-right:4px;">checklist</i> Çoklu Seç</button>
+                            <button class="btn" id="scanBtn" onclick="scanAllChannels()"><i class="material-icons-round" style="font-size:18px; margin-right:4px;">radar</i> Hepsini Test Et</button>
+                            <button class="btn" onclick="openBulkOrderFromSettings()"><i class="material-icons-round" style="font-size:18px; margin-right:4px;">format_list_numbered</i> Toplu Sırala</button>
+                            <button class="btn" onclick="startMultiFromSettings()"><i class="material-icons-round" style="font-size:18px; margin-right:4px;">checklist</i> Çoklu Seç</button>
                         </div>
                         <div class="btn-group" style="margin-top:8px;">
-                            <button class="btn" id="retestQuarSettingsBtn" style="background:rgba(52,152,219,0.2); color:#5dade2; border-color:#3498db;" onclick="retestQuarantineFromSettings()"><i class="material-icons-round" style="font-size:18px; margin-right:4px;">refresh</i> Karantinayı Test Et</button>
-                            <button class="btn" style="background:rgba(155,89,182,0.2); color:#c39bd3; border-color:#8e44ad;" onclick="resetQuarantine()"><i class="material-icons-round" style="font-size:18px; margin-right:4px;">restore</i> Karantinayı Temizle</button>
+                            <button class="btn" id="retestQuarSettingsBtn" onclick="retestQuarantineFromSettings()"><i class="material-icons-round" style="font-size:18px; margin-right:4px;">refresh</i> Karantinayı Test Et</button>
+                            <button class="btn" onclick="resetQuarantine()"><i class="material-icons-round" style="font-size:18px; margin-right:4px;">restore</i> Karantinayı Temizle</button>
                         </div>
                         <div class="btn-group" style="margin-top:8px;">
-                            <button class="btn" style="background:rgba(231,76,60,0.2); color:var(--red); border-color:var(--red);" onclick="resetToDefault()"><i class="material-icons-round" style="font-size:18px; margin-right:4px;">delete_sweep</i> Tümünü Sıfırla</button>
+                            <button class="btn danger" onclick="resetToDefault()"><i class="material-icons-round" style="font-size:18px; margin-right:4px;">delete_sweep</i> Tümünü Sıfırla</button>
                         </div>
                         </div>
                     </div>
                 </div>
                 <div class="sub-module" data-stab="list">
-                    <span class="sub-module-title" style="color:var(--accent2);">Kanal Listesi Görünümü (Sütun Sayısı)</span>
+                    <span class="sub-module-title">Listedeki sütun sayısı</span>
                     <select id="gridColsSelect" onchange="setGridColumns(this.value)" style="margin-bottom:4px;">
                         <option value="2">2 Sütun</option>
                         <option value="3">3 Sütun</option>
@@ -632,13 +770,13 @@
                     </select>
                 </div>
                 <div class="sub-module" data-stab="cloud">
-                    <span class="sub-module-title" style="color:#3498db;">Bulut Senkronizasyon</span>
+                    <span class="sub-module-title">Bulut yedeği</span>
                     <input type="text" id="syncUserId" readonly placeholder="Gizli Kimlik ID">
                     <div class="btn-group">
-                        <button class="btn" style="background:#3498db; border-color:#3498db;" onclick="syncDataToCloud()"><i class="material-icons-round" style="font-size:18px; margin-right:5px;">cloud_upload</i> Yedekle</button>
-                        <button class="btn" style="background:#2980b9; border-color:#2980b9;" onclick="syncDataFromCloud()"><i class="material-icons-round" style="font-size:18px; margin-right:5px;">cloud_download</i> Çek</button>
+                        <button class="btn act" onclick="syncDataToCloud()"><i class="material-icons-round" style="font-size:18px; margin-right:5px;">cloud_upload</i> Yedekle</button>
+                        <button class="btn" onclick="syncDataFromCloud()"><i class="material-icons-round" style="font-size:18px; margin-right:5px;">cloud_download</i> Çek</button>
                     </div>
-                    <div id="syncStatus" style="font-size:0.75rem; color:#aaa; margin-top:8px; text-align:center;">Verilerinizi cihazlar arasında taşımak için kimlik girin.</div>
+                    <div id="syncStatus" style="font-size:0.82rem; color:var(--muted); margin-top:8px; text-align:center;">Verilerinizi cihazlar arasında taşımak için kimlik girin.</div>
                     <div class="btn-group" style="margin-top:8px;">
                         <button class="btn" onclick="exportBackup()">Dosyaya indir</button>
                         <button class="btn" onclick="document.getElementById('importFile').click()">Dosyadan yükle</button>
@@ -646,9 +784,9 @@
                     <input type="file" id="importFile" accept=".json,application/json" style="display:none" onchange="importBackup(this)">
                 </div>
                 <div class="sub-module" data-stab="tv">
-                    <span class="sub-module-title" style="color:#74b9ff;">TV'ye Gönder / Uzaktan (aynı Wi-Fi)</span>
-                    <div style="font-size:0.78rem; color:#aaa; margin-bottom:8px;">TV'deki uygulamada aşağıdaki kutuyu açın: adres ve kod görünür. Telefondaki uygulamada bunları "TV ekle" ile kaydedin. Sonra ekran çubuğundaki Cast düğmesinden TV'ye gönderirsiniz.</div>
-                    <label style="display:flex; align-items:center; gap:10px; font-size:0.9rem; margin-bottom:6px;"><input type="checkbox" style="position:static; width:22px; height:22px;" id="remoteEnabledChk" onchange="setRemoteEnabled(this.checked)"> Bu cihaz TV: telefondan komut kabul et</label>
+                    <span class="sub-module-title">TV'ye gönder (aynı Wi-Fi)</span>
+                    <div style="font-size:0.82rem; color:var(--muted); margin-bottom:8px;">TV'deki uygulamada aşağıdaki kutuyu açın: adres ve kod görünür. Telefondaki uygulamada bunları "TV ekle" ile kaydedin. Sonra ekran çubuğundaki Cast düğmesinden TV'ye gönderirsiniz.</div>
+                    <label class="sw-line"><input type="checkbox" id="remoteEnabledChk" onchange="setRemoteEnabled(this.checked)"><span>Bu cihaz TV<small>Telefondan gelen komutları kabul eder</small></span></label>
                     <div id="remoteInfoTxt" style="font-size:0.85rem; color:#f1c40f; margin-bottom:6px;"></div>
                     <button class="btn" style="width:100%; margin-bottom:12px;" onclick="newRemoteCode()">Yeni kod üret</button>
                     <div style="font-size:0.8rem; color:#aaa; margin-bottom:6px;">TV ekle (telefon için):</div>
@@ -656,33 +794,40 @@
                     <input type="text" id="tvTIp" readonly placeholder="TV adresi (örn: 192.168.1.20)" inputmode="decimal">
                     <input type="text" id="tvTCode" readonly placeholder="Kod (4 hane)" inputmode="numeric">
                     <div id="tvFormMsg" style="font-size:0.85rem; color:#f1c40f; min-height:1.2em; margin-bottom:6px;"></div>
-                    <button class="btn" style="width:100%; background:#74b9ff; border-color:#74b9ff; color:#000; font-weight:bold; margin-bottom:8px;" onclick="tvAddTarget()">TV Ekle</button>
+                    <button class="btn act" style="width:100%; margin-bottom:8px;" onclick="tvAddTarget()">TV Ekle</button>
                     <button class="btn" style="width:100%; margin-bottom:8px;" onclick="tvScanStart()">TV Ara (otomatik bul)</button>
                     <div id="tvTargetList" class="yt-search-results" style="max-height:200px;"></div>
                 </div>
                 <div class="sub-module" data-stab="list">
-                    <span class="sub-module-title" style="color:#fdcb6e;">Açılmayan Kanallar</span>
-                    <label style="display:flex; align-items:center; gap:10px; font-size:0.9rem;"><input type="checkbox" style="position:static; width:22px; height:22px;" id="healChk" onchange="try{localStorage.setItem('tv_heal_off', this.checked ? '0' : '1')}catch(e){}"> Açılmayan kanal için otomatik alternatif ara (aynı adlı başka kaynak, olmazsa YouTube canlı yayını). Kapalıyken kanal açılmazsa yalnızca sonrakine geçilir. Kanallar kendiliğinden kara listeye alınmaz; kara liste için 'Hepsini Tara'yı kullanın.</label>
+                    <span class="sub-module-title">Açılmayan kanallar</span>
+                    <label class="sw-line"><input type="checkbox" id="healChk" onchange="try{localStorage.setItem('tv_heal_off', this.checked ? '0' : '1')}catch(e){}"><span>Otomatik alternatif ara<small>Kanal açılmazsa aynı adlı başka kaynak, o da yoksa YouTube canlı yayını denenir. Kapalıyken sonraki kanala geçilir.</small></span></label>
                 </div>
                 <div class="sub-module" data-stab="list">
-                    <span class="sub-module-title" style="color:#55efc4;">Kolay Kullanım Modu</span>
-                    <label style="display:flex; align-items:center; gap:10px; font-size:0.9rem;"><input type="checkbox" style="position:static; width:22px; height:22px;" id="easyModeChk" onchange="setEasyMode(this.checked)"> Açık: yalnızca seçili listenin kanalları döner; kanal listesi ve alt çubuk kapanır. Çıkmak için OK / ekrana 6 sn basılı tutup ayarlara girin.</label>
+                    <span class="sub-module-title">Kolay kullanım modu</span>
+                    <label class="sw-line"><input type="checkbox" id="easyModeChk" onchange="setEasyMode(this.checked)"><span>Kolay kullanım<small>Yalnızca seçili listenin kanalları döner, liste ve alt çubuk kapanır. Çıkmak için OK'a veya ekrana 6 sn basılı tutun.</small></span></label>
                 </div>
                 <div class="sub-module" data-stab="cloud">
-                    <span class="sub-module-title" style="color:#74b9ff;">Ağ & Yedekleme</span>
-                    <label style="display:flex; align-items:center; gap:10px; font-size:0.9rem; margin-bottom:10px;"><input type="checkbox" style="position:static; width:22px; height:22px;" id="cellLowChk" onchange="setCellLow(this.checked)"> Mobil veri kullanılıyorsa en düşük kaliteyi seç</label>
-                    <div style="margin:12px 0 4px; font-size:0.8rem; color:#aaa;">Bulut sunucu adresi (isteğe bağlı; boş = varsayılan). Operatör workers.dev'i engelliyorsa kendi alan adınızı yazın:</div>
-                    <div style="display:flex; gap:8px; margin-bottom:12px;"><input type="text" id="cloudBaseInput" placeholder="https://sync.alanadiniz.com" style="flex:1; min-width:0;"><button class="btn" style="padding:0 14px;" onclick="setCloudBase()">Kaydet</button></div>
-                    <label style="display:flex; align-items:center; gap:10px; font-size:0.9rem;"><input type="checkbox" style="position:static; width:22px; height:22px;" id="autoBackupChk" onchange="setAutoBackup(this.checked)"> Değişiklikleri otomatik buluta yedekle (Kimlik ID girilmişse)</label>
+                    <span class="sub-module-title">Veri ve yedekleme</span>
+                    <label class="sw-line"><input type="checkbox" id="cellLowChk" onchange="setCellLow(this.checked)"><span>Mobil veride tasarruf<small>Mobil veri kullanılırken en düşük kalite seçilir</small></span></label>
+                    
+                    <label class="sw-line"><input type="checkbox" id="autoBackupChk" onchange="setAutoBackup(this.checked)"><span>Otomatik yedekle<small>Kimlik girildiyse değişiklikler buluta kaydedilir</small></span></label>
+                    <button type="button" class="btn quiet" style="width:100%; margin-top:8px;" onclick="advToggle(this,'advCloud')"><span>Gelişmiş</span><i class="material-icons-round">expand_more</i></button>
+                    <div id="advCloud" style="display:none;"><div style="margin:12px 0 4px; font-size:0.8rem; color:#aaa;">Bulut sunucu adresi (isteğe bağlı; boş = varsayılan). Operatör workers.dev'i engelliyorsa kendi alan adınızı yazın:</div>
+                    <div style="display:flex; gap:8px; margin-bottom:12px;"><input type="text" id="cloudBaseInput" placeholder="https://sync.alanadiniz.com" style="flex:1; min-width:0;"><button class="btn" style="padding:0 14px;" onclick="setCloudBase()">Kaydet</button></div></div>
                 </div>
                 <div class="sub-module" data-stab="sys">
-                    <span class="sub-module-title" style="color:var(--accent2);">Görünüm Renkleri</span>
+                    <span class="sub-module-title">Uygulama güncelleme</span>
+                    <button class="btn act" style="width:100%;" onclick="updateAppFromGithub()"><i class="material-icons-round" style="font-size:18px; margin-right:6px;">cloud_download</i> GitHub'dan Güncelle</button>
+                    <div id="appUpdateInfo" style="font-size:0.82rem; color:var(--muted); margin-top:8px; text-align:center; line-height:1.4;">Son sürümü indirir. Kanallarınız, favorileriniz ve ayarlarınız silinmez.</div>
+                </div>
+                <div class="sub-module" data-stab="sys">
+                    <span class="sub-module-title">Görünüm</span>
                     <button class="btn" id="uiColorsToggle" style="width:100%;" onclick="toggleUiColors()">▸ Görünüm renklerini düzenle</button>
-                    <div style="margin:10px 0 4px; font-size:0.82rem; color:#aaa;">Liste arka planı şeffaflığı: <b id="dopVal">88%</b></div>
+                    <div id="uiColorsBox" style="display:none;"><div style="margin:10px 0 4px; font-size:0.82rem; color:#aaa;">Liste arka planı şeffaflığı: <b id="dopVal">88%</b></div>
                     <div style="display:flex; gap:10px; align-items:center; flex-wrap:wrap;"><input type="text" inputmode="numeric" id="dopNum" readonly value="88" style="width:90px; position:static; text-align:center;" onchange="setDrawerOp(this.value)"><span style="font-size:0.78rem;color:#888;">% (0 = tamamen şeffaf, 100 = opak) · OK ile yaz</span></div>
                     <div style="margin:10px 0 4px; font-size:0.82rem; color:#aaa;">Kart ve buton şeffaflığı: <b id="copVal">80%</b></div>
                     <div style="display:flex; gap:10px; align-items:center; flex-wrap:wrap;"><input type="text" inputmode="numeric" id="copNum" readonly value="80" style="width:90px; position:static; text-align:center;" onchange="setCardOp(this.value)"><span style="font-size:0.78rem;color:#888;">% (0 = tamamen şeffaf, 100 = opak) · OK ile yaz</span></div>
-                    <div id="uiColorsBox" style="display:none;">
+                    
                     <div class="ui-sec">Arkaplan</div><div id="swBg" class="cs-col"></div>
                     <div class="ui-sec">Menü</div><div id="swPanel" class="cs-col"></div>
                     <div class="ui-sec">Buton</div><div id="swBtn" class="cs-col"></div>
@@ -695,51 +840,46 @@
                     </div>
                 </div>
                 <div class="sub-module" data-stab="sys">
-                    <span class="sub-module-title" style="color:#55efc4;">Uygulama Güncelleme</span>
-                    <button class="btn" style="width:100%; background:#55efc4; border-color:#55efc4; color:#000; font-weight:bold;" onclick="updateAppFromGithub()"><i class="material-icons-round" style="font-size:18px; margin-right:6px;">cloud_download</i> GitHub'dan Güncelle (önbelleği temizle)</button>
-                    <div id="appUpdateInfo" style="font-size:0.75rem; color:#aaa; margin-top:8px; text-align:center; line-height:1.4;">Son sürümü GitHub'dan indirir, eski önbelleği siler ve sayfayı yeniler. Kanallarınız, favorileriniz ve ayarlarınız silinmez.</div>
+                    <span class="sub-module-title">Reklam engelleme</span>
+                    <label class="sw-line"><input type="checkbox" id="adBlockChk" onchange="setAdBlock(this.checked)"><span>Reklamları engelle<small>Yalnızca APK sürümünde çalışır</small></span></label>
+                    <button class="btn" style="width:100%;" onclick="updateAdRules(true)"><i class="material-icons-round" style="font-size:18px; margin-right:6px;">system_update_alt</i> Kuralları Güncelle</button>
+                    <div id="adRulesInfo" style="font-size:0.82rem; color:var(--muted); margin-top:8px; text-align:center; line-height:1.4;"></div>
                 </div>
                 <div class="sub-module" data-stab="sys">
-                    <span class="sub-module-title" style="color:#fd79a8;">Reklam Engelleme (yalnızca APK)</span>
-                    <label style="display:flex; align-items:center; gap:10px; font-size:0.9rem; margin-bottom:10px;"><input type="checkbox" style="position:static; width:22px; height:22px;" id="adBlockChk" onchange="setAdBlock(this.checked)"> Reklam engelleme açık</label>
-                    <button class="btn" style="width:100%; background:#fd79a8; border-color:#fd79a8; color:#000; font-weight:bold;" onclick="updateAdRules(true)"><i class="material-icons-round" style="font-size:18px; margin-right:6px;">system_update_alt</i> Kuralları Güncelle</button>
-                    <div id="adRulesInfo" style="font-size:0.75rem; color:#aaa; margin-top:8px; text-align:center; line-height:1.4;"></div>
-                </div>
-                <div class="sub-module" data-stab="sys">
-                    <span class="sub-module-title" style="color:#a29bfe;">Yapay Zekâ Özeti (Gemini / Groq)</span>
+                    <span class="sub-module-title">Yapay zekâ özeti (Gemini / Groq)</span>
                     <textarea id="aiKeyInput" readonly rows="2" placeholder="Gemini (AIza…) veya Groq (gsk_…) anahtarlarını yapıştırın — birden fazla olabilir" style="font-family:monospace; font-size:0.88rem;"></textarea>
                     <div class="btn-group">
-                        <button class="btn" style="background:#a29bfe; border-color:#a29bfe; font-weight:bold; color:#000;" onclick="addAiKeysFromInput()">➕ Ekle</button>
+                        <button class="btn act" onclick="addAiKeysFromInput()">➕ Ekle</button>
                         <button class="btn" onclick="document.getElementById('aiKeyFile').click()">📄 TXT'den yükle</button>
                     </div>
                     <input type="file" id="aiKeyFile" accept=".txt,text/plain" style="display:none" onchange="importAiKeysFile(this)">
                     <div id="aiKeyList" style="margin-top:8px;"></div>
-                    <div style="font-size:0.75rem; color:#aaa; margin-top:8px; text-align:center; line-height:1.4;">Anahtarlar yalnızca bu cihazda saklanır, buluta yedeklenmez. Kota dolunca sıradaki anahtara geçilir. Gemini yoğun/dolu olursa Groq (videonun altyazı metninden) denenir. TXT dosyasında anahtarlar satır satır veya karışık olabilir; AIza… ve gsk_… otomatik ayrılır.</div>
+                    <div style="font-size:0.82rem; color:var(--muted); margin-top:8px; text-align:center; line-height:1.4;">Anahtarlar yalnızca bu cihazda saklanır, buluta yedeklenmez. Kota dolunca sıradaki anahtara geçilir.</div>
                 </div>
                 <div class="sub-module" data-stab="sys">
-                    <span class="sub-module-title" style="color:#2ecc71;">YouTube API Anahtarı</span>
+                    <span class="sub-module-title">YouTube API anahtarı</span>
                     <input type="text" id="userApiKey" readonly placeholder="Google API Key (39 karakter)" style="font-family:monospace; font-size:0.92rem; letter-spacing:0.5px;">
                     <div class="btn-group">
-                        <button class="btn" style="background:#2ecc71; border-color:#2ecc71; font-weight:bold; color:#000;" onclick="saveApiKey()">Anahtarı Kaydet</button>
-                        <button class="btn" style="background:#f39c12; border-color:#f39c12; font-weight:bold; color:#000;" onclick="testApiKeyNow()">API Test Et</button>
+                        <button class="btn act" onclick="saveApiKey()">Anahtarı Kaydet</button>
+                        <button class="btn" onclick="testApiKeyNow()">API Test Et</button>
                     </div>
-                    <div id="apiKeyTestResult" style="font-size:0.78rem; color:#aaa; margin-top:8px; line-height:1.35; text-align:center;">Anahtarınızı girdikten sonra "API Test Et" ile doğrulayabilirsiniz.</div>
+                    <div id="apiKeyTestResult" style="font-size:0.82rem; color:var(--muted); margin-top:8px; line-height:1.35; text-align:center;">Anahtarınızı girdikten sonra "API Test Et" ile doğrulayabilirsiniz.</div>
                 </div>
                 <div class="sub-module" data-stab="add">
-                    <span class="sub-module-title" style="color:#e84118;">YouTube Playlist Ekle</span>
+                    <span class="sub-module-title">YouTube listesi ekle</span>
                     <input type="text" id="ytPlaylistUrl" readonly placeholder="Liste Linki">
-                    <button class="btn" style="width:100%; background:#e84118; color:#fff; border-color:#e84118;" onclick="addYTPlaylist()">Listeyi Kaydet</button>
+                    <button class="btn act" style="width:100%;" onclick="addYTPlaylist()">Listeyi Kaydet</button>
                 </div>
                 <div class="sub-module" data-stab="add">
-                    <span class="sub-module-title" style="color:#e84118;">YouTube Oynatma Listesi Ara</span>
+                    <span class="sub-module-title">YouTube oynatma listesi ara</span>
                     <div style="display:flex; gap:5px; margin-bottom:8px;">
                         <input type="text" id="ytplQuery" readonly placeholder="Aranacak kelime (örn: dizi müzikleri)" style="margin:0;">
-                        <button class="btn" style="flex:0.4; background:#e84118; border-color:#e84118; margin:0;" onclick="searchYtPlaylists()"><i class="material-icons-round">search</i></button>
+                        <button class="btn act" style="flex:0.4; margin:0;" onclick="searchYtPlaylists()"><i class="material-icons-round">search</i></button>
                     </div>
-                    <div id="ytplStatus" style="font-size:0.75rem; color:#aaa; text-align:center; margin-bottom:8px;">Kelimeyi içeren oynatma listeleri listelenir; seçip istediğiniz adla kaydedin.</div>
+                    <div id="ytplStatus" style="font-size:0.82rem; color:var(--muted); text-align:center; margin-bottom:8px;">Kelimeyi içeren oynatma listeleri listelenir; seçip istediğiniz adla kaydedin.</div>
                     <div id="ytplResults" class="yt-search-results" style="max-height:300px;"></div>
                     <div id="ytplActions" style="display:none;">
-                        <div id="ytplCount" style="font-size:0.75rem; color:#aaa; text-align:center; margin-bottom:8px;"></div>
+                        <div id="ytplCount" style="font-size:0.82rem; color:var(--muted); text-align:center; margin-bottom:8px;"></div>
                         <div class="btn-group" style="margin-bottom:10px;">
                             <button class="btn" onclick="ytplSelectAll(true)">Tümünü Seç</button>
                             <button class="btn" onclick="ytplSelectAll(false)">Hiçbiri</button>
@@ -750,25 +890,25 @@
                             <option value="append">Mevcut listeye ekle (sonuna eklensin)</option>
                         </select>
                         <input type="text" id="ytplNewName" readonly placeholder="Yeni liste adı">
-                        <button class="btn" style="width:100%; background:#2ecc71; border-color:#2ecc71; font-weight:bold; color:#000;" onclick="ytplSave()">Seçilenleri Kaydet</button>
+                        <button class="btn act" style="width:100%;" onclick="ytplSave()">Seçilenleri Kaydet</button>
                         <div id="ytplSaveStatus" style="display:none; margin-top:8px; padding:8px; border-radius:8px; font-size:0.8rem; text-align:center;"></div>
                     </div>
                 </div>
                 <div class="sub-module" data-stab="add">
-                    <span class="sub-module-title" style="color:#00cec9;">Akıllı Kanal Ara (TV / Radyo / Web Canlı Site)</span>
+                    <span class="sub-module-title">Kanal ara (TV, radyo, web)</span>
                     <div style="display:flex; gap:5px; margin-bottom:8px;">
                         <input type="text" id="smartQuery" readonly placeholder="Kanal adı veya site linki" style="margin:0;">
-                        <button class="btn" style="flex:0.4; background:#00cec9; border-color:#00cec9; color:#000; margin:0;" onclick="smartSearch()"><i class="material-icons-round">search</i></button>
+                        <button class="btn act" style="flex:0.4; margin:0;" onclick="smartSearch()"><i class="material-icons-round">search</i></button>
                     </div>
                     <div style="display:flex; gap:14px; font-size:0.84rem; margin-bottom:8px; align-items:center; flex-wrap:wrap;">
                         <label style="display:flex; align-items:center; gap:6px;"><input type="checkbox" style="position:static; width:20px; height:20px;" id="srcWeb" checked> Web Canlı</label>
                         <label style="display:flex; align-items:center; gap:6px;"><input type="checkbox" style="position:static; width:20px; height:20px;" id="srcTv" checked> IPTV</label>
                         <label style="display:flex; align-items:center; gap:6px;"><input type="checkbox" style="position:static; width:20px; height:20px;" id="srcRadio" checked> Radyo</label>
                     </div>
-                    <div id="smartStatus" style="font-size:0.75rem; color:#aaa; text-align:center; margin-bottom:8px;">Kanal adı (örn: kanal d), ülke veya link yazın.</div>
+                    <div id="smartStatus" style="font-size:0.82rem; color:var(--muted); text-align:center; margin-bottom:8px;">Kanal adı (örn: kanal d), ülke veya link yazın.</div>
                     <div id="smartResults" class="yt-search-results" style="max-height:260px;"></div>
                     <div id="smartActions" style="display:none;">
-                        <div id="smartCount" style="font-size:0.75rem; color:#aaa; text-align:center; margin-bottom:8px;"></div>
+                        <div id="smartCount" style="font-size:0.82rem; color:var(--muted); text-align:center; margin-bottom:8px;"></div>
                         <div class="btn-group" style="margin-bottom:10px;">
                             <button class="btn" onclick="smartSelectAll(true)">Tümünü Seç</button>
                             <button class="btn" onclick="smartSelectAll(false)">Hiçbiri</button>
@@ -776,15 +916,15 @@
                         </div>
                         <select id="smartTarget" onchange="smartTargetChanged()"></select>
                         <input type="text" id="smartNewName" readonly placeholder="Yeni liste adı">
-                        <button class="btn" style="width:100%; background:#2ecc71; border-color:#2ecc71; font-weight:bold; color:#000;" onclick="smartAddToList()">Seçilenleri Listeye Ekle</button>
+                        <button class="btn act" style="width:100%;" onclick="smartAddToList()">Seçilenleri Listeye Ekle</button>
                         <div id="smartAddStatus"></div>
                     </div>
                 </div>
                 <div class="sub-module" data-stab="add">
-                    <span class="sub-module-title" style="color:var(--fav);">Tekil Kanal / YouTube Arama</span>
+                    <span class="sub-module-title">Tek kanal veya YouTube videosu ekle</span>
                     <div style="display:flex; gap:5px; margin-bottom:10px;">
                         <input type="text" id="ytSearchQuery" readonly placeholder="YouTube'da Ara" style="margin:0;">
-                        <button class="btn" style="flex:0.4; background:#e84118; border-color:#e84118; margin:0;" onclick="searchYouTube()"><i class="material-icons-round">search</i></button>
+                        <button class="btn act" style="flex:0.4; margin:0;" onclick="searchYouTube()"><i class="material-icons-round">search</i></button>
                     </div>
                     <select id="ytsSort" onchange="ytsSave()" title="Sıralama">
                         <option value="date">Sırala: Yayın tarihi (yeni → eski)</option>
@@ -795,15 +935,15 @@
                     <input type="text" id="singleName" readonly placeholder="Kanal Adı">
                     <input type="text" id="singleUrl" readonly placeholder="Yayın Linki">
                     <input type="text" id="singleLogo" readonly placeholder="Logo Linki (İsteğe bağlı)">
-                    <button class="btn" style="width:100%; background:var(--fav); color:#000; border-color:var(--fav); font-weight:bold;" onclick="addSingleChannel()">Aktif Listeye Ekle</button>
+                    <button class="btn act" style="width:100%;" onclick="addSingleChannel()">Aktif Listeye Ekle</button>
                 </div>
                 <div class="sub-module" data-stab="add">
-                    <span class="sub-module-title">Manuel M3U Linki Yükle</span>
+                    <span class="sub-module-title">M3U bağlantısı yükle</span>
                     <textarea id="inputData" readonly placeholder="Link veya içerik yapıştır..."></textarea>
                     <input type="text" id="presetName" readonly placeholder="Kaydetmek için isim ver">
                     <div class="btn-group">
-                        <button class="btn" style="background:#2ecc71; border-color:#2ecc71; color:#000; font-weight:bold;" onclick="manualLoad(true)">Ekle</button>
-                        <button class="btn" style="background:var(--primary); border-color:var(--primary);" onclick="manualLoad(false)">Değiştir</button>
+                        <button class="btn act" onclick="manualLoad(true)">Ekle</button>
+                        <button class="btn act" onclick="manualLoad(false)">Değiştir</button>
                     </div>
                 </div>
             </div>
@@ -824,7 +964,7 @@
                     <i class="material-icons-round" style="font-size:22px;">mic</i>
                 </button>
                 <button class="btn-sweep" id="clearFilterBtn" onclick="clearSearchFilter()" title="Aramayı Temizle">
-                    <i class="material-icons-round" style="font-size:22px;">cleaning_services</i>
+                    <i class="material-icons-round" style="font-size:22px;">backspace</i>
                 </button>
             </div>
             <select id="rightCountrySelect" onchange="rightListChange(this.value)" style="flex:1; max-width:340px; min-width:140px; min-height:44px; padding:8px 12px; font-size:0.95rem; font-weight:600; border-color:rgba(108,92,231,0.55); background:var(--card); margin:0; cursor:pointer;">
@@ -835,7 +975,7 @@
                     <option value="uk">🇬🇧 İngiltere</option>
                     <option value="de">🇩🇪 Almanya</option>
                 </optgroup>
-                <optgroup label="YouTube"><option value="__ytx__">▶ YouTube'da Ara</option></optgroup>
+                <optgroup label="YouTube"><option value="__ytx__">▶ YouTube</option></optgroup>
                 <optgroup label="Kişisel Listelerim" id="personalPresetsRight"></optgroup>
                 <optgroup label="YouTube Listeleri" id="ytPlaylistsGroupRight"></optgroup>
             </select>
@@ -1281,7 +1421,7 @@
             const i = st + k, ch = allChannels[i];
             if (!ch) { h += '<div class="cg-cell" style="visibility:hidden"></div>'; continue; }
             h += '<div class="cg-cell' + (i === GRID.sel ? ' sel' : '') + (i === curIdx ? ' cur' : '') + '" data-i="' + i + '" onclick="chGridPick(' + i + ')">' +
-                (ch.logo ? '<img class="cg-logo" alt="" src="' + esc(ch.logo) + '" onerror="this.remove()">' : '') +
+                (ch.logo ? '<img class="cg-logo" alt="" src="' + esc(ch.logo) + '" onerror="this.remove()">' : '<span class="cg-mono">' + chMono(ch.name) + '</span>') +
                 '<span class="cg-no">' + (i + 1) + '</span>' + (i === curIdx ? '<span class="cg-live">▶ İZLENİYOR</span>' : '') +
                 '<span class="cg-nm">' + esc(ch.name) + '</span></div>';
         }
@@ -2430,8 +2570,8 @@
             stat.innerText = "Yüklendi! (" + allChannels.length + " video)";
         } catch (e) {
             if (loadSession !== ytplLoadSession) return;
-            stat.innerText = "Hata: " + e.message;
-            showOSD("YT Listesi Açılamadı", String(e.message || e).slice(0, 95));
+            stat.innerText = "Hata: " + niceErr(e);
+            showOSD("YouTube listesi açılamadı", niceErr(e).slice(0, 95));
         }
     }
 
@@ -2479,12 +2619,37 @@
     }
 
 
+    /* Logosu olmayan kanal için ad kısaltması */
+    function chMono(n) {
+        n = String(n || '').replace(/\(.*?\)|\[.*?\]/g, ' ').trim(); const w = n.split(/[\s\-_.]+/).filter(Boolean); let h = 0;
+        for (let i = 0; i < n.length; i++) h = (h * 31 + n.charCodeAt(i)) % 360;
+        const t = w.length > 1 ? w.slice(0, 3).map(x => /^\d+$/.test(x) ? x : x[0]).join('') : (w[0] || 'TV').slice(0, 3);
+        return '<span class="c-mono" style="--h:' + h + '">' + esc(t.toLocaleUpperCase('tr').slice(0, 4)) + '</span>';
+    }
+    /* Teknik hata metnini anlaşılır Türkçeye çevirir */
+    function niceErr(e) {
+        const m = String((e && e.message) || e || '').trim();
+        if (/failed to fetch|networkerror|network error|load failed|err_internet|timeout|timed out|aborted/i.test(m)) return navigator.onLine === false ? 'İnternet bağlantısı yok.' : 'Sunucuya ulaşılamadı. Bağlantınızı kontrol edip tekrar deneyin.';
+        if (m.length < 32 && /\b404\b/.test(m)) return 'Bu adreste liste bulunamadı (404).';
+        if (m.length < 32 && /\b40[13]\b/.test(m)) return 'Sunucu erişime izin vermedi.';
+        if (m.length < 32 && /\b5\d\d\b/.test(m)) return 'Sunucu şu an çalışmıyor. Biraz sonra tekrar deneyin.';
+        return m || 'Bilinmeyen bir hata oluştu.';
+    }
+    var _listErr = '', _listRetry = null;
+    function listEmptyRender() {
+        const c = document.getElementById('channelList'); if (!c || allChannels.length) return;
+        c.innerHTML = _listErr ? '<div class="list-empty"><i class="material-icons-round">wifi_off</i><b>Kanal listesi açılamadı</b><span>' + esc(_listErr) + '</span><button type="button" class="btn" id="listRetryBtn" onclick="listRetry()">Tekrar dene</button></div>'
+            : '<div class="list-empty"><i class="material-icons-round">live_tv</i><b>Kanallar hazırlanıyor</b><span>Uzun sürerse yukarıdan başka bir liste seçin.</span></div>';
+    }
+    function listRetry() { const f = _listRetry; try { document.getElementById('filterInput').focus({ preventScroll: true }); } catch (e) {} _listErr = ''; listEmptyRender(); if (f) f(); }
+    function advToggle(b, id) { const x = document.getElementById(id); if (!x) return; const o = x.style.display === 'none'; x.style.display = o ? 'block' : 'none'; const ic = b.querySelector('i'); if (ic) ic.textContent = o ? 'expand_less' : 'expand_more'; try { invalidateLeftNav(); } catch (e) {} }
+    (function () { const st = document.getElementById('status'); if (!st) return; const f = () => { const t = st.textContent; st.style.color = /^Hata/.test(t) ? '#ff8a80' : 'var(--muted)'; }; new MutationObserver(f).observe(st, { childList: true, characterData: true, subtree: true }); })();
     async function loadUrl(url, msg, append = false) {
         const stat = document.getElementById('status'); stat.innerText = "Yükleniyor...";
         if (url.includes('github.com') && !url.includes('gist') && !url.includes('raw') && !url.includes('user')) {
             url = url.replace('github.com', 'raw.githubusercontent.com').replace('/blob/', '/');
         }
-        if (!append) { curIdx = -1; allChannels = []; sortAndRenderList(); }
+        if (!append) { _listErr = ''; _listRetry = () => loadUrl(url, msg, false); curIdx = -1; allChannels = []; sortAndRenderList(); }
         try {
             let text;
             try { text = await fetchText(url); try { localStorage.setItem('tv_cache_' + url, text); } catch(e) {} }
@@ -2494,8 +2659,9 @@
             stat.innerText = msg;
             if (curIdx === beforeIdx) { showOSD(append ? "Kanallar Eklendi" : "Liste Yüklendi"); }
         } catch(e) {
-            stat.innerText = "Hata: " + (e && e.message ? e.message : "Link açılamadı");
-            showOSD("Liste açılamadı", (e && e.message) || "");
+            stat.innerText = "Hata: " + niceErr(e);
+            if (!append && !allChannels.length) { _listErr = niceErr(e); listEmptyRender(); }
+            showOSD("Liste açılamadı", niceErr(e));
         }
     }
 
@@ -3061,19 +3227,19 @@
             item.addEventListener('mousedown', (ev) => { if (ev.button === 0) startChannelHold(ch.id); });
             item.addEventListener('mouseup', () => clearChannelHoldTimers());
             item.addEventListener('mouseleave', () => clearChannelHoldTimers());
-            let iconName = ch.url && ch.url.includes('#audio') ? 'radio' : 'tv';
-            let img = `<div class="c-icon"><i class="material-icons-round" style="font-size:22px;">${iconName}</i></div>`;
-            if (ch.logo) { img = `<div class="c-icon"><img loading="lazy" src="${esc(ch.logo)}" onerror="this.onerror=null; this.parentNode.innerHTML='<i class=\\'material-icons-round\\' style=\\'font-size:22px;\\'>${iconName}</i>'"></div>`; }
+            let img = `<div class="c-icon">${chMono(ch.name)}</div>`;
+            if (ch.logo) { img = `<div class="c-icon"><img loading="lazy" src="${esc(ch.logo)}" data-n="${esc(ch.name)}" onerror="this.onerror=null;this.parentNode.innerHTML=chMono(this.dataset.n)"></div>`; }
             const delBtn = `<i class="material-icons-round del-icon" onclick="deleteSingleChannel(event, '${ch.id}')" title="Kanalı Sil (1111)">close</i>`;
             const qChk = ch.broken ? `<input type="checkbox" class="q-chk" data-id="${ch.id}" ${quarSel.has(ch.id) ? 'checked' : ''} onclick="quarToggle(event, '${ch.id}')">` : '';
             const qTest = ch.broken ? `<i class="material-icons-round q-test" title="Yeniden test et" onclick="retestOne(event, '${ch.id}')">refresh</i>` : '';
             const numBadge = pickedRank
                 ? `<span class="bulk-rank-badge">★ YENİ #${pickedRank}</span>`
-                : `<span class="ch-num-badge">#${i + 1}</span>`;
+                : `<span class="ch-num-badge">${i + 1}</span>`;
             item.innerHTML = `${numBadge}${qChk}${img}<span class="name">${esc(ch.name)}</span>${qTest}<i class="material-icons-round fav-icon ${ch.isFavorite ? 'active' : ''}" onclick="toggleFavorite(event, '${ch.id}')">star</i>${delBtn}`;
             frag.appendChild(item);
         });
         container.appendChild(frag);
+        if (!allChannels.length) listEmptyRender();
         performSearch();
     }
 
@@ -8291,12 +8457,13 @@ async function resetQuarantine() {
     /* [anahtar, etiket, varsayılan, min, max, adım, birim, grup] */
     const HOME_NUM = [['cs', 'Küp boyutu', 100, 40, 140, 10, '%', 'c'], ['cy', 'Küp dikey konum', 0, -200, 200, 20, 'px', 'c'], ['ct', 'Küp yazı boyutu', 100, 50, 200, 10, '%', 'c'], ['cd', 'Dönme süresi (yavaş = büyük)', 720, 200, 2500, 100, 'ms', 'c'],
         ['sk', 'Üst başlık yazı boyutu', 100, 60, 250, 10, '%', 'a'], ['sh', 'Üst başlık yüksekliği', 0, 0, 120, 10, 'px', 'a'],
-        ['cw', 'Satır kart genişliği', 190, 120, 360, 10, 'px', 'r'], ['rt', 'Satır kart yazı boyutu', 100, 60, 220, 10, '%', 'r'],
+        ['cw', 'Satır kart genişliği', 210, 120, 360, 10, 'px', 'r'], ['rt', 'Satır kart yazı boyutu', 100, 60, 220, 10, '%', 'r'],
         ['gc', 'Izgara sütun sayısı (0 = otomatik)', 0, 0, 10, 1, '', 'g']];
     document.addEventListener('scroll', e => { const t = e.target; if (t && t.id === 'ytxPanel' && t.scrollLeft) t.scrollLeft = 0; if (t && t.classList && t.classList.contains('ytx-top') && t.scrollLeft) t.scrollLeft = 0; }, true);
     function ytxHomeVars() {
         const el = document.getElementById('ytxPanel'); if (!el) return; const o = ytxHomeGet(), st = el.style, cu = o.view === 'cube';
-        if (cu && el.clientHeight > 100) { st.setProperty('--avail', (el.clientHeight - (YTX.view === 'channel' ? ((YTX.channel && YTX.channel.isPl) ? 66 : 116) : 0)) + 'px'); st.setProperty('--availw', el.clientWidth + 'px'); }
+        const port = cu && cubePort(); el.classList.toggle('cubep', port);
+        if (cu && el.clientHeight > 100) { const av0 = el.clientHeight - (YTX.view === 'channel' ? ((YTX.channel && YTX.channel.isPl) ? 66 : 116) : 0); st.setProperty('--avail', (port ? Math.min(av0, Math.round(el.clientWidth * .5625) + 84) : av0) + 'px'); st.setProperty('--availw', el.clientWidth + 'px'); }
         st.setProperty('--cube-k', o.cs / 100); st.setProperty('--cdur', o.cd + 'ms'); st.setProperty('--cube-y', o.cy + 'px'); st.setProperty('--cube-tk', o.ct / 100);
         st.setProperty('--sec-k', o.sk / 100); st.setProperty('--sec-h', o.sh + 'px'); st.setProperty('--card-w', o.cw + 'px'); st.setProperty('--row-tk', o.rt / 100); st.setProperty('--gc', o.gc || 1);
         el.classList.toggle('gc', o.gc > 0); el.classList.toggle('cubec', cu && o.cb !== 'show');
@@ -8308,7 +8475,7 @@ async function resetQuarantine() {
         keys.forEach(k => { if (!ord.includes(k)) ord.push(k); });
         const r = { order: ord, hide: Array.isArray(o.hide) ? o.hide.filter(k => keys.includes(k)) : [], view: ['rows', 'grid', 'cube'].includes(o.view) ? o.view : 'rows' };
         HOME_NUM.forEach(n => { const v = +o[n[0]]; r[n[0]] = isFinite(v) && o[n[0]] != null ? Math.max(n[3], Math.min(n[4], v)) : n[2]; });
-        r.cb = ['hide', 'over', 'show'].includes(o.cb) ? o.cb : 'hide'; r.cst = ['cube', 'ring', 'flow', 'fan'].includes(o.cst) ? o.cst : 'cube';
+        r.cb = ['hide', 'over', 'show'].includes(o.cb) ? o.cb : 'hide'; r.cst = ['cube', 'ring', 'flow', 'fan'].includes(o.cst) ? o.cst : 'cube'; r.hero = o.hero !== false;
         return r;
     }
     function ytxHomeSet(o) { try { localStorage.setItem('tv_ytx_home', JSON.stringify(o)); } catch (e) {} }
@@ -8323,7 +8490,7 @@ async function resetQuarantine() {
     }
     function ytxHomeRender() {
         const o = ytxHomeGet(), vb = (v, l) => `<button type="button" class="ytx-chip${o.view === v ? ' on' : ''}" data-ym="vw:${v}" onclick="ytxHomeAct('vw','${v}')">${l}</button>`;
-        let h = '<div class="ytx-sec">Görünüm</div><div class="ytx-row">' + vb('rows', '▭ Satırlar') + vb('grid', '▦ Izgara') + vb('cube', '🧊 3D Küp') + '</div><div class="ytx-sec">Satırlar (sıra ve göster/gizle)</div>';
+        let h = '<div class="ytx-sec">Görünüm</div><div class="ytx-row">' + vb('rows', '▭ Satırlar') + vb('grid', '▦ Izgara') + vb('cube', '🧊 3D Küp') + '</div><div class="ytx-row" style="align-items:center;gap:6px;flex-wrap:nowrap"><span style="flex:1;min-width:0">Öne çıkan büyük alan</span><button type="button" class="ytx-chip' + (o.hero ? ' on' : '') + '" data-ym="hero" onclick="ytxHomeAct(\'hero\')">' + (o.hero ? 'Açık' : 'Gizli') + '</button></div><div class="ytx-sec">Satırlar (sıra ve göster/gizle)</div>';
         o.order.forEach((k, i) => {
             const g = HOME_GROUPS.find(x => x[0] === k), hid = o.hide.includes(k);
             h += `<div class="ytx-row" style="align-items:center;gap:6px;flex-wrap:nowrap"><span style="flex:1;min-width:0;${hid ? 'opacity:.45;text-decoration:line-through;' : ''}">${esc(g[1])}</span>` +
@@ -8344,7 +8511,8 @@ async function resetQuarantine() {
     function ytxHomeAct(a, k) {
         const o = ytxHomeGet(); const fk = (document.activeElement && document.activeElement.dataset) ? document.activeElement.dataset.ym : null;
         if (a === 'vw') o.view = k;
-        else if (a === 'rs') { o.order = HOME_GROUPS.map(g => g[0]); o.hide = []; o.view = 'rows'; o.cb = 'hide'; o.cst = 'cube'; HOME_NUM.forEach(n => { o[n[0]] = n[2]; }); }
+        else if (a === 'hero') o.hero = !o.hero;
+        else if (a === 'rs') { o.hero = true; o.order = HOME_GROUPS.map(g => g[0]); o.hide = []; o.view = 'rows'; o.cb = 'hide'; o.cst = 'cube'; HOME_NUM.forEach(n => { o[n[0]] = n[2]; }); }
         else if (a === 'cb') o.cb = k;
         else if (a === 'st') o.cst = k;
         else if (a === 'n') { const q = k.split(':'), n = HOME_NUM.find(x => x[0] === q[0]); if (n) o[n[0]] = Math.max(n[3], Math.min(n[4], +(o[n[0]] + (q[1] === '+' ? n[5] : -n[5])).toFixed(2))); }
@@ -8392,6 +8560,7 @@ async function resetQuarantine() {
         const el = document.getElementById('ytxPanel'); if (el) { el.scrollTop = 0; const st = el.querySelector('.cube-stage'); if (st) try { st.focus({ preventScroll: true }); } catch (x) { st.focus(); } }
         return true;
     }
+    function cubePort() { return window.innerWidth < 700 && window.innerHeight > window.innerWidth; }
     function cubeStageHtml(r, sc, ttl) {
         const t = YTX.cubeT[r.key] || 0, n = r.items.length, idx = ((t % n) + n) % n, cst = ytxHomeGet().cst;
         const hasMore = !r.local && !!r.token && r.state === 'ok';
@@ -8426,7 +8595,7 @@ async function resetQuarantine() {
             if (Math.max(Math.abs(dx), Math.abs(dy)) < 40) return; window._cubeSw = Date.now();
             if (Math.abs(dx) > Math.abs(dy)) cubeRot(st, dx < 0 ? 1 : -1); else cubeSwitchRow(dy < 0 ? 1 : -1);
         }, { passive: true });
-        window.addEventListener('resize', () => { try { ytxHomeVars(); } catch (x) {} });
+        var _cpo = null; window.addEventListener('resize', () => { try { ytxHomeVars(); const p = cubePort(); if (_cpo !== null && _cpo !== p && ytxMode && ytxView() === 'cube') ytxRender(); _cpo = p; } catch (x) {} }); _cpo = cubePort();
     })();
     var CUBEH = null;
     function cubeHoldEnd() { if (CUBEH) { clearTimeout(CUBEH.t); clearTimeout(CUBEH.e); } CUBEH = null; }
@@ -8505,11 +8674,11 @@ async function resetQuarantine() {
             if (hasMore) end += `<button type="button" class="ytx-chip ytx-endtile" data-yx="rm:${r.key}" onclick="ytxRowMoreBtn('${r.key}')">${r.more ? '⏳<br>Yükleniyor' : 'Daha fazla<br>▸'}</button>`;
             if (!r._noAll && (r.items.length || r.state === 'idle')) end += `<button type="button" class="ytx-chip ytx-endtile" data-yx="rh:${r.key}" onclick="ytxRowAll('${r.key}')">${r.items.length ? 'Tümünü gör' : 'Yükle'}<br>▸</button>`;
             let msg = '';
-            if (r.state === 'loading') msg = '⏳ Yükleniyor…';
-            else if (r.state === 'err') msg = r.err;
+            if (r.state === 'loading') msg = r.items.length || cube ? 'Yükleniyor…' : '';
+            else if (r.state === 'err') msg = niceErr(r.err);
             else if (r.state === 'ok' && !r.items.length) msg = r.msg || 'Sonuç yok.';
-            if (cube && r.items.length) h += `<div class="ytx-rsec cube-rsec${YTX._cubeAnim ? ' cin-' + YTX._cubeAnim : ''}">${cubeStageHtml(r, sc, t)}`;
-            else h += `<div class="ytx-rsec"><div class="ytx-sec">${esc(t)}</div><div class="ytx-hrow" data-row="${r.key}">${cards}${end}${r.more ? '<div class="ytx-rmore">⏳</div>' : ''}</div>`;
+            if (cube && r.items.length) h += `<div class="ytx-rsec cube-rsec${YTX._cubeAnim ? ' cin-' + YTX._cubeAnim : ''}">${cubeStageHtml(r, sc, t)}${cubePort() ? '<div class="ytx-grid cube-more">' + cards + '</div>' : ''}`;
+            else h += `<div class="ytx-rsec"><div class="ytx-sec">${esc(ytxNoEmo(t))}</div><div class="ytx-hrow" data-row="${r.key}">${cards}${r.state === 'loading' && !r.items.length ? ytxSkel(6) : ''}${end}${r.more ? '<div class="ytx-rmore">⏳</div>' : ''}</div>`;
             if (msg) h += `<div class="ytx-msg${r.state === 'err' ? ' err' : ''}">${esc(msg)}</div>`;
             if (r.state === 'err' && /API anahtarı/.test(r.err || '') && !keyBtn) { keyBtn = true; h += '<div class="ytx-row" style="justify-content:center"><button type="button" class="ytx-chip" data-yx="setk" onclick="requestSettingsOpen()">⚙ Ayarları aç</button></div>'; }
             h += '</div>';
@@ -8517,6 +8686,19 @@ async function resetQuarantine() {
         return h;
     }
     var _seenSet = new Set();
+    function ytxNoEmo(t) { return String(t || '').replace(/^(?:[\u2190-\u2BFF\uFE0F\u200D]|[\uD83C-\uD83E][\uDC00-\uDFFF])+\s*/, ''); }
+    /* Öne çıkan alan: seçili kartın büyük hâli. Odak almaz, tuş akışını değiştirmez. */
+    function ytxHeroOn() { return YTX.rowsMode === 'home' && YTX.view === 'results' && ytxView() !== 'cube' && ytxHomeGet().hero; }
+    var _heroT = null;
+    function ytxHeroSet(card) {
+        const h = document.getElementById('ytxHero'); if (!h || !card) return;
+        const it = ytxList(card.dataset.s)[+card.dataset.i]; if (!it || !card.dataset.vid || h.dataset.k === card.dataset.yx + it.id) return;
+        const r = ytxRowGet(String(card.dataset.s).slice(2)), m = [it.channel, it.live ? 'Canlı yayında' : ytxWhen(it.pub), it.dur && !it.live ? ytsDur(it.dur) : '', it.views != null ? ytxNum(it.views) + ' izlenme' : ''].filter(Boolean).join(' · ');
+        h.dataset.k = card.dataset.yx + it.id; h.dataset.i = card.dataset.i; h.dataset.s = card.dataset.s;
+        h.innerHTML = '<img src="' + esc(it.thumb || '') + '" alt="" onerror="this.remove()"><div class="hg"></div><div class="hb"><div class="hk">' + esc(ytxNoEmo(r && r.title)) + '</div><div class="ht">' + esc(it.title || '') + '</div><div class="hm">' + esc(m) + '</div></div>';
+    }
+    document.addEventListener('focusin', e => { const c = e.target && e.target.closest && e.target.closest('#ytxPanel .ytx-card[data-vid]'); if (!c || !document.getElementById('ytxHero')) return; clearTimeout(_heroT); _heroT = setTimeout(() => { if (c.isConnected) ytxHeroSet(c); }, 140); });
+    function ytxSkel(n) { return '<div class="ytx-sk"><i></i><i></i><i></i></div>'.repeat(n); }
     function ytxHtml() {
         let h = ''; _seenSet = new Set(ytHistGet().map(x => x.id));
         const DURS = { any: 'Tümü', short: '< 4 dk', medium: '4-20 dk', long: '> 20 dk' };
@@ -8528,7 +8710,7 @@ async function resetQuarantine() {
             if (!c.isPl) h += `<div class="ytx-row">${ytxChip('tab', 'new', '🆕 Yeni yüklenenler', YTX.chTab)}${ytxChip('tab', 'pop', '🔥 En çok izlenenler', YTX.chTab)}${ytxChip('tab', 'pl', '📃 Listeler', YTX.chTab)}</div>`;
         } else {
             const ex = [ytxDurSel().length ? ytxDurLabel() : '', YTX.when !== 'any' ? YT_WHEN[YTX.when] : '', YTX.noShorts ? 'Shorts yok' : ''].filter(Boolean);
-            h += `<div class="ytx-row ytx-top"><button type="button" class="ytx-chip${YTX.rowsMode === 'home' ? ' on' : ''}" data-yx="gohome" onclick="ytxGoHome()">🏠 Ana sayfa</button>${!YTX.rowsMode && YTX.rowsSaved ? '<button type="button" class="ytx-chip" data-yx="rback" onclick="ytxRowsBack()">◀ Satırlar</button>' : ''}<button type="button" class="ytx-chip${YTX.sort !== 'smart' ? ' on' : ''}" data-yx="srt" onclick="ytxFilterOpen(\'sort\')" title="Sıralama ölçütü">↕ ${esc(YT_SORTS[YTX.sort] || 'Sırala')} ▾</button><button type="button" class="ytx-chip${ex.length ? ' on' : ''}" data-yx="flt" onclick="ytxFilterOpen()">⚙ ${ex.length ? esc(ex.join(' · ')) : 'Filtre'}</button>${YTX.recent.length ? `<button type="button" class="ytx-chip ytx-soft${YTX.recentOpen ? ' on' : ''}" data-yx="rcb" onclick="ytxRecentToggle()">🕘 Aramalar ${YTX.recentOpen ? '▾' : '▸'}</button>` : ''}${YTX.home === 'hist' && !YTX.q && YTX.items.length ? `<button type="button" class="ytx-chip ytx-soft" data-yx="hclr" onclick="ytxHistClear()">${YTX.clr ? '❗ Emin misin? Tekrar OK' : '🗑 Temizle'}</button>` : ''}<button type="button" class="ytx-chip" data-yx="homeset" style="margin-left:auto" onclick="ytxHomeOpen()" title="Ana sayfa satırları ve görünüm">🧩 Düzen</button></div>`;
+            h += `<div class="ytx-row ytx-top"><button type="button" class="ytx-chip${YTX.rowsMode === 'home' ? ' on' : ''}" data-yx="gohome" onclick="ytxGoHome()"><i class="material-icons-round">home</i>Ana sayfa</button>${!YTX.rowsMode && YTX.rowsSaved ? '<button type="button" class="ytx-chip" data-yx="rback" onclick="ytxRowsBack()"><i class="material-icons-round">arrow_back</i>Satırlar</button>' : ''}<button type="button" class="ytx-chip${YTX.sort !== 'smart' ? ' on' : ''}" data-yx="srt" onclick="ytxFilterOpen(\'sort\')" title="Sıralama ölçütü"><i class="material-icons-round">swap_vert</i>${esc(ytxNoEmo(YT_SORTS[YTX.sort] || 'Sırala'))}</button><button type="button" class="ytx-chip${ex.length ? ' on' : ''}" data-yx="flt" onclick="ytxFilterOpen()"><i class="material-icons-round">tune</i>${ex.length ? esc(ex.join(' · ')) : '<span class="tx-w">Filtre</span>'}</button>${YTX.recent.length ? `<button type="button" class="ytx-chip ytx-soft${YTX.recentOpen ? ' on' : ''}" data-yx="rcb" onclick="ytxRecentToggle()"><i class="material-icons-round">history</i><span class="tx-w">Aramalar</span></button>` : ''}${YTX.home === 'hist' && !YTX.q && YTX.items.length ? `<button type="button" class="ytx-chip ytx-soft" data-yx="hclr" onclick="ytxHistClear()">${YTX.clr ? '❗ Emin misin? Tekrar OK' : 'Geçmişi temizle'}</button>` : ''}<button type="button" class="ytx-chip" data-yx="homeset" style="margin-left:auto" onclick="ytxHomeOpen()" title="Ana sayfa satırları ve görünüm"><i class="material-icons-round">dashboard_customize</i><span class="tx-w">Düzen</span></button></div>`;
             if (YTX.recentOpen && YTX.recent.length) h += `<div class="ytx-row">${YTX.recent.slice(0, 8).map((q, i) => `<button type="button" class="ytx-chip ytx-soft" data-yx="r${i}" onclick="ytxRecentGo(${i})">🕘 ${esc(q)}</button>`).join('')}</div>`;
             if (!YTX.q && YTX.home === 'fav') {
                 const f = ytFavGet(), tb = (k, l, n) => `<button type="button" class="ytx-chip ytx-soft${YTX.favTab === k ? ' on' : ''}" data-yx="ft:${k}" onclick="ytxFavTab('${k}')">${l} · ${n}</button>`;
@@ -8540,17 +8722,18 @@ async function resetQuarantine() {
             }
             const lbl = (!YTX.q && YTX.home === 'fav') ? '⭐ Favoriler' : (!YTX.q && YTX.home === 'hist') ? '⏱ Son izlenenler' : ((!YTX.q && YTX.home === 'for') ? '✨ Sana özel — izlediğin kanallardan yeni videolar' : (YTX.trending ? '🔥 Gündem — Türkiye\'de popüler' : (YTX.q ? `🔎 “${esc(YTX.q)}” · ${YTX.type === 'channel' ? 'Kanallar' : (YTX.type === 'live' ? 'Canlı yayınlar' : (SORTS[YTX.sort] + (YTX.sort === 'smart' && YTX.intent ? ' (' + { date: 'güncel', edu: 'öğretici', pop: 'popüler' }[YTX.intent] + ')' : '')))}` : '')));
             if (lbl && !YTX.rowsMode) h += `<div class="ytx-sec">${lbl}</div>`; else if (!YTX.rowsMode && YTX.gridTitle) h += `<div class="ytx-sec">${esc(YTX.gridTitle)}</div>`;
-            if (YTX.rowsMode) return h + ytxRowsHtml();
+            if (YTX.rowsMode) { const rh = ytxRowsHtml(); return h + (ytxHeroOn() && rh.indexOf('data-vid=') > 0 ? '<div class="ytx-hero" id="ytxHero" onclick="ytxPlay(+this.dataset.i,this.dataset.s)"></div>' : '') + rh; }
         }
         if (YTX.view === 'channel' && ytxView() !== 'grid' && (YTX.cItems || []).length) {
             const cr = ytxChRow(), sv = YTX.rows, sm = YTX.rowsMode; YTX.rows = [cr]; YTX.rowsMode = 'chan';
             try { return h + ytxRowsHtml(); } finally { YTX.rows = sv; YTX.rowsMode = sm; }
         }
         const items = YTX.view === 'channel' ? YTX.cItems : YTX.items, scope = YTX.view === 'channel' ? 'c' : 'r';
-        let msg = YTX.loading ? '⏳ Yükleniyor…' : (YTX.err || YTX.msg || '');
+        let msg = YTX.loading ? (items.length ? 'Yükleniyor…' : '') : (YTX.err ? niceErr(YTX.err) : (YTX.msg || ''));
         if (!YTX.loading && !YTX.err && !items.length && (YTX.q || YTX.view === 'channel')) msg = 'Sonuç bulunamadı.';
         if (!YTX.loading && !YTX.err && !items.length && !YTX.q && YTX.view === 'results' && !YTX.trending) msg = msg || 'Aramak için üstteki kutuya yazın, OK ile klavyeyi açın veya 🎤 ile konuşun.';
         h += `<div id="ytxMsg" class="ytx-msg${YTX.err ? ' err' : ''}">${esc(msg)}</div>`;
+        if (YTX.loading && !items.length) h += '<div class="ytx-grid">' + ytxSkel(8) + '</div>';
         if (YTX.err && /API anahtarı/.test(YTX.err)) h += '<div class="ytx-row" style="justify-content:center"><button type="button" class="ytx-chip" data-yx="setk" onclick="requestSettingsOpen()">⚙ Ayarları aç</button></div>';
         if (items.length) {
             h += '<div class="ytx-grid">' + items.map((it, i) => it.k === 'c' ? ytxChanCard(it, i, scope) : (it.k === 'p' ? ytxPlCard(it, i, scope) : ytxCard(it, i, scope))).join('') + '</div>';
@@ -8565,6 +8748,7 @@ async function resetQuarantine() {
         const ae = document.activeElement, inside = ae && el.contains(ae), fk = inside ? ae.dataset.yx : null, st = el.scrollTop;
         const hs = {}; el.querySelectorAll('.ytx-hrow').forEach(x => { hs[x.dataset.row] = x.scrollLeft; });
         el.innerHTML = ytxHtml(); el.scrollTop = st;
+        ytxHeroSet((fk && el.querySelector(`.ytx-card[data-vid][data-yx="${fk}"]`)) || el.querySelector('.ytx-card[data-vid]'));
         el.querySelectorAll('.ytx-hrow').forEach(x => { if (hs[x.dataset.row]) x.scrollLeft = hs[x.dataset.row]; });
         let tgt = null;
         if (fk) tgt = el.querySelector(`[data-yx="${fk}"]`);
@@ -8957,6 +9141,7 @@ async function resetQuarantine() {
             try { ytxRowsFocus(best); } catch (e) {}
             if (best.closest('#ytxPanel')) {
                 try { best.scrollIntoView({ block: 'nearest', inline: 'center' }); } catch (e) {}
+                try { const hr = best.closest('.ytx-hrow'), P = document.getElementById('ytxPanel'); if (hr && document.getElementById('ytxHero') && hr === P.querySelector('.ytx-hrow') && hr.offsetTop + best.offsetHeight < P.clientHeight + 12) P.scrollTop = 0; } catch (e) {}
                 const pn = document.getElementById('ytxPanel'); if (pn && best.closest('.ytx-row') && !best.classList.contains('ytx-card')) { const rr = best.closest('.ytx-row'); if (rr.offsetTop < pn.scrollTop + 8) pn.scrollTop = Math.max(0, rr.offsetTop - 8); }
             }
         }
@@ -10739,6 +10924,7 @@ function playAudioDirect(video, url, token) {
                 document.getElementById('clearFilterBtn'),
                 document.getElementById('rightCountrySelect'),
                 document.getElementById('rightSettingsBtn'),
+                document.getElementById('listRetryBtn'),
                 ...(isMultiSel ? ['multiAllBtn', 'multiFavBtn', 'multiUnfavBtn', 'multiDelBtn', 'multiExitBtn'].map(i => document.getElementById(i)) : [])
             ].filter(el => el && el.getClientRects().length);
             const bulkControls = isBulkOrderMode ? [
@@ -10765,8 +10951,10 @@ function playAudioDirect(video, url, token) {
                         return;
                     }
                     if (items.length > 0) { const curActive = document.getElementById(`c-${curIdx}`); const target = (curActive && curActive.style.display !== 'none') ? curActive : items[0]; focusGridElement(target); }
+                    else { const rb = document.getElementById('listRetryBtn'); if (rb) rb.focus(); }
                     return;
                 }
+                if (k === 'ArrowUp' && ae.id === 'listRetryBtn') { e.preventDefault(); e.stopImmediatePropagation(); document.getElementById('filterInput').focus(); return; }
                 if (k === 'Enter' || k === ' ' || kc === 23 || kc === 13 || kc === 66) {
                     e.preventDefault(); e.stopImmediatePropagation();
                     if (e.repeat) return;
