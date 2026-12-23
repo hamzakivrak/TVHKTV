@@ -536,7 +536,7 @@
         .tv-modal-card .ytx-sec { font-size:var(--t-sm); color:var(--muted); font-weight:600; margin:14px 2px 6px; }
         .cube-rsec .ytx-sec { color:#fff; }
         .ytx-title { font-size:.95rem; line-height:1.3; padding:9px 10px 0; } .ytx-sub { font-size:var(--t-xs); color:var(--muted); padding:2px 10px; } .ytx-sub:last-of-type { padding-bottom:10px; }
-        .ytx-desc { font-size:var(--t-xs); padding:4px 10px 10px; -webkit-line-clamp:2; } .ytx-badge { font-size:var(--t-xs); }
+        .ytx-desc { font-size:var(--t-xs); padding:4px 10px 10px; -webkit-line-clamp:2; } .ytx-badge { font-size:var(--t-xs); } .ytx-badge.ytx-nw { left:6px; right:auto; top:6px; bottom:auto; background:var(--primary); }
         #ytxPanel .ytx-hrow .ytx-title { font-size:calc(.95rem * var(--row-tk,1)); } #ytxPanel .ytx-hrow .ytx-sub { font-size:calc(.8rem * var(--row-tk,1)); }
         .ytx-hrow { gap:14px; padding:10px 6px 18px; }
         .ytx-card { border-color:transparent; border-radius:var(--r-m); box-shadow:none; background:var(--card); }
@@ -8252,9 +8252,9 @@ async function resetQuarantine() {
     function ytxCard(it, i, scope) {
         const fav = ytFavHas('v', it.id), ac = allChannels[curIdx], playing = ac && ac._yx && ac.url.indexOf(it.id) > 0;
         const badge = it.live ? '<span class="ytx-badge live">● CANLI</span>' : (it.upcoming ? '<span class="ytx-badge">Yakında</span>' : (it.dur ? `<span class="ytx-badge">${ytsDur(it.dur)}</span>` : ''));
-        const meta = [it.live ? 'Canlı yayında' : ytxWhen(it.pub), it.views != null ? ytxNum(it.views) + ' izlenme' : ''].filter(Boolean).join(' · ');
+        const meta = [it._tp || '', it.live ? 'Canlı yayında' : ytxWhen(it.pub), it.views != null ? ytxNum(it.views) + ' izlenme' : ''].filter(Boolean).join(' · ');
         return `<div class="ytx-card${playing ? ' active' : ''}${_seenSet.has(it.id) ? ' seen' : ''}" tabindex="0" data-yx="${scope}${i}" data-i="${i}" data-s="${scope}" data-vid="${esc(it.id)}" onclick="ytxPlay(${i},'${scope}')" oncontextmenu="event.preventDefault();ytxMenu(${i},'${scope}')">` +
-            `<div class="ytx-thumb"><img loading="lazy" src="${esc(it.thumb)}" alt="">${badge}</div>` +
+            `<div class="ytx-thumb"><img loading="lazy" src="${esc(it.thumb)}" alt="">${badge}${it._new ? '<span class="ytx-badge ytx-nw">YENİ</span>' : ''}</div>` +
             `<div class="ytx-title">${fav ? '<span class="ytx-fav">⭐</span> ' : ''}${esc(it.title)}</div><div class="ytx-sub">${esc(it.channel)}</div><div class="ytx-sub">${esc(meta)}</div>` +
             `<div class="ytx-btns">${it.channelId ? `<button type="button" class="ytx-mini" tabindex="-1" onclick="event.stopPropagation();ytxOpenChannel('${it.channelId}')">📺 Kanal</button>` : ''}<button type="button" class="ytx-mini" tabindex="-1" onclick="event.stopPropagation();ytxCommentsFor(${i},'${scope}')">💬 Yorumlar</button><button type="button" class="ytx-mini" tabindex="-1" onclick="event.stopPropagation();ytxMenu(${i},'${scope}')">⋯</button></div></div>`;
     }
@@ -8308,6 +8308,91 @@ async function resetQuarantine() {
         const inp = document.getElementById('filterInput'); if (inp) inp.value = sv.q || '';
         ytxRender();
     }
+    /* ===== Konu satırı: bilim, teknoloji ve düşünce =====
+       1) Seçilmiş kanalların yeni videoları (kanal başına 1 kota). Kanal ilk seferde ADI ve ABONE sayısıyla doğrulanır, tutmazsa kullanılmaz.
+       2) Kanalı olmayan / yeni videosu az konular için süzülmüş arama (100 kota) — konu başına 12 saatte en çok bir kez. */
+    const TOPICS = [
+        { k: 'ai', n: 'Yapay zekâ', q: 'yapay zeka gelişmeler anlatım', re: /yapay zek|\bai\b|gpt|claude|gemini|dil model|makine öğren|openai|anthropic/i },
+        { k: 'sci', n: 'Bilim', q: 'bilim belgesel araştırma fizik biyoloji', re: /bilim|fizik|biyoloji|evren|uzay|evrim|kuantum|beyin|araştırma|kimya/i },
+        { k: 'tech', n: 'Teknoloji', q: 'teknoloji mühendislik inceleme nasıl çalışır', re: /teknoloji|mühendis|robot|çip|yazılım|bilgisayar|enerji|batarya|nasıl çalışır/i },
+        { k: 'mine', n: 'Madencilik', q: 'madencilik maden mühendisliği', re: /maden|cevher|kömür|jeoloji|sondaj|nadir toprak|\bbor\b/i, mv: 150 },
+        { k: 'ohs', n: 'İş güvenliği', q: 'iş sağlığı ve güvenliği', re: /iş (sağlığı|güvenliği|kaza)|\bisg\b|risk değerlendir|6331/i, mv: 150 },
+        { k: 'phil', n: 'Felsefe', q: 'felsefe sohbet düşünce', re: /felsef|filozof|(^|[^a-zçğıöşü])etik|ahlak|varoluş|nietzsche|(^|\s)kant(\s|'|$)|platon|sokrates|stoa/i },
+        { k: 'psy', n: 'Psikoloji', q: 'psikoloji psikolog psikiyatrist anlatıyor', re: /psikolo|psikiyatr|terapi|kaygı|depresyon|zihin|duygu|bağlanma/i }
+    ];
+    /* [konu, olası adresler, kanal adı kuralı, en az abone] */
+    const TOPIC_CH = [
+        ['sci', ['evrimagaci'], /evrim a[gğ]ac/i, 100000], ['sci', ['bebarbilim', 'bebar'], /bebar/i, 50000],
+        ['tech', ['barisozcan'], /bar[ıi]ş [öo]zcan/i, 500000], ['ai', ['sadievrenseker', 'SadiEvrenSEKER', 'bilgisayarkavramlari'], /[şs]adi evren|bilgisayar kavram/i, 20000],
+        ['ai', ['oguzhanunver'], /o[ğg]uzhan [üu]nver/i, 1000], ['ai', ['omergcmen'], /[öo]mer g[öo][çc]men/i, 1000],
+        ['phil', ['fularsizentellik', 'fularsiz'], /fulars[ıi]z/i, 20000], ['phil', ['pelindilaracolak', 'dilaracolak'], /dilara [çc]olak/i, 20000], ['phil', ['avangarttv'], /avangart/i, 5000],
+        ['psy', ['beyhanbudak', 'psikolojitv', 'psikologbeyhanbudak'], /beyhan budak|psikoloji tv/i, 100000]
+    ];
+    const TOPIC_BAD = /şok |şoke|inanamayacak|akılalmaz|para kazan|zengin ol|kripto|bitcoin|\bcoin|blockchain|minecraft|roblox|gameplay|simülasyon|simulator|oyun(u|da|un)?\b|\bbölüm \d+.*oyna|komplo|illuminati|burç|fal\b|büyü\b|#shorts|çıkmış soru|soru çözüm|sınav|kpss|\btyt\b|\bayt\b|\byks\b|reklam filmi|tanıtım filmi|!{2,}/i;
+    function ytxLs(k, v) { try { if (v === undefined) return JSON.parse(localStorage.getItem(k) || 'null'); localStorage.setItem(k, JSON.stringify(v)); } catch (e) {} return null; }
+    async function ytxTopicChannels() {
+        const c = ytxLs('tv_yt_topicch') || {}, now = Date.now(); let ch = false;
+        await Promise.all(TOPIC_CH.map(async t => {
+            const id = t[1][0], o = c[id]; if (o && now - o.t < (o.id ? 90 : 7) * 864e5) return;
+            let found = '', net = false;
+            for (const h of t[1]) {
+                try { const d = await ytxApi('channels', { part: 'snippet,statistics', forHandle: '@' + h }), x = (d.items || [])[0]; if (!x) continue; const m = ytxChan(x); if (t[2].test(m.title) && (m.subs || 0) >= t[3]) { found = m.id; break; } }
+                catch (e) { if (/NET|NOKEY|quota|HTTP|key/i.test(String(e.message))) { net = true; break; } }
+            }
+            if (net) return; c[id] = { id: found, t: now }; ch = true;
+        }));
+        if (ch) ytxLs('tv_yt_topicch', c);
+        return TOPIC_CH.map(t => ({ tp: t[0], id: (c[t[1][0]] || {}).id })).filter(x => x.id);
+    }
+    function ytxTtl(x) { return x.title + ' ' + x.title.toLocaleLowerCase('tr'); }
+    function ytxTopicOk(x, t, viaCh) {
+        if (!x || x.live || x.upcoming || !x.dur || x.dur < 240 || x.dur > 3 * 3600 || TOPIC_BAD.test(ytxTtl(x))) return false;
+        if (viaCh) return true;
+        const L = x.title.replace(/[^A-Za-zÇĞİÖŞÜçğıöşü]/g, ''), up = L.replace(/[^A-ZÇĞİÖŞÜ]/g, '').length;
+        if (L.length > 12 && up / L.length > .7 && t.k !== 'ohs' && t.k !== 'mine') return false;
+        if (['10', '17', '20', '23', '24'].includes(String(x.cat))) return false;
+        if ((x.views || 0) < (t.mv || 1000) || !t.re.test(ytxTtl(x))) return false;
+        return !(x.views > 2000 && x.likes != null && x.likes / x.views < .006);
+    }
+    async function ytxTopicsLoad(r) {
+        if (!getActiveApiKey()) throw new Error('NOKEY');
+        const now = Date.now(), DAY = 864e5, by = {}; TOPICS.forEach(t => { by[t.k] = []; });
+        let err = null; const tp = {}, ids = [];
+        const chans = await ytxTopicChannels();
+        await Promise.all(chans.map(async c => {
+            try { const d = await ytxApi('playlistItems', { part: 'contentDetails', playlistId: 'UU' + c.id.slice(2), maxResults: 10 });
+                (d.items || []).forEach(i => { const q = i.contentDetails || {}; if (q.videoId && now - Date.parse(q.videoPublishedAt || 0) < 120 * DAY) { tp[q.videoId] = c.tp; ids.push(q.videoId); } }); } catch (e) { err = e; }
+        }));
+        const per = {};
+        (ids.length ? await ytxDetails(ids) : []).sort((a, b) => Date.parse(b.pub) - Date.parse(a.pub)).forEach(x => {
+            if (!ytxTopicOk(x, null, true)) return; per[x.channelId] = (per[x.channelId] || 0) + 1; if (per[x.channelId] > 4) return;
+            /* başlık başka bir konuyu açıkça söylüyorsa oraya koy (ör. bilim kanalındaki yapay zekâ videosu) */
+            const own = TOPICS.find(t => t.k === tp[x.id]), hit = own.re.test(ytxTtl(x)) ? own : (TOPICS.find(t => t.re.test(ytxTtl(x))) || own); x._tp = hit.n; by[hit.k].push(x);
+        });
+        const sc = ytxLs('tv_yt_topicq') || {}; let dirty = false;
+        await Promise.all(TOPICS.map(async t => {
+            if (by[t.k].filter(x => now - Date.parse(x.pub) < 45 * DAY).length >= 3) return;
+            let o = sc[t.k];
+            if (!o || now - o.t > 12 * 36e5) {
+                try {
+                    const d = await ytxApi('search', { part: 'snippet', type: 'video', q: t.q, maxResults: 50, order: 'relevance', regionCode: 'TR', relevanceLanguage: 'tr', publishedAfter: new Date(Math.floor((now - 120 * DAY) / DAY) * DAY).toISOString() });
+                    let v = (await ytxDetails((d.items || []).map(i => i.id && i.id.videoId))).filter(x => ytxTopicOk(x, t, false));
+                    const cid = [...new Set(v.map(x => x.channelId).filter(Boolean))].slice(0, 50);
+                    if (cid.length) { const cd = await ytxApi('channels', { part: 'snippet,statistics', id: cid.join(','), maxResults: 50 }), sb = {}; (cd.items || []).forEach(c => { sb[c.id] = ytxChan(c).subs; }); v = v.filter(x => sb[x.channelId] == null || sb[x.channelId] >= (t.mv ? 500 : 5000)); }
+                    const n = {}; const val = x => Math.log10((x.views || 0) + 10) - (now - Date.parse(x.pub)) / (30 * DAY);
+                    v = v.sort((a, b) => val(b) - val(a)).filter(x => (n[x.channelId] = (n[x.channelId] || 0) + 1) <= 2).slice(0, 8);
+                    o = sc[t.k] = { t: now, v }; dirty = true;
+                } catch (e) { err = e; }
+            }
+            ((o && o.v) || []).forEach(x => { if (!by[t.k].some(y => y.id === x.id)) by[t.k].push(Object.assign({}, x, { _tp: t.n, _o: undefined, _new: undefined })); });
+        }));
+        if (dirty) ytxLs('tv_yt_topicq', sc);
+        /* konular sırayla karışsın; en yeni videosu olan konu öne gelsin */
+        const L = TOPICS.map(t => by[t.k].sort((a, b) => Date.parse(b.pub) - Date.parse(a.pub)).slice(0, 7)).filter(a => a.length).sort((a, b) => Date.parse(b[0].pub) - Date.parse(a[0].pub)), out = [], had = new Set();
+        for (let i = 0; i < 7; i++) L.forEach(a => { const x = a[i]; if (x && !had.has(x.id)) { had.add(x.id); out.push(x); } });
+        if (!out.length && err) throw err;
+        r.items = out; r.token = ''; r.msg = out.length ? '' : 'Şu an uygun yeni video bulunamadı.';
+    }
     async function ytxFavFeedLoad(r, more) {
         const my = YTX.rseq;
         if (!getActiveApiKey()) throw new Error('NOKEY');
@@ -8350,6 +8435,7 @@ async function resetQuarantine() {
         const rows = [
             { key: 'for', title: '✨ Sana özel — izlediğin kanallardan yeni videolar', kind: 'v', eager: true, state: 'idle', items: [], load: async r => { const o = await ytxForFetch(''); r.items = o.items; r.msg = o.msg; }, all: () => { ytxSaveRows(); ytxHome('for'); } },
             { key: 'favfeed', title: '⭐ Favori kanallardan en yeni', kind: 'v', eager: true, state: 'idle', items: [], token: '', all: null, load: ytxFavFeedLoad },
+            { key: 'topics', title: '🧠 Bilim, teknoloji ve düşünce', kind: 'v', eager: true, state: 'idle', items: [], token: '', load: ytxTopicsLoad },
             { key: 'hist', title: '⏱ Son izlenenler', kind: 'v', local: true, state: 'ok', items: [], lim: 20, full: () => ytxHistItems(''), all: () => { ytxSaveRows(); ytxHome('hist'); } },
             { key: 'favv', title: '⭐ Kaydettiğim videolar', kind: 'v', local: true, state: 'ok', items: [], lim: 20, full: () => ytxFavItems('v'), all: () => { ytxSaveRows(); YTX.favTab = 'v'; ytxHome('fav'); } },
             { key: 'favc', title: '⭐ Favori kanallar', kind: 'c', local: true, state: 'ok', items: [], lim: 20, full: () => ytxFavItems('c'), all: () => { ytxSaveRows(); YTX.favTab = 'c'; ytxHome('fav'); } }
@@ -8361,6 +8447,7 @@ async function resetQuarantine() {
             });
         } catch (e) {}
         rows.push({ key: 'trend', title: '🔥 Gündem — Türkiye\'de popüler', kind: 'v', state: 'idle', items: [], load: async (r, more) => { const p = { part: 'snippet,contentDetails,statistics', chart: 'mostPopular', regionCode: 'TR', maxResults: 25 }; if (more && r.token) p.pageToken = r.token; const d = await ytxApi('videos', p); const have = new Set(r.items.map(x => x.id)); r.items = r.items.concat(vmap(d).filter(x => !have.has(x.id))); r.token = d.nextPageToken || ''; }, all: () => { ytxSaveRows(); ytxTrending(true); } });
+        rows.find(r => r.key === 'topics').all = () => ytxGridFrom(rows.find(r => r.key === 'topics'));
         const ff0 = rows.find(r => r.key === 'favfeed'); try { if (!ytFavGet().c.length) ff0.hide = true; } catch (e) { ff0.hide = true; }
         ff0.all = () => { const t = ff0.token; ff0.token = ''; ytxGridFrom(ff0); ff0.token = t; };
         ff0._auto = !!ff0.hide;
@@ -8418,7 +8505,7 @@ async function resetQuarantine() {
         const my = YTX.rseq;
         if (more) { if (r.more || !r.token || r.state !== 'ok') return; r.more = true; } else { if (r.state !== 'idle') return; r.state = 'loading'; r.err = ''; }
         ytxRender();
-        try { await r.load(r, !!more); if (!more && my === YTX.rseq) { r.state = 'ok'; r._at = Date.now(); } }
+        try { await r.load(r, !!more); if (!more && my === YTX.rseq) { r.state = 'ok'; r._at = Date.now(); ytxNewFirst(r); } }
         catch (e) { if (my !== YTX.rseq) return; if (more) r.token = ''; else { r.state = 'err'; r.err = ytxErrText(e); } }
         if (my !== YTX.rseq) return;
         r.more = false; ytxRender();
@@ -8432,7 +8519,7 @@ async function resetQuarantine() {
     function ytxRowRefreshLeft(ae) {
         const hr = ae && ae.closest && ae.closest('.ytx-hrow'); if (!hr) return false;
         const r = ytxRowGet(hr.dataset.row);
-        if (!r || r.local || r.state !== 'ok' || !/^(for|favfeed|trend|cat|live|videos)/.test(r.key)) return false;
+        if (!r || r.local || r.state !== 'ok' || !/^(for|favfeed|trend|topics|cat|live|videos)/.test(r.key)) return false;
         if (r.refreshing) return true;
         if (Date.now() - (r.lastRef || 0) < 90000) return false;
         r.refreshing = true; const my = YTX.rseq;
@@ -8448,7 +8535,7 @@ async function resetQuarantine() {
             r.lastRef = Date.now(); r.refreshing = false;
             if (my !== YTX.rseq) return;
             if (fresh.length) {
-                r.items = fresh.concat(r.items); ytxRender();
+                fresh.forEach(x => { x._new = true; }); r.items = fresh.concat(r.items); ytxRowSeenSave(r); ytxRender();
                 const c = document.querySelector('#ytxPanel [data-yx="w:' + r.key + '0"]');
                 if (c) { try { c.focus({ preventScroll: true }); c.scrollIntoView({ block: 'nearest', inline: 'center' }); } catch (e) {} }
                 try { showOSD('🆕 ' + fresh.length + ' yeni video', ''); } catch (e) {}
@@ -8472,7 +8559,7 @@ async function resetQuarantine() {
         for (let j = i + 1; j < rows.length; j++) { const n = rows[j]; if (n.hide || (n.local && !ytxRowLocal(n).length)) continue; if (n.state === 'idle') ytxRowLoad(n); break; }
     }
     /* ---- Ana sayfa düzeni (sıra / göster-gizle / görünüm) ---- */
-    const HOME_GROUPS = [['for', '✨ Sana özel'], ['favfeed', '⭐ Favori kanallardan en yeni'], ['hist', '⏱ Son izlenenler'], ['favv', '⭐ Kaydettiğim videolar'], ['favc', '⭐ Favori kanallar'], ['cat', '🎯 Kategori satırları'], ['trend', '🔥 Gündem']];
+    const HOME_GROUPS = [['for', '✨ Sana özel'], ['favfeed', '⭐ Favori kanallardan en yeni'], ['topics', '🧠 Bilim, teknoloji ve düşünce'], ['hist', '⏱ Son izlenenler'], ['favv', '⭐ Kaydettiğim videolar'], ['favc', '⭐ Favori kanallar'], ['cat', '🎯 Kategori satırları'], ['trend', '🔥 Gündem']];
     /* [anahtar, etiket, varsayılan, min, max, adım, birim, grup] */
     const HOME_NUM = [['cs', 'Küp boyutu', 100, 40, 140, 10, '%', 'c'], ['cy', 'Küp dikey konum', 0, -200, 200, 20, 'px', 'c'], ['ct', 'Küp yazı boyutu', 100, 50, 200, 10, '%', 'c'], ['cd', 'Dönme süresi (yavaş = büyük)', 720, 200, 2500, 100, 'ms', 'c'],
         ['sk', 'Üst başlık yazı boyutu', 100, 60, 250, 10, '%', 'a'], ['sh', 'Üst başlık yüksekliği', 0, 0, 120, 10, 'px', 'a'],
@@ -8491,6 +8578,7 @@ async function resetQuarantine() {
     function ytxHomeGet() {
         let o = {}; try { o = JSON.parse(localStorage.getItem('tv_ytx_home') || '{}') || {}; } catch (e) {}
         const keys = HOME_GROUPS.map(g => g[0]); let ord = Array.isArray(o.order) ? o.order.filter(k => keys.includes(k)) : [];
+        if (ord.length && !ord.includes('topics')) ord.splice(Math.max(ord.indexOf('favfeed'), ord.indexOf('for')) + 1, 0, 'topics');
         keys.forEach(k => { if (!ord.includes(k)) ord.push(k); });
         const r = { order: ord, hide: Array.isArray(o.hide) ? o.hide.filter(k => keys.includes(k)) : [], view: ['rows', 'grid', 'cube'].includes(o.view) ? o.view : 'rows' };
         HOME_NUM.forEach(n => { const v = +o[n[0]]; r[n[0]] = isFinite(v) && o[n[0]] != null ? Math.max(n[3], Math.min(n[4], v)) : n[2]; });
@@ -8653,6 +8741,21 @@ async function resetQuarantine() {
         if (d === 0) { ytxCardActivate(st); return; }
         const sg = d > 0 ? 1 : -1; for (let q = 0; q < Math.abs(d); q++) setTimeout(() => cubeRot(st, sg), q * 120);
     }
+    /* _o = 'Akıllı' sıradaki yer. Başa eklenen (yeni) videolar en küçük, sona eklenenler en büyük değeri alır */
+    function ytxStampOrder(a) {
+        const k = a.findIndex(x => x && x._o != null);
+        if (k > 0) { let mn = Infinity; a.forEach(x => { if (x && x._o != null) mn = Math.min(mn, x._o); }); for (let i = 0; i < k; i++) if (a[i]) a[i]._o = mn - (k - i); }
+        a.forEach(x => { if (x && x._o == null) x._o = ++YTX._oc; });
+    }
+    /* Satırın son açılışta görülen videoları: o zamandan beri gelenler başa alınır ve 'YENİ' etiketi alır */
+    function ytxNewFirst(r) {
+        if (!r || r.local || YTX.rowsMode !== 'home' || !Array.isArray(r.items) || !r.items.length) return;
+        let m = {}; try { m = JSON.parse(localStorage.getItem('tv_yt_rowseen') || '{}') || {}; } catch (e) {}
+        const old = Array.isArray(m[r.key]) ? new Set(m[r.key]) : null;
+        if (old) { r.items.forEach(x => { x._new = !old.has(x.id); }); r.items = r.items.filter(x => x._new).concat(r.items.filter(x => !x._new)); }
+        ytxRowSeenSave(r, m);
+    }
+    function ytxRowSeenSave(r, m) { try { m = m || JSON.parse(localStorage.getItem('tv_yt_rowseen') || '{}') || {}; m[r.key] = [...new Set(r.items.map(x => x.id).concat(m[r.key] || []))].slice(0, 150); localStorage.setItem('tv_yt_rowseen', JSON.stringify(m)); } catch (e) {} }
     function ytxRowsHtml() {
         let h = '', keyBtn = false; const cube = ytxView() === 'cube';
         (YTX.rows || []).forEach(r => { if (r.local) r.items = ytxRowLocal(r); });
@@ -8661,7 +8764,7 @@ async function resetQuarantine() {
                 YTX._oc = YTX._oc || 0; const sm = YTX.sort, val = (v, d) => v == null ? d : v;
                 (YTX.rows || []).forEach(r => {
                     if (r.local || !Array.isArray(r.items) || r.items.length < 2) return;
-                    r.items.forEach(x => { if (x && x._o == null) x._o = ++YTX._oc; });
+                    ytxStampOrder(r.items);
                     const sig = sm + ':' + r.items.length + ':' + (r.items[0] && r.items[0].id); if (r._ssig === sig) return;
                     const f = { date: (a, b) => Date.parse(b.pub || 0) - Date.parse(a.pub || 0), pop: (a, b) => val(b.views, -1) - val(a.views, -1), likes: (a, b) => (ytFavHas('v', b.id) - ytFavHas('v', a.id)) || (val(b.likes, -1) - val(a.likes, -1)) || (val(b.views, 0) - val(a.views, 0)), durationDesc: (a, b) => val(b.dur, 0) - val(a.dur, 0), durationAsc: (a, b) => val(a.dur, 1e9) - val(b.dur, 1e9) }[sm] || ((a, b) => val(a._o, 0) - val(b._o, 0));
                     r.items.sort(f); r._ssig = sm + ':' + r.items.length + ':' + (r.items[0] && r.items[0].id);
@@ -8670,7 +8773,7 @@ async function resetQuarantine() {
         } catch (e) {}
         try {   /* İzlenenler 'Sana özel' ve 'Favori kanallardan en yeni' satırlarında tekrar çıkmasın */
             const sn = new Set(ytSeenGet().concat(ytHistGet().map(x => x.id))), cvv = ytCurVid();
-            (YTX.rows || []).forEach(r => { if ((r.key === 'for' || r.key === 'favfeed') && Array.isArray(r.items) && r.items.some(x => x && x.k === 'v' && sn.has(x.id) && x.id !== cvv)) r.items = r.items.filter(x => !(x && x.k === 'v' && sn.has(x.id) && x.id !== cvv)); });
+            (YTX.rows || []).forEach(r => { if ((r.key === 'for' || r.key === 'favfeed' || r.key === 'topics') && Array.isArray(r.items) && r.items.some(x => x && x.k === 'v' && sn.has(x.id) && x.id !== cvv)) r.items = r.items.filter(x => !(x && x.k === 'v' && sn.has(x.id) && x.id !== cvv)); });
         } catch (e) {}
         if (cube) {
             const cv = ytCurVid();
@@ -9598,17 +9701,30 @@ async function resetQuarantine() {
         }
         const i = allChannels.findIndex(c => c.url === r.u); if (i >= 0) play(i, 0);
     }
+    /* Satırı boşaltmadan yeniler: yeni bulunanlar en başa eklenir, eskiler yerinde kalır */
     async function ytxRowRefresh(r) {
-        if (!r || r.local || !r.load || r.state === 'loading') return false;
-        const old = r.items.slice(), oldTok = r.token; r.items = []; r.token = ''; r.state = 'idle'; if (r.ch) r.ch = {}; r.all = null; r.msg = '';
-        try { await ytxRowLoad(r); } catch (e) {}
-        if (!r.items.length) { r.items = old; r.token = oldTok; r.state = 'ok'; return false; }
-        r._at = Date.now(); return true;
+        if (!r || r.local || !r.load || r.state !== 'ok' || r.refreshing) return false;
+        r.refreshing = true; const my = YTX.rseq;
+        try {
+            const t = Object.assign({}, r, { items: [], token: '', ch: undefined, pool: null, more: false, msg: '' });
+            await r.load(t, false); if (my !== YTX.rseq) return false;
+            r._at = Date.now(); const have = new Set(r.items.map(x => x.id)), sn = new Set(ytSeenGet()), fresh = (t.items || []).filter(x => x && !have.has(x.id) && !sn.has(x.id));
+            if (!r.items.length) { r.items = t.items || []; r.token = t.token; r.ch = t.ch; r.msg = t.msg; ytxRender(); return !!r.items.length; }
+            if (!fresh.length) return false;
+            ytxRowPrepend(r, fresh); return true;
+        } catch (e) { return false; } finally { r.refreshing = false; }
+    }
+    function ytxRowPrepend(r, fresh) {
+        const ae = document.activeElement, vid = ae && ae.closest && ae.closest('.ytx-hrow') && ae.dataset.s === 'w:' + r.key && +ae.dataset.i > 0 ? ae.dataset.vid : '';
+        fresh.forEach(x => { x._new = true; }); r.items = fresh.concat(r.items); ytxRowSeenSave(r);
+        if (YTX.cubeT && YTX.cubeT[r.key]) YTX.cubeT[r.key] += fresh.length;   /* küpte bakılan yüz değişmesin */
+        ytxRender();
+        if (vid) { const c = [...document.querySelectorAll('#ytxPanel .ytx-card[data-s="w:' + r.key + '"]')].find(x => x.dataset.vid === vid); if (c) try { c.focus({ preventScroll: true }); c.scrollIntoView({ block: 'nearest', inline: 'center' }); } catch (e) {} }
     }
     function ytxEnterRefresh() {
         try {
             if (YTX.rowsMode !== 'home' || !getActiveApiKey()) return;
-            (YTX.rows || []).forEach(r => { if (['for', 'favfeed', 'trend'].includes(r.key) && r.state === 'ok' && Date.now() - (r._at || 0) > 60000) { r._at = Date.now(); ytxRowRefresh(r); } });
+            (YTX.rows || []).forEach(r => { if (/^(for|favfeed|trend|topics|cat)/.test(r.key) && !r.hide && r.state === 'ok' && Date.now() - (r._at || 0) > (r.key === 'topics' ? 900000 : 60000)) { r._at = Date.now(); ytxRowRefresh(r); } });
         } catch (e) {}
     }
     function enterYtxMode() {
