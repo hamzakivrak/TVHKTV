@@ -573,6 +573,9 @@
         .sw-line input[type="checkbox"]:checked { background:var(--primary); } .sw-line input[type="checkbox"]:checked::before { transform:translateX(20px); }
         #leftSidebar input[type="checkbox"] { accent-color:var(--primary); }
 
+        #tvLinkPill { display:none; position:fixed; left:50%; bottom:10px; transform:translateX(-50%); z-index:70; align-items:center; gap:10px; max-width:94vw; padding:5px 6px 5px 14px; border-radius:99px; background:var(--modal); border:1px solid var(--border); box-shadow:0 10px 28px rgba(0,0,0,.6); font-size:var(--t-sm); white-space:nowrap; }
+        #tvLinkPill i { font-size:20px; color:var(--accent2); } #tvLinkPill span { overflow:hidden; text-overflow:ellipsis; }
+        #tvLinkPill button { border:0; border-radius:99px; min-height:36px; padding:0 14px; background:var(--primary); color:#fff; font-weight:600; font-size:var(--t-sm); }
         /* Telefon */
         @media (max-width:680px) {
             #rightSidebar .drawer-header > div { flex-wrap:wrap; }
@@ -1016,6 +1019,7 @@
 </div>
 
 
+<div id="tvLinkPill"><i class="material-icons-round">connected_tv</i><span id="tvLinkName"></span><button type="button" onclick="event.stopPropagation();tvUnlink(true)">Telefonda izle</button></div>
 <div id="chGridModal" class="tv-modal-backdrop" onclick="if(event.target===this) closeChGrid()">
     <div class="cg-wrap">
         <div class="cg-head"><span id="cgTitle">Kanallar</span><button class="cg-pg" onclick="chGridMove(-16)" title="Önceki sayfa">‹</button><button class="cg-pg" onclick="chGridMove(16)" title="Sonraki sayfa">›</button><span class="cg-hint">◀ ▲ ▼ ▶ gez · OK aç · CH± sayfa · Geri kapat</span></div>
@@ -7341,7 +7345,11 @@ async function resetQuarantine() {
     function tvRemoveTarget(i) { const a = tvTargets(); a.splice(i, 1); tvSaveTargets(a); tvRenderTargets(); }
     function tvTest(i) { const t = tvTargets()[i]; if (t && tvNative()) { tvMsg('Deneniyor...', t.ip); try { Android.tvPing(t.ip, t.code); } catch (e) {} } }
     window.__tvPingDone = function (ip, ok, msg) { tvMsg(ok ? 'TV bulundu' : 'TV bulunamadı', ip + (msg ? ' · ' + msg : '')); };
-    window.__tvSendDone = function (ok, msg) { showOSD(ok ? 'TV\'ye gönderildi' : 'Gönderilemedi', msg || ''); };
+    window.__tvSendDone = function (ok, msg) {
+        /* Bağlı TV'ye yayın gönderilemezse bağlantıyı bırak ve telefonda oynat */
+        if (!ok && tvLinked() && _tvPlayAt && Date.now() - _tvPlayAt < 20000) { _tvPlayAt = 0; tvUnlink(true, 'TV\'ye ulaşılamadı', 'Yayın bu telefonda açılıyor'); return; }
+        if (ok) _tvPlayAt = 0;
+        showOSD(ok ? 'TV\'ye gönderildi' : 'Gönderilemedi', msg || ''); };
     function tvSendTo(i, payload) {
         const t = tvTargets()[i]; if (!t) return;
         try { Android.tvSend(t.ip, t.code, JSON.stringify(payload)); } catch (e) { showOSD('Gönderilemedi', String(e)); }
@@ -7443,19 +7451,30 @@ async function resetQuarantine() {
     function tvTextEnter(i, ev) { if (ev && (ev.key === 'Enter' || ev.keyCode === 13)) { ev.preventDefault(); tvSendTo(i, { cmd: 'text', t: ev.target.value }); setTimeout(() => tvSendTo(i, { cmd: 'key', k: 'Enter' }), 120); } }
 
     /* ===== TELEFON -> TV BAĞLI KONTROL MODU ===== */
-    function tvLinkIdx() { let ip = ''; try { ip = localStorage.getItem('tv_link_ip') || ''; } catch (e) {} if (!ip) return -1; return tvTargets().findIndex(t => t.ip === ip); }
+    /* TV bağlantısı yalnızca bu oturumda geçerli: uygulama yeniden açılınca telefon kendi oynatır (sessionStorage; sayfa yenilemede korunur) */
+    try { localStorage.removeItem('tv_link_ip'); } catch (e) {}
+    function tvLinkGet() { try { return sessionStorage.getItem('tv_link_ip') || ''; } catch (e) { return window._tvLinkIp || ''; } }
+    function tvLinkPut(ip) { window._tvLinkIp = ip || ''; try { if (ip) sessionStorage.setItem('tv_link_ip', ip); else sessionStorage.removeItem('tv_link_ip'); } catch (e) {} }
+    /* Bağlantıyı bırak; here=true ise seçili yayını bu telefonda aç */
+    function tvUnlink(here, title, sub) {
+        tvLinkPut(''); tvLinkPaint(); showOSD(title || 'Bu telefonda izleniyor', sub || '');
+        if (here && curIdx >= 0 && allChannels[curIdx]) { try { closeAllDrawers(); } catch (e) {} play(curIdx, 0); }
+    }
+    var _tvPlayAt = 0, _tvHidAt = 0;
+    document.addEventListener('visibilitychange', () => { if (document.hidden) { _tvHidAt = Date.now(); return; } if (_tvHidAt && Date.now() - _tvHidAt > 3600000 && tvLinked()) tvUnlink(false, 'TV bağlantısı kapatıldı', 'Uzun süre kullanılmadı, yayınlar bu telefonda açılacak'); _tvHidAt = 0; });
+    function tvLinkIdx() { const ip = tvLinkGet(); if (!ip) return -1; return tvTargets().findIndex(t => t.ip === ip); }
     function tvLinked() { return tvNative() && tvLinkIdx() >= 0; }
     function tvLinkToggle(i) {
         const t = tvTargets()[i]; if (!t) return;
-        let cur = ''; try { cur = localStorage.getItem('tv_link_ip') || ''; } catch (e) {}
-        const on = cur !== t.ip;
-        try { if (on) localStorage.setItem('tv_link_ip', t.ip); else localStorage.removeItem('tv_link_ip'); } catch (e) {}
+        const on = tvLinkGet() !== t.ip; tvLinkPut(on ? t.ip : '');
         if (on) { try { document.querySelectorAll('video').forEach(v => v.pause()); if (typeof ytPlayer !== 'undefined' && ytPlayer && ytPlayer.pauseVideo) ytPlayer.pauseVideo(); } catch (e) {} }
         tvLinkPaint();
         showOSD(on ? 'TV\'ye bağlandı: ' + t.name : 'Bağlantı kesildi', on ? 'Seçtiğin kanal / video TV\'de açılır' : '');
         closeInfoModal(); setTimeout(() => { try { castStart(); } catch (e) {} }, 150);
     }
     function tvLinkPaint() {
+        const p = document.getElementById('tvLinkPill'), li = tvLinked() ? tvLinkIdx() : -1;
+        if (p) { p.style.display = li >= 0 ? 'flex' : 'none'; if (li >= 0) document.getElementById('tvLinkName').textContent = tvTargets()[li].name + ' kontrol ediliyor'; }
         const b = document.getElementById('castBtn'); if (!b) return;
         b.style.color = tvLinked() ? 'var(--accent2)' : '';
         b.style.borderColor = tvLinked() ? 'var(--accent2)' : '';
@@ -7466,7 +7485,7 @@ async function resetQuarantine() {
         play = function (idx, dir) {
             if (!tvLinked()) return _play.apply(this, arguments);
             const ch = allChannels[idx]; if (!ch) return Promise.resolve();
-            curIdx = idx;
+            curIdx = idx; _tvPlayAt = Date.now();
             send({ cmd: 'play', url: String(ch.url), name: ch.name || 'Yayın', logo: ch.logo || '' });
             showOSD('TV\'de açılıyor', ch.name || '');
             return Promise.resolve();
